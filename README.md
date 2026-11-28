@@ -6,7 +6,7 @@ Submitted by **NoMoreTokens**, **University of Colombo School of Computing**, fo
 
 **Proposed domain: Manufacturing and logistics.** The first prototype focuses on manufacturing sourcing and feasibility; logistics is a planned extension.
 
-**Stage: project proposal.** The application has not been implemented. The Python files are scaffolding for later development. A demo video is deferred to the development phase.
+**Stage — development kickoff.** The three-developer team has an 18-hour build plan, environment templates and a synthetic contract example. Start with the [development plan](docs/DEVELOPMENT_PLAN.md), [architecture and stack](docs/ARCHITECTURE.md), [phase checklist](docs/PHASE_TASKS.md) and [developer workflow](docs/DEV_PLAN_FLOW.md). The first implementation milestone is a browser rendering the shared example through the API.
 
 **Repository:** https://github.com/Def119/NoMoreTokens-UniversityOfColomboSchoolOfComputing
 

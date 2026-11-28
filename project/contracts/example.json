@@ -1,0 +1,79 @@
+{
+  "synthetic": true,
+  "brief": {
+    "idea": "200 plain cotton bags",
+    "quantity": 200,
+    "unit": "bag",
+    "material": "cotton",
+    "deadline_days": 14,
+    "budget_lkr": 140000,
+    "divisible": true
+  },
+  "catalogue": [
+    {
+      "maker_id": "maker-x",
+      "skill": "sewing",
+      "material": "cotton",
+      "evidence_id": "sample-x",
+      "sample": "Cotton tote batch",
+      "available_units": 120,
+      "unit": "bag",
+      "lead_days": 12,
+      "unit_price_lkr": 650
+    },
+    {
+      "maker_id": "maker-y",
+      "skill": "sewing",
+      "material": "cotton",
+      "evidence_id": "sample-y",
+      "sample": "Plain cotton shopping bags",
+      "available_units": 80,
+      "unit": "bag",
+      "lead_days": 14,
+      "unit_price_lkr": 700
+    }
+  ],
+  "candidates": [
+    {
+      "maker_id": "maker-x",
+      "evidence_ids": [
+        "sample-x"
+      ],
+      "reason": "Cotton tote batch",
+      "missing": []
+    },
+    {
+      "maker_id": "maker-y",
+      "evidence_ids": [
+        "sample-y"
+      ],
+      "reason": "Cotton bag sample",
+      "missing": []
+    }
+  ],
+  "assessment": {
+    "status": "feasible",
+    "plan_type": "split",
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80
+      }
+    ],
+    "indicative_total_lkr": 134000,
+    "reasons": [
+      "Compatible batches can run in parallel within 14 days."
+    ],
+    "gaps": []
+  },
+  "trace": [
+    "Discovery proposes maker-x based on sample-x.",
+    "Feasibility flags the 80-unit shortfall.",
+    "Discovery adds maker-y after checking sample-y and material.",
+    "Feasibility checks both allocations and the combined quote."
+  ]
+}

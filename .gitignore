@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+*.local
+*firebase-adminsdk*.json
+service-account*.json
+.venv/
+__pycache__/
+.pytest_cache/
+node_modules/
+dist/
+~$*

@@ -1,0 +1,18 @@
+# Phase checklist for three developers
+
+Times are elapsed hours from kickoff. Check a task when its result is available to the next person. Folder ownership and PR instructions are in [Dev plan flow](DEV_PLAN_FLOW.md).
+
+| Phase | A · Web and integration | B · Discovery and evidence | C · Feasibility and evaluation |
+| --- | --- | --- | --- |
+| 0–2 | [ ] Scaffold React/Vite and FastAPI. Own manifests, lockfiles, schemas and local startup. Create Firebase test accounts, Neon schema and server-side roles. Serve the fixture. | [ ] Review the candidate and evidence fields. Draft the cafe and textile catalogue entries with stable IDs. Check model access. | [ ] Review the brief and assessment fields. Specify expected split, collaboration and unknown outcomes. |
+| 2–7 | [ ] Build form, clarification, shortlist and result screens using the fixture. Verify Firebase token and roles. Smoke-test a Neon read/write. | [ ] Implement discovery, mandatory filters, weighted scoring and evidence lookup. Return clarification questions for a vague brief. Add synthetic profiles and unit tests. | [ ] Implement deterministic checks, total cost and allocations. Test 120 + 80, incompatible materials, impossible deadline, missing price and missing capacity. Build comparison runner. |
+| 7–11 | [ ] Connect discovery and assessment. Bound revisions to one retry. Save trace and decision. Enforce ownership. Test buyer and maker accounts. | [ ] Connect one chosen provider behind the adapter, validate output and evidence IDs. Recheck quality and cost when a split is proposed. | [ ] Return revision reasons and final statuses. Add complementary craft tasks and timing checks. Supply rule baseline and expected results. |
+| 11–14 | [ ] Show simulated quote/approval, profile view, exposure and outcome counts. Run three browser journeys. Freeze the demo commit. | [ ] Reach 12–15 labelled profiles if time permits. Check every visible portfolio citation and mark missing facts. | [ ] Exercise both compatible and rejected plans on the merged build. Freeze catalogue and evaluation inputs. |
+| 14–18 | [ ] Verify fresh checkout and startup, record demo and update submission README. Own release fixes. | [ ] Run single-agent baseline on the same inputs, manually review portfolio relevance, report model usage. | [ ] Run all three approaches on the common set, target 20–30 requests. Report metrics and actual coverage. Verify figures against recorded runs. |
+
+## Acceptance scenarios
+
+- **Custom commission.** A cafe owner has an idea for a wall. Ask about dimensions, budget and style. Show the relevant woodwork and painting samples and both makers' contributions. Keep the plan pending until required details are known.
+- **Divisible order.** For 200 compatible cloth bags due in 14 days, show why the first workshop can make 120, why a second can make 80, and how total price and timing fit. The buyer decides whether to request a quote.
+- **Unavailable answer.** An impossible deadline yields infeasible. Missing critical capacity yields needs confirmation. A missing review stays unknown. None of these cases should create a fabricated quote, certification or commitment.
+- **Access.** A buyer can reopen their own decision after refresh. A different buyer cannot read or approve it. A maker cannot approve buyer requests.
