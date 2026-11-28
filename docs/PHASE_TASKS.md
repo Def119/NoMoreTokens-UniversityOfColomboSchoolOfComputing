@@ -12,6 +12,12 @@ Times are elapsed hours from kickoff. Check a task when its result is available 
 | 11–14 | [ ] Verify catalogue → custom brief → maker → enquiry → inbox → reply with two accounts. Show simulated approval and outcome counts. Run three browser journeys. Freeze the demo commit. | [ ] Reach 12–15 labelled profiles if time permits. Check every visible portfolio citation and mark missing facts. | [ ] Exercise both compatible and rejected plans on the merged build. Freeze catalogue and evaluation inputs. |
 | 14–18 | [ ] Verify fresh checkout and startup, record demo and update submission README. Own release fixes. | [ ] Run single-agent baseline on the same inputs, manually review portfolio relevance, report model usage. | [ ] Run all three approaches on the common set, target 20–30 requests. Report metrics and actual coverage. Verify figures against recorded runs. |
 
+### Role A implementation status
+
+- **Phase 0–2 (code ready; live cloud credentials pending):** React/Vite, FastAPI, manifests, lockfiles, additive SQL migrations ([002_marketplace.sql](../project/db/002_marketplace.sql)), seed SQL ([seed_catalogue.sql](../project/db/seed_catalogue.sql)), server-side role resolution, and fixture serving are implemented and verified locally. Live Firebase test account creation and Neon schema execution via `project/db/migrate.py` await `.env` and `project/web/.env.local` credentials.
+- **Phase 2–7 (code ready; live Neon/Firebase check pending):** Catalogue, brief/result screens, editable workshop profile, showcase publishing, buyer enquiries, and maker inbox/reply are wired to `/api/v1/*` and verified with `pytest` (`MemoryStore`) and `vite build`. Live Firebase token verification and Neon read/write smoke test await credentials.
+- **Phase 7–11 (orchestration & ownership ready):** `project/api/agent_runner.py` bridges `project.discovery` and `project.feasibility` (with contract-compatible local fallback until B/C merge their functions), bounds revisions to one retry, saves traces, decisions, enquiries, and replies, and passes cross-buyer/cross-maker/role-boundary tests.
+
 ## Acceptance scenarios
 
 - **Custom commission.** A cafe owner has an idea for a wall. Ask about dimensions, budget and style. Show the relevant woodwork and painting samples and both makers' contributions. Keep the plan pending until required details are known.

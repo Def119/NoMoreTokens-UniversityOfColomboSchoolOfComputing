@@ -1,0 +1,801 @@
+"""Persistence layer for MakeWise (Neon PostgreSQL and seeded local memory store)."""
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import json
+from typing import Protocol
+import uuid
+
+import psycopg
+from psycopg.rows import dict_row
+
+from project.api.config import get_settings
+from project.api.schemas import (
+    DecisionType,
+    EnquiryCreate,
+    EnquiryOut,
+    EnquiryReplyCreate,
+    MakerCapabilities,
+    MakerProfileUpdate,
+    MakerPublicOut,
+    RequestOut,
+    RequestRunResult,
+    Role,
+    ShowcaseWorkCreate,
+    ShowcaseWorkOut,
+)
+from project.contracts.models import Brief
+
+
+class MarketplaceStore(Protocol):
+    def get_account(self, uid: str) -> tuple[Role, str | None] | None: ...
+    def list_makers(self, query: str = "", work_kind: str = "All") -> list[MakerPublicOut]: ...
+    def get_maker(self, maker_id: str) -> MakerPublicOut | None: ...
+    def update_maker_profile(self, maker_id: str, patch: MakerProfileUpdate) -> MakerPublicOut: ...
+    def add_maker_work(self, maker_id: str, work: ShowcaseWorkCreate) -> ShowcaseWorkOut: ...
+    def create_request(
+        self,
+        buyer_uid: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut: ...
+    def get_request(self, request_id: str) -> RequestOut | None: ...
+    def list_requests_for_buyer(self, buyer_uid: str) -> list[RequestOut]: ...
+    def update_request_run(
+        self,
+        request_id: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut: ...
+    def set_request_decision(self, request_id: str, decision: DecisionType) -> RequestOut: ...
+    def create_enquiry(self, buyer_uid: str, payload: EnquiryCreate) -> EnquiryOut: ...
+    def list_enquiries_for_buyer(self, buyer_uid: str) -> list[EnquiryOut]: ...
+    def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]: ...
+    def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None: ...
+    def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut: ...
+
+
+def _seed_makers() -> dict[str, MakerPublicOut]:
+    rows = [
+        MakerPublicOut(
+            id="forge",
+            display_name="Kelani Metal Studio",
+            craft="Metalwork",
+            locality="Kelaniya",
+            services="Custom mounts, welded steel supports, and display frames",
+            bio="Custom mounts and display frames.",
+            capabilities=MakerCapabilities(
+                skill="Metalwork", material="steel", unit="piece",
+                available_units=10, lead_days=10, unit_price_lkr=18000,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="frame", maker_id="forge", kind="Project",
+                    title="Steel display frame",
+                    description="Welded steel supports for a freestanding exhibition piece.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="cast",
+            display_name="Form Studio",
+            craft="Sculpture",
+            locality="Dehiwala",
+            services="Resin casting, sculptural inlays, and decorative objects",
+            bio="Small decorative objects and commissioned figures.",
+            capabilities=MakerCapabilities(
+                skill="Resin casting", material="epoxy resin", unit="piece",
+                available_units=6, lead_days=14, unit_price_lkr=22000,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="inlay", maker_id="cast", kind="Project",
+                    title="Translucent river inlay",
+                    description="Cast pigmented epoxy resin into a carved channel for a commissioned sculpture.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="wood",
+            display_name="Kotte Wood Studio",
+            craft="Woodwork",
+            locality="Kotte",
+            services="Timber displays, fitted shelving, and wooden rails",
+            bio="Small timber displays and fitted shelving for shops and cafés.",
+            capabilities=MakerCapabilities(
+                skill="Woodwork", material="wood", unit="piece",
+                available_units=8, lead_days=10, unit_price_lkr=15000,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="rail", maker_id="wood", kind="Product",
+                    title="Oak display rail",
+                    description="A slim wooden rail with pegs for rotating prints.",
+                ),
+                ShowcaseWorkOut(
+                    id="shelf", maker_id="wood", kind="Project",
+                    title="Café wall shelving",
+                    description="Made-to-measure shelves for a narrow café wall.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="paint",
+            display_name="Brush House",
+            craft="Painting",
+            locality="Colombo 05",
+            services="Hand-painted signs, illustrated wooden panels, and wall murals",
+            bio="Hand-painted signs, illustrated panels and wall art.",
+            capabilities=MakerCapabilities(
+                skill="Painting", material="acrylic", unit="piece",
+                available_units=5, lead_days=7, unit_price_lkr=14000,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="sign", maker_id="paint", kind="Product",
+                    title="Painted menu board",
+                    description="Hand lettering and a painted finish on a wooden board.",
+                ),
+                ShowcaseWorkOut(
+                    id="mural", maker_id="paint", kind="Project",
+                    title="Botanical wall mural",
+                    description="A plant illustration scaled to a café entrance.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="maker-x",
+            display_name="Loom Lane",
+            craft="Sewing",
+            locality="Nugegoda",
+            services="Small-batch cotton bags, aprons, and stitched canvas accessories",
+            bio="Cotton bags and aprons made in small batches.",
+            capabilities=MakerCapabilities(
+                skill="sewing", material="cotton", unit="bag",
+                available_units=120, lead_days=12, unit_price_lkr=650,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="sample-x", maker_id="maker-x", kind="Product",
+                    title="Cotton tote bag",
+                    description="Reinforced handles and plain cotton fabric.",
+                ),
+                ShowcaseWorkOut(
+                    id="batch", maker_id="maker-x", kind="Project",
+                    title="Market tote batch",
+                    description="A repeat run of cotton bags for a weekend market.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="maker-y",
+            display_name="Taprobane Stitch",
+            craft="Sewing",
+            locality="Maharagama",
+            services="Plain cotton shopping bags and batch textile runs",
+            bio="Overflow and batch sewing for cotton bags and market totes.",
+            capabilities=MakerCapabilities(
+                skill="sewing", material="cotton", unit="bag",
+                available_units=80, lead_days=14, unit_price_lkr=700,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="sample-y", maker_id="maker-y", kind="Product",
+                    title="Plain cotton shopping bags",
+                    description="Clean stitched cotton shopping bags ready for medium batch runs.",
+                ),
+            ],
+        ),
+    ]
+    return {m.id: m for m in rows}
+
+
+def _filter_makers(makers: list[MakerPublicOut], query: str, work_kind: str) -> list[MakerPublicOut]:
+    needle = query.strip().lower()
+    kind_norm = work_kind.strip().lower()
+    filtered: list[MakerPublicOut] = []
+    for maker in makers:
+        matching_works = [
+            w for w in maker.works
+            if (kind_norm in ("", "all") or w.kind.lower() == kind_norm)
+            and (
+                not needle
+                or needle in " ".join([
+                    maker.display_name, maker.craft, maker.locality,
+                    maker.services, maker.bio, w.title, w.description,
+                ]).lower()
+            )
+        ]
+        maker_matches_text = not needle or needle in " ".join([
+            maker.display_name, maker.craft, maker.locality, maker.services, maker.bio,
+        ]).lower()
+        if matching_works:
+            filtered.append(maker.model_copy(update={"works": matching_works}))
+        elif maker_matches_text and kind_norm in ("", "all") and not maker.works:
+            filtered.append(maker)
+    return filtered
+
+
+@dataclass
+class MemoryStore:
+    accounts: dict[str, tuple[Role, str | None]] = field(default_factory=lambda: {
+        "dev-buyer-1": ("buyer", None),
+        "dev-buyer-2": ("buyer", None),
+        "dev-maker-wood": ("maker", "wood"),
+        "dev-maker-paint": ("maker", "paint"),
+        "dev-maker-x": ("maker", "maker-x"),
+    })
+    makers: dict[str, MakerPublicOut] = field(default_factory=_seed_makers)
+    requests: dict[str, RequestOut] = field(default_factory=dict)
+    enquiries: dict[str, tuple[EnquiryOut, str]] = field(default_factory=dict)
+
+    def get_account(self, uid: str) -> tuple[Role, str | None] | None:
+        return self.accounts.get(uid)
+
+    def list_makers(self, query: str = "", work_kind: str = "All") -> list[MakerPublicOut]:
+        return _filter_makers(list(self.makers.values()), query, work_kind)
+
+    def get_maker(self, maker_id: str) -> MakerPublicOut | None:
+        return self.makers.get(maker_id)
+
+    def update_maker_profile(self, maker_id: str, patch: MakerProfileUpdate) -> MakerPublicOut:
+        maker = self.makers[maker_id]
+        updated = maker.model_copy(update={
+            "display_name": patch.display_name,
+            "craft": patch.craft if patch.craft is not None and patch.craft.strip() else maker.craft,
+            "locality": patch.locality if patch.locality is not None and patch.locality.strip() else maker.locality,
+            "services": patch.services if patch.services is not None else maker.services,
+            "bio": patch.bio if patch.bio is not None and patch.bio.strip() else maker.bio,
+        })
+        self.makers[maker_id] = updated
+        return updated
+
+    def add_maker_work(self, maker_id: str, work: ShowcaseWorkCreate) -> ShowcaseWorkOut:
+        maker = self.makers[maker_id]
+        created = ShowcaseWorkOut(
+            id=f"work-{uuid.uuid4().hex[:12]}",
+            maker_id=maker_id,
+            kind=work.kind,
+            title=work.title.strip(),
+            description=work.description.strip(),
+        )
+        self.makers[maker_id] = maker.model_copy(update={"works": [*maker.works, created]})
+        return created
+
+    def create_request(
+        self,
+        buyer_uid: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut:
+        now = datetime.now(timezone.utc)
+        req_id = str(uuid.uuid4())
+        record = RequestOut(
+            id=req_id,
+            buyer_uid=buyer_uid,
+            brief=brief,
+            result=result,
+            trace=trace,
+            decision=None,
+            created_at=now,
+            updated_at=now,
+        )
+        self.requests[req_id] = record
+        return record
+
+    def get_request(self, request_id: str) -> RequestOut | None:
+        return self.requests.get(request_id)
+
+    def list_requests_for_buyer(self, buyer_uid: str) -> list[RequestOut]:
+        items = [r for r in self.requests.values() if r.buyer_uid == buyer_uid]
+        return sorted(items, key=lambda r: r.updated_at, reverse=True)
+
+    def update_request_run(
+        self,
+        request_id: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut:
+        existing = self.requests[request_id]
+        updated = existing.model_copy(update={
+            "brief": brief,
+            "result": result,
+            "trace": trace,
+            "updated_at": datetime.now(timezone.utc),
+        })
+        self.requests[request_id] = updated
+        return updated
+
+    def set_request_decision(self, request_id: str, decision: DecisionType) -> RequestOut:
+        existing = self.requests[request_id]
+        updated = existing.model_copy(update={
+            "decision": decision,
+            "updated_at": datetime.now(timezone.utc),
+        })
+        self.requests[request_id] = updated
+        return updated
+
+    def create_enquiry(self, buyer_uid: str, payload: EnquiryCreate) -> EnquiryOut:
+        maker = self.makers[payload.maker_id]
+        work_title = None
+        if payload.work_id:
+            work = next((w for w in maker.works if w.id == payload.work_id), None)
+            if not work:
+                raise ValueError("Referenced work does not belong to recipient maker.")
+            work_title = work.title
+        if payload.request_id:
+            req = self.requests.get(payload.request_id)
+            if not req or req.buyer_uid != buyer_uid:
+                raise ValueError("Referenced request does not belong to buyer.")
+
+        now = datetime.now(timezone.utc)
+        enquiry_id = str(uuid.uuid4())
+        item = EnquiryOut(
+            id=enquiry_id,
+            maker_id=maker.id,
+            maker_name=maker.display_name,
+            sender_label=f"Buyer · {buyer_uid[:12]}",
+            kind=payload.kind,
+            idea=payload.idea.strip(),
+            work_id=payload.work_id,
+            work_title=work_title,
+            request_id=payload.request_id,
+            status="sent",
+            created_at=now,
+        )
+        self.enquiries[enquiry_id] = (item, buyer_uid)
+        return item
+
+    def list_enquiries_for_buyer(self, buyer_uid: str) -> list[EnquiryOut]:
+        items = [e for e, owner in self.enquiries.values() if owner == buyer_uid]
+        return sorted(items, key=lambda e: e.created_at, reverse=True)
+
+    def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]:
+        items = [e for e, _ in self.enquiries.values() if e.maker_id == maker_id]
+        return sorted(items, key=lambda e: e.created_at, reverse=True)
+
+    def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None:
+        return self.enquiries.get(enquiry_id)
+
+    def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut:
+        existing, owner = self.enquiries[enquiry_id]
+        if existing.status == "replied":
+            raise ValueError("Enquiry has already been replied to.")
+        updated = existing.model_copy(update={
+            "status": "replied",
+            "reply_text": reply.reply_text.strip(),
+            "indicative_price_lkr": reply.indicative_price_lkr,
+            "terms": reply.terms.strip(),
+            "timing": reply.timing.strip(),
+            "replied_at": datetime.now(timezone.utc),
+        })
+        self.enquiries[enquiry_id] = (updated, owner)
+        return updated
+
+
+class PostgresStore:
+    def __init__(self, dsn: str) -> None:
+        self._dsn = dsn
+
+    def _connect(self) -> psycopg.Connection:
+        return psycopg.connect(self._dsn, row_factory=dict_row)
+
+    def get_account(self, uid: str) -> tuple[Role, str | None] | None:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT a.role, m.id AS maker_id
+                FROM accounts a
+                LEFT JOIN makers m ON m.owner_uid = a.firebase_uid
+                WHERE a.firebase_uid = %s
+                """,
+                (uid,),
+            )
+            row = cur.fetchone()
+            if not row:
+                return None
+            return row["role"], row["maker_id"]
+
+    def _load_makers(self, conn: psycopg.Connection, maker_id: str | None = None) -> list[MakerPublicOut]:
+        with conn.cursor() as cur:
+            if maker_id:
+                cur.execute(
+                    """
+                    SELECT id, display_name, craft, locality, services, bio, capabilities
+                    FROM makers WHERE id = %s
+                    """,
+                    (maker_id,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT id, display_name, craft, locality, services, bio, capabilities
+                    FROM makers ORDER BY display_name, id
+                    """
+                )
+            maker_rows = cur.fetchall()
+            if not maker_rows:
+                return []
+
+            maker_ids = [r["id"] for r in maker_rows]
+            cur.execute(
+                """
+                SELECT id, maker_id, kind, title, description
+                FROM portfolio_items
+                WHERE maker_id = ANY(%s)
+                ORDER BY created_at ASC, id ASC
+                """,
+                (maker_ids,),
+            )
+            works_by_maker: dict[str, list[ShowcaseWorkOut]] = {mid: [] for mid in maker_ids}
+            for w in cur.fetchall():
+                works_by_maker[w["maker_id"]].append(
+                    ShowcaseWorkOut(
+                        id=w["id"],
+                        maker_id=w["maker_id"],
+                        kind=w["kind"],
+                        title=w["title"] or w["id"],
+                        description=w["description"],
+                    )
+                )
+
+            return [
+                MakerPublicOut(
+                    id=r["id"],
+                    display_name=r["display_name"] or r["id"],
+                    craft=r["craft"] or "",
+                    locality=r["locality"] or "Colombo",
+                    services=r["services"] or "",
+                    bio=r["bio"] or "",
+                    capabilities=MakerCapabilities.model_validate(r["capabilities"] or {}),
+                    works=works_by_maker.get(r["id"], []),
+                )
+                for r in maker_rows
+            ]
+
+    def list_makers(self, query: str = "", work_kind: str = "All") -> list[MakerPublicOut]:
+        with self._connect() as conn:
+            return _filter_makers(self._load_makers(conn), query, work_kind)
+
+    def get_maker(self, maker_id: str) -> MakerPublicOut | None:
+        with self._connect() as conn:
+            items = self._load_makers(conn, maker_id=maker_id)
+            return items[0] if items else None
+
+    def update_maker_profile(self, maker_id: str, patch: MakerProfileUpdate) -> MakerPublicOut:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE makers
+                SET display_name = %s,
+                    craft = COALESCE(NULLIF(%s, ''), craft),
+                    locality = COALESCE(NULLIF(%s, ''), locality),
+                    services = COALESCE(%s, services),
+                    bio = COALESCE(NULLIF(%s, ''), bio),
+                    updated_at = now()
+                WHERE id = %s
+                """,
+                (
+                    patch.display_name,
+                    patch.craft or "",
+                    patch.locality or "",
+                    patch.services,
+                    patch.bio or "",
+                    maker_id,
+                ),
+            )
+            conn.commit()
+            return self._load_makers(conn, maker_id=maker_id)[0]
+
+    def add_maker_work(self, maker_id: str, work: ShowcaseWorkCreate) -> ShowcaseWorkOut:
+        work_id = f"work-{uuid.uuid4().hex[:12]}"
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO portfolio_items (id, maker_id, kind, title, description)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id, maker_id, kind, title, description
+                """,
+                (work_id, maker_id, work.kind, work.title.strip(), work.description.strip()),
+            )
+            row = cur.fetchone()
+            conn.commit()
+            return ShowcaseWorkOut(**row)
+
+    @staticmethod
+    def _row_to_request(row: dict) -> RequestOut:
+        return RequestOut(
+            id=str(row["id"]),
+            buyer_uid=row["buyer_uid"],
+            brief=Brief.model_validate(row["brief"]),
+            result=RequestRunResult.model_validate(row["result"]),
+            trace=list(row["trace"]),
+            decision=row["decision"],
+            created_at=row["created_at"],
+            updated_at=row["updated_at"],
+        )
+
+    def create_request(
+        self,
+        buyer_uid: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO requests (buyer_uid, brief)
+                VALUES (%s, %s::jsonb)
+                RETURNING id, created_at, updated_at
+                """,
+                (buyer_uid, brief.model_dump_json()),
+            )
+            req_row = cur.fetchone()
+            cur.execute(
+                """
+                INSERT INTO runs (request_id, result, trace)
+                VALUES (%s, %s::jsonb, %s::jsonb)
+                RETURNING result, trace, decision
+                """,
+                (req_row["id"], result.model_dump_json(), json.dumps(trace)),
+            )
+            run_row = cur.fetchone()
+            conn.commit()
+            return self._row_to_request({
+                "id": req_row["id"],
+                "buyer_uid": buyer_uid,
+                "brief": brief.model_dump(),
+                "result": run_row["result"],
+                "trace": run_row["trace"],
+                "decision": run_row["decision"],
+                "created_at": req_row["created_at"],
+                "updated_at": req_row["updated_at"],
+            })
+
+    def get_request(self, request_id: str) -> RequestOut | None:
+        try:
+            req_uuid = uuid.UUID(request_id)
+        except ValueError:
+            return None
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT r.id, r.buyer_uid, r.brief, r.created_at, r.updated_at,
+                       rn.result, rn.trace, rn.decision
+                FROM requests r
+                JOIN LATERAL (
+                    SELECT result, trace, decision
+                    FROM runs
+                    WHERE request_id = r.id
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) rn ON true
+                WHERE r.id = %s
+                """,
+                (req_uuid,),
+            )
+            row = cur.fetchone()
+            return self._row_to_request(row) if row else None
+
+    def list_requests_for_buyer(self, buyer_uid: str) -> list[RequestOut]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT r.id, r.buyer_uid, r.brief, r.created_at, r.updated_at,
+                       rn.result, rn.trace, rn.decision
+                FROM requests r
+                JOIN LATERAL (
+                    SELECT result, trace, decision
+                    FROM runs
+                    WHERE request_id = r.id
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) rn ON true
+                WHERE r.buyer_uid = %s
+                ORDER BY r.updated_at DESC
+                """,
+                (buyer_uid,),
+            )
+            return [self._row_to_request(row) for row in cur.fetchall()]
+
+    def update_request_run(
+        self,
+        request_id: str,
+        brief: Brief,
+        result: RequestRunResult,
+        trace: list[str],
+    ) -> RequestOut:
+        req_uuid = uuid.UUID(request_id)
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE requests
+                SET brief = %s::jsonb, updated_at = now()
+                WHERE id = %s
+                RETURNING buyer_uid, created_at, updated_at
+                """,
+                (brief.model_dump_json(), req_uuid),
+            )
+            req_row = cur.fetchone()
+            cur.execute(
+                """
+                INSERT INTO runs (request_id, result, trace)
+                VALUES (%s, %s::jsonb, %s::jsonb)
+                RETURNING result, trace, decision
+                """,
+                (req_uuid, result.model_dump_json(), json.dumps(trace)),
+            )
+            run_row = cur.fetchone()
+            conn.commit()
+            return self._row_to_request({
+                "id": req_uuid,
+                "buyer_uid": req_row["buyer_uid"],
+                "brief": brief.model_dump(),
+                "result": run_row["result"],
+                "trace": run_row["trace"],
+                "decision": run_row["decision"],
+                "created_at": req_row["created_at"],
+                "updated_at": req_row["updated_at"],
+            })
+
+    def set_request_decision(self, request_id: str, decision: DecisionType) -> RequestOut:
+        req_uuid = uuid.UUID(request_id)
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE runs
+                SET decision = %s
+                WHERE id = (
+                    SELECT id FROM runs WHERE request_id = %s ORDER BY created_at DESC LIMIT 1
+                )
+                """,
+                (decision, req_uuid),
+            )
+            cur.execute("UPDATE requests SET updated_at = now() WHERE id = %s", (req_uuid,))
+            conn.commit()
+        return self.get_request(request_id)  # type: ignore[return-value]
+
+    @staticmethod
+    def _row_to_enquiry(row: dict) -> EnquiryOut:
+        return EnquiryOut(
+            id=str(row["id"]),
+            maker_id=row["maker_id"],
+            maker_name=row["maker_name"],
+            sender_label=f"Buyer · {str(row['buyer_uid'])[:12]}",
+            kind=row["kind"],
+            idea=row["idea"],
+            work_id=row["work_id"],
+            work_title=row["work_title"],
+            request_id=str(row["request_id"]) if row["request_id"] else None,
+            status=row["status"],
+            reply_text=row["reply_text"] or "",
+            indicative_price_lkr=row["indicative_price_lkr"],
+            terms=row["terms"] or "",
+            timing=row["timing"] or "",
+            created_at=row["created_at"],
+            replied_at=row["replied_at"],
+        )
+
+    def create_enquiry(self, buyer_uid: str, payload: EnquiryCreate) -> EnquiryOut:
+        with self._connect() as conn, conn.cursor() as cur:
+            if payload.work_id:
+                cur.execute(
+                    "SELECT id FROM portfolio_items WHERE id = %s AND maker_id = %s",
+                    (payload.work_id, payload.maker_id),
+                )
+                if not cur.fetchone():
+                    raise ValueError("Referenced work does not belong to recipient maker.")
+            req_uuid = None
+            if payload.request_id:
+                try:
+                    req_uuid = uuid.UUID(payload.request_id)
+                except ValueError as exc:
+                    raise ValueError("Invalid request ID.") from exc
+                cur.execute(
+                    "SELECT id FROM requests WHERE id = %s AND buyer_uid = %s",
+                    (req_uuid, buyer_uid),
+                )
+                if not cur.fetchone():
+                    raise ValueError("Referenced request does not belong to buyer.")
+
+            cur.execute(
+                """
+                INSERT INTO enquiries (buyer_uid, maker_id, kind, idea, work_id, request_id)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (buyer_uid, payload.maker_id, payload.kind, payload.idea.strip(), payload.work_id, req_uuid),
+            )
+            enquiry_id = cur.fetchone()["id"]
+            conn.commit()
+            return self.get_enquiry(str(enquiry_id))[0]  # type: ignore[index]
+
+    def _select_enquiries(self, where_sql: str, param: object) -> list[EnquiryOut]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                f"""
+                SELECT e.*, m.display_name AS maker_name, p.title AS work_title
+                FROM enquiries e
+                JOIN makers m ON m.id = e.maker_id
+                LEFT JOIN portfolio_items p ON p.id = e.work_id
+                WHERE {where_sql}
+                ORDER BY e.created_at DESC
+                """,
+                (param,),
+            )
+            return [self._row_to_enquiry(r) for r in cur.fetchall()]
+
+    def list_enquiries_for_buyer(self, buyer_uid: str) -> list[EnquiryOut]:
+        return self._select_enquiries("e.buyer_uid = %s", buyer_uid)
+
+    def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]:
+        return self._select_enquiries("e.maker_id = %s", maker_id)
+
+    def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None:
+        try:
+            enq_uuid = uuid.UUID(enquiry_id)
+        except ValueError:
+            return None
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT e.*, m.display_name AS maker_name, p.title AS work_title
+                FROM enquiries e
+                JOIN makers m ON m.id = e.maker_id
+                LEFT JOIN portfolio_items p ON p.id = e.work_id
+                WHERE e.id = %s
+                """,
+                (enq_uuid,),
+            )
+            row = cur.fetchone()
+            if not row:
+                return None
+            return self._row_to_enquiry(row), row["buyer_uid"]
+
+    def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut:
+        enq_uuid = uuid.UUID(enquiry_id)
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE enquiries
+                SET status = 'replied',
+                    reply_text = %s,
+                    indicative_price_lkr = %s,
+                    terms = %s,
+                    timing = %s,
+                    replied_at = now()
+                WHERE id = %s AND status = 'sent'
+                RETURNING id
+                """,
+                (
+                    reply.reply_text.strip(),
+                    reply.indicative_price_lkr,
+                    reply.terms.strip(),
+                    reply.timing.strip(),
+                    enq_uuid,
+                ),
+            )
+            updated = cur.fetchone()
+            if not updated:
+                conn.rollback()
+                raise ValueError("Enquiry has already been replied to or does not exist.")
+            conn.commit()
+        return self.get_enquiry(enquiry_id)[0]  # type: ignore[index]
+
+
+_memory_store = MemoryStore()
+_postgres_store: PostgresStore | None = None
+
+
+def get_store() -> MarketplaceStore:
+    global _postgres_store
+    settings = get_settings()
+    if settings.postgres_enabled:
+        if _postgres_store is None:
+            _postgres_store = PostgresStore(settings.database_url)
+        return _postgres_store
+    return _memory_store

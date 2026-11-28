@@ -1,0 +1,160 @@
+"""HTTP API schemas for Role A routes."""
+from datetime import datetime
+from typing import Literal
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+
+from project.contracts.models import Assessment, Brief, Candidate
+
+
+Role = Literal["buyer", "maker"]
+WorkKind = Literal["Product", "Project"]
+EnquiryKind = Literal["Information", "Quotation"]
+EnquiryStatus = Literal["sent", "replied"]
+DecisionType = Literal["quote_requested", "approved"]
+
+
+class AuthMe(BaseModel):
+    uid: str
+    email: str | None = None
+    role: Role
+    maker_id: str | None = None
+    auth_mode: Literal["firebase", "local_dev"]
+
+
+class DevAccountOption(BaseModel):
+    uid: str
+    token: str
+    role: Role
+    label: str
+    maker_id: str | None = None
+
+
+class ShowcaseWorkOut(BaseModel):
+    id: str
+    maker_id: str
+    kind: WorkKind
+    title: str
+    description: str
+
+
+class ShowcaseWorkCreate(BaseModel):
+    kind: WorkKind
+    title: str = Field(min_length=1, max_length=160)
+    description: str = Field(min_length=1, max_length=2000)
+
+
+class MakerCapabilities(BaseModel):
+    skill: str = ""
+    material: str | None = None
+    unit: str = "piece"
+    available_units: int | None = Field(default=None, ge=0)
+    lead_days: int | None = Field(default=None, ge=0)
+    unit_price_lkr: int | None = Field(default=None, ge=0)
+
+
+class MakerPublicOut(BaseModel):
+    id: str
+    display_name: str
+    craft: str
+    locality: str
+    services: str
+    bio: str
+    capabilities: MakerCapabilities = Field(default_factory=MakerCapabilities)
+    works: list[ShowcaseWorkOut] = Field(default_factory=list)
+
+
+class MakerProfileUpdate(BaseModel):
+    display_name: str = Field(
+        min_length=1,
+        max_length=120,
+        validation_alias=AliasChoices("display_name", "displayName", "name"),
+    )
+    craft: str | None = Field(default=None, max_length=120)
+    locality: str | None = Field(default=None, max_length=120)
+    services: str | None = Field(default=None, max_length=2000)
+    bio: str | None = Field(default=None, max_length=2000)
+
+
+class RequestCreate(BaseModel):
+    brief: Brief
+
+
+class RequestRefine(BaseModel):
+    answers: dict[str, str] = Field(default_factory=dict)
+    brief_updates: Brief | None = None
+    extra_notes: str = Field(default="", max_length=2000)
+
+
+class DecisionCreate(BaseModel):
+    decision: DecisionType
+
+
+class RequestRunResult(BaseModel):
+    questions: list[str] = Field(default_factory=list)
+    candidates: list[Candidate] = Field(default_factory=list)
+    assessment: Assessment | None = None
+    mode: str = "fixture"
+
+
+class RequestOut(BaseModel):
+    id: str
+    buyer_uid: str
+    brief: Brief
+    result: RequestRunResult
+    trace: list[str]
+    decision: DecisionType | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class EnquiryCreate(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    maker_id: str = Field(
+        min_length=1,
+        validation_alias=AliasChoices("maker_id", "makerId"),
+    )
+    kind: EnquiryKind
+    idea: str = Field(min_length=1, max_length=4000)
+    work_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("work_id", "workId"),
+    )
+    request_id: str | None = Field(
+        default=None,
+        validation_alias=AliasChoices("request_id", "requestId"),
+    )
+
+
+class EnquiryReplyCreate(BaseModel):
+    reply_text: str = Field(
+        min_length=1,
+        max_length=4000,
+        validation_alias=AliasChoices("reply_text", "replyText", "reply"),
+    )
+    indicative_price_lkr: int | None = Field(
+        default=None,
+        ge=0,
+        validation_alias=AliasChoices("indicative_price_lkr", "indicativePriceLkr"),
+    )
+    terms: str = Field(default="", max_length=1000)
+    timing: str = Field(default="", max_length=400)
+
+
+class EnquiryOut(BaseModel):
+    id: str
+    maker_id: str
+    maker_name: str
+    sender_label: str
+    kind: EnquiryKind
+    idea: str
+    work_id: str | None = None
+    work_title: str | None = None
+    request_id: str | None = None
+    status: EnquiryStatus
+    reply_text: str = ""
+    indicative_price_lkr: int | None = None
+    terms: str = ""
+    timing: str = ""
+    created_at: datetime
+    replied_at: datetime | None = None

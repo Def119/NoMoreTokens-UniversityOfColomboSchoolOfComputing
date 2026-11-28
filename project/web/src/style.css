@@ -15,11 +15,21 @@ header {
   color: #fff;
   font-size: 22px;
   font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+header a {
+  color: white;
+}
+header > a {
+  text-decoration: none;
 }
 main {
   max-width: 920px;
   margin: auto;
-  padding: 40px clamp(16px, 4vw, 30px);
+  padding: 28px clamp(16px, 4vw, 30px) 48px;
 }
 h1 {
   font-size: clamp(24px, 4vw, 32px);
@@ -43,7 +53,7 @@ section {
   border: 1px solid #d5ddd4;
 }
 strong {
-  font-size: 24px;
+  font-size: 20px;
 }
 .scroll {
   overflow-x: auto;
@@ -78,18 +88,14 @@ li {
 button {
   padding: 8px 16px;
   font: inherit;
+  border: 1px solid #8b9b90;
+  background: white;
+  border-radius: 3px;
+  justify-self: start;
 }
-header {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-}
-header a {
-  color: white;
-}
-header > a {
-  text-decoration: none;
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
 }
 nav {
   display: flex;
@@ -114,6 +120,13 @@ label {
   gap: 4px;
   font-weight: 600;
 }
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: end;
+  padding: 8px 0;
+}
 input,
 textarea,
 select {
@@ -133,9 +146,6 @@ form {
   display: grid;
   gap: 12px;
 }
-button {
-  justify-self: start;
-}
 .primary {
   color: white;
   background: #254c3d;
@@ -153,7 +163,8 @@ button {
   padding: 16px;
 }
 .catalogue h2,
-h3 {
+h3,
+h4 {
   margin: 4px 0;
 }
 .works article,
@@ -163,6 +174,101 @@ h3 {
 }
 .prompt {
   background: #edf3eb;
+}
+.auth-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  background: #fff;
+  border: 1px solid #d5ddd4;
+}
+.auth-status {
+  display: grid;
+  gap: 2px;
+  font-size: 14px;
+}
+.auth-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.auth-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.assessment-panel {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #c6d0c8;
+  display: grid;
+  gap: 12px;
+}
+.panel-head,
+.candidate-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.candidates {
+  display: grid;
+  gap: 10px;
+}
+.candidate-card,
+.notice,
+.reply-box {
+  background: #fff;
+  border: 1px solid #d5ddd4;
+  padding: 12px 14px;
+}
+.reply-box {
+  background: #f6f7f3;
+  margin-top: 8px;
+}
+.refine-form {
+  background: #fff;
+  border: 1px solid #d5ddd4;
+  padding: 14px;
+}
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.pill-feasible,
+.pill-replied {
+  background: #d7eee2;
+  color: #184a34;
+}
+.pill-needs_confirmation,
+.pill-sent {
+  background: #f5ebd1;
+  color: #6b4e11;
+}
+.pill-infeasible {
+  background: #f6d8d8;
+  color: #7d1d1d;
+}
+.error-text {
+  color: #8b1e1e;
+  font-weight: 600;
 }
 footer {
   margin-top: 32px;

@@ -1,0 +1,352 @@
+"""Orchestrator bridging Role A's API to Role B (discover) and Role C (assess)."""
+import importlib
+from typing import cast
+
+from project.api.schemas import MakerPublicOut, RequestRunResult
+from project.contracts.models import (
+    Assess,
+    Assessment,
+    Assignment,
+    Brief,
+    Candidate,
+    Discover,
+    DiscoveryResult,
+    Maker,
+)
+from project.discovery.skills import interpret
+
+
+def to_contract_catalogue(makers: list[MakerPublicOut]) -> list[Maker]:
+    """Map public catalogue records into the shared contract Maker model."""
+    rows: list[Maker] = []
+    for m in makers:
+        cap = m.capabilities
+        primary_work = m.works[0] if m.works else None
+        rows.append(
+            Maker(
+                maker_id=m.id,
+                skill=cap.skill or m.craft,
+                material=cap.material,
+                evidence_id=primary_work.id if primary_work else m.id,
+                sample=primary_work.title if primary_work else m.display_name,
+                available_units=cap.available_units,
+                unit=cap.unit or "piece",
+                lead_days=cap.lead_days,
+                unit_price_lkr=cap.unit_price_lkr,
+            )
+        )
+    return rows
+
+
+def _load_discover() -> Discover | None:
+    try:
+        mod = importlib.import_module("project.discovery")
+        fn = getattr(mod, "discover", None)
+        return cast(Discover, fn) if callable(fn) else None
+    except ImportError:
+        return None
+
+
+def _load_assess() -> Assess | None:
+    try:
+        mod = importlib.import_module("project.feasibility")
+        fn = getattr(mod, "assess", None)
+        return cast(Assess, fn) if callable(fn) else None
+    except ImportError:
+        return None
+
+
+def _fallback_discover(
+    brief: Brief,
+    catalogue_public: list[MakerPublicOut],
+    feedback: str | None = None,
+) -> DiscoveryResult:
+    """Contract-compatible discovery fallback using existing skills.interpret + showcase IDs."""
+    sources: list[str] = []
+    owners: list[tuple[str, str | None, str]] = []
+    for maker in catalogue_public:
+        sources.append(f"{maker.craft}. {maker.services} {maker.bio}")
+        owners.append((maker.id, None, maker.display_name))
+        for work in maker.works:
+            sources.append(f"{work.title}. {work.description}")
+            owners.append((maker.id, work.id, work.title))
+
+    interp = interpret(brief.idea, sources)
+    questions: list[str] = []
+    if interp.question:
+        questions.append(interp.question)
+    if not interp.tasks:
+        return DiscoveryResult(
+            questions=questions or ["What materials, dimensions, budget or timeline do you have in mind?"],
+            candidates=[],
+        )
+
+    if len(interp.tasks) >= 2 and brief.budget_lkr is None and brief.deadline_days is None and brief.quantity is None:
+        questions.append("Could you share approximate dimensions, target budget (LKR), or preferred timeline?")
+
+    by_maker: dict[str, dict] = {}
+    for task in interp.tasks:
+        for tag in interp.tags:
+            if tag.skill.casefold() != task.skill.casefold() or not 0 <= tag.source < len(sources):
+                continue
+            maker_id, work_id, title = owners[tag.source]
+            entry = by_maker.setdefault(
+                maker_id,
+                {"evidence_ids": [], "reasons": [], "tasks": set()},
+            )
+            if work_id and work_id not in entry["evidence_ids"]:
+                entry["evidence_ids"].append(work_id)
+            elif not work_id and maker_id not in entry["evidence_ids"]:
+                entry["evidence_ids"].append(maker_id)
+            entry["tasks"].add(task.skill)
+            reason_piece = f"{task.skill}: {title}"
+            if reason_piece not in entry["reasons"]:
+                entry["reasons"].append(reason_piece)
+
+    candidates: list[Candidate] = []
+    maker_lookup = {m.id: m for m in catalogue_public}
+    for maker_id, info in by_maker.items():
+        if feedback and "shortfall" in feedback.lower():
+            # Include all matching candidates on revision pass.
+            pass
+        m = maker_lookup[maker_id]
+        missing: list[str] = []
+        if m.capabilities.available_units is None:
+            missing.append("available capacity")
+        if m.capabilities.unit_price_lkr is None:
+            missing.append("indicative unit price")
+        if m.capabilities.lead_days is None:
+            missing.append("lead time")
+        candidates.append(
+            Candidate(
+                maker_id=maker_id,
+                evidence_ids=info["evidence_ids"],
+                reason="; ".join(info["reasons"]),
+                missing=missing,
+            )
+        )
+
+    return DiscoveryResult(questions=questions, candidates=candidates)
+
+
+def _fallback_assess(
+    brief: Brief,
+    candidates: list[Candidate],
+    catalogue: list[Maker],
+) -> Assessment:
+    """Deterministic feasibility fallback enforcing capacity, deadline, budget, and unknown rules."""
+    if not candidates:
+        return Assessment(
+            status="needs_confirmation",
+            plan_type=None,
+            assignments=[],
+            indicative_total_lkr=None,
+            reasons=["No verified catalogue evidence matched every part of this brief yet."],
+            gaps=["Clarify required craft, materials, or browse workshops directly."],
+        )
+
+    by_id = {m.maker_id: m for m in catalogue}
+    selected = [by_id[c.maker_id] for c in candidates if c.maker_id in by_id]
+    distinct_skills = {m.skill.casefold() for m in selected}
+
+    # Complementary multi-craft collaboration (e.g., Woodwork + Painting for cafe wall).
+    if len(distinct_skills) >= 2 and (brief.quantity is None or brief.quantity <= 1):
+        gaps: list[str] = []
+        total = 0
+        has_all_prices = True
+        assignments: list[Assignment] = []
+        for cand in candidates:
+            m = by_id.get(cand.maker_id)
+            if not m:
+                continue
+            assignments.append(Assignment(maker_id=m.maker_id, quantity=1, task=cand.reason))
+            if m.unit_price_lkr is None:
+                has_all_prices = False
+                gaps.append(f"{m.maker_id}: indicative price requires workshop confirmation.")
+            else:
+                total += m.unit_price_lkr
+            if m.lead_days is None:
+                gaps.append(f"{m.maker_id}: lead time requires confirmation.")
+            elif brief.deadline_days is not None and m.lead_days > brief.deadline_days:
+                return Assessment(
+                    status="infeasible",
+                    plan_type="collaboration",
+                    assignments=assignments,
+                    indicative_total_lkr=total if has_all_prices else None,
+                    reasons=[f"{m.maker_id} needs {m.lead_days} days, exceeding the {brief.deadline_days}-day deadline."],
+                    gaps=gaps,
+                )
+        if brief.budget_lkr is None:
+            gaps.append("Confirm target budget and dimensions with the workshops.")
+        if brief.deadline_days is None:
+            gaps.append("Confirm target completion deadline.")
+        status = "feasible" if has_all_prices and not gaps else "needs_confirmation"
+        return Assessment(
+            status=status,
+            plan_type="collaboration",
+            assignments=assignments,
+            indicative_total_lkr=total if has_all_prices else None,
+            reasons=["Complementary skills identified across candidate workshops."],
+            gaps=gaps,
+        )
+
+    qty = brief.quantity or 1
+    eligible: list[Maker] = []
+    gaps: list[str] = []
+    for m in selected:
+        if m.lead_days is None or m.available_units is None or m.unit_price_lkr is None:
+            gaps.append(f"{m.maker_id}: capacity, lead time, or price needs confirmation.")
+            continue
+        if brief.deadline_days is not None and m.lead_days > brief.deadline_days:
+            continue
+        eligible.append(m)
+
+    if not eligible:
+        if any(
+            m.lead_days is not None and brief.deadline_days is not None and m.lead_days > brief.deadline_days
+            for m in selected
+        ):
+            return Assessment(
+                status="infeasible",
+                plan_type=None,
+                assignments=[],
+                indicative_total_lkr=None,
+                reasons=[f"No candidate workshop can deliver within {brief.deadline_days} days."],
+                gaps=gaps,
+            )
+        return Assessment(
+            status="needs_confirmation",
+            plan_type=None,
+            assignments=[Assignment(maker_id=m.maker_id, quantity=None) for m in selected[:2]],
+            indicative_total_lkr=None,
+            reasons=["Critical capacity or pricing fields are missing."],
+            gaps=gaps or ["Confirm workshop capacity, pricing, and lead time."],
+        )
+
+    eligible.sort(key=lambda m: (m.unit_price_lkr or 0, -(m.available_units or 0)))
+    primary = eligible[0]
+    if (primary.available_units or 0) >= qty:
+        total = qty * (primary.unit_price_lkr or 0)
+        if brief.budget_lkr is not None and total > brief.budget_lkr:
+            return Assessment(
+                status="infeasible",
+                plan_type="single",
+                assignments=[Assignment(maker_id=primary.maker_id, quantity=qty)],
+                indicative_total_lkr=total,
+                reasons=[f"Indicative total LKR {total:,} exceeds budget LKR {brief.budget_lkr:,}."],
+                gaps=[],
+            )
+        return Assessment(
+            status="feasible",
+            plan_type="single",
+            assignments=[Assignment(maker_id=primary.maker_id, quantity=qty)],
+            indicative_total_lkr=total,
+            reasons=[f"{primary.maker_id} can fulfil {qty} units within capacity and deadline."],
+            gaps=[],
+        )
+
+    if brief.divisible and len(eligible) >= 2:
+        first = eligible[0]
+        second = eligible[1]
+        q1 = min(qty, first.available_units or 0)
+        rem = qty - q1
+        q2 = min(rem, second.available_units or 0)
+        if q1 + q2 == qty and q1 > 0 and q2 > 0:
+            total = q1 * (first.unit_price_lkr or 0) + q2 * (second.unit_price_lkr or 0)
+            if brief.budget_lkr is not None and total > brief.budget_lkr:
+                return Assessment(
+                    status="infeasible",
+                    plan_type="split",
+                    assignments=[
+                        Assignment(maker_id=first.maker_id, quantity=q1),
+                        Assignment(maker_id=second.maker_id, quantity=q2),
+                    ],
+                    indicative_total_lkr=total,
+                    reasons=[f"Combined split total LKR {total:,} exceeds budget LKR {brief.budget_lkr:,}."],
+                    gaps=[],
+                )
+            return Assessment(
+                status="feasible",
+                plan_type="split",
+                assignments=[
+                    Assignment(maker_id=first.maker_id, quantity=q1),
+                    Assignment(maker_id=second.maker_id, quantity=q2),
+                ],
+                indicative_total_lkr=total,
+                reasons=[f"Compatible split across {first.maker_id} ({q1}) and {second.maker_id} ({q2})."],
+                gaps=[],
+            )
+
+    return Assessment(
+        status="infeasible",
+        plan_type=None,
+        assignments=[],
+        indicative_total_lkr=None,
+        reasons=[f"Requested quantity {qty} exceeds available workshop capacity."],
+        gaps=gaps,
+    )
+
+
+def run_request_pipeline(
+    brief: Brief,
+    catalogue_public: list[MakerPublicOut],
+    mode: str = "fixture",
+) -> tuple[RequestRunResult, list[str]]:
+    """Run Discovery -> Feasibility with at most one bounded revision retry."""
+    trace: list[str] = []
+    contract_catalogue = to_contract_catalogue(catalogue_public)
+    discover_fn = _load_discover()
+    assess_fn = _load_assess()
+
+    if discover_fn is not None:
+        discovery = discover_fn(brief, contract_catalogue, None)
+        trace.append("Discovery evaluated the brief using project.discovery.discover.")
+    else:
+        discovery = _fallback_discover(brief, catalogue_public, None)
+        trace.append("Discovery evaluated the brief using skills interpretation and showcase evidence.")
+
+    if not discovery.candidates:
+        trace.append("Discovery requested clarifying details before proposing candidates.")
+        return (
+            RequestRunResult(
+                questions=discovery.questions,
+                candidates=[],
+                assessment=None,
+                mode=mode,
+            ),
+            trace,
+        )
+
+    if assess_fn is not None:
+        assessment = assess_fn(brief, discovery.candidates, contract_catalogue)
+    else:
+        assessment = _fallback_assess(brief, discovery.candidates, contract_catalogue)
+    trace.append(f"Feasibility returned status={assessment.status} ({assessment.plan_type or 'unassigned'}).")
+
+    # Bounded single retry if feasibility rejects or finds a shortfall.
+    if assessment.status == "infeasible" and assessment.reasons:
+        feedback = "; ".join(assessment.reasons)
+        trace.append(f"Bounded revision requested from discovery: {feedback}")
+        revised = (
+            discover_fn(brief, contract_catalogue, feedback)
+            if discover_fn is not None
+            else _fallback_discover(brief, catalogue_public, feedback)
+        )
+        if revised.candidates:
+            discovery = revised
+            assessment = (
+                assess_fn(brief, discovery.candidates, contract_catalogue)
+                if assess_fn is not None
+                else _fallback_assess(brief, discovery.candidates, contract_catalogue)
+            )
+            trace.append(f"Final feasibility check after revision: status={assessment.status}.")
+
+    return (
+        RequestRunResult(
+            questions=discovery.questions,
+            candidates=discovery.candidates,
+            assessment=assessment,
+            mode=mode,
+        ),
+        trace,
+    )
