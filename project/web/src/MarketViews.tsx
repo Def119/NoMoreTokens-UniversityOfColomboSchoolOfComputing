@@ -8,6 +8,7 @@ import {
   fetchMakers,
   fetchMyEnquiries,
   fetchMyMakerProfile,
+  fetchOutcomes,
   listMyRequests,
   refineRequest,
   replyToEnquiry,
@@ -17,6 +18,7 @@ import {
   type EnquiryKind,
   type EnquiryRecord,
   type MakerPublic,
+  type OutcomeSummary,
   type RequestRecord,
   type ShowcaseWork,
   type WorkKind,
@@ -1087,6 +1089,105 @@ export function Worker({
           )}
         </section>
       )}
+    </>
+  );
+}
+
+export function OutcomesView() {
+  const [data, setData] = useState<OutcomeSummary | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    fetchOutcomes()
+      .then((res) => {
+        if (active) setData(res);
+      })
+      .catch((err) => {
+        if (active)
+          setError(
+            err instanceof Error ? err.message : "Could not load outcome summary.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (error) {
+    return (
+      <section>
+        <h1>Outcomes & qualified exposure</h1>
+        <p role="alert" className="error-text">
+          {error}
+        </p>
+      </section>
+    );
+  }
+  if (!data) return <p role="status">Loading outcome counts…</p>;
+
+  return (
+    <>
+      <h1>Outcomes & qualified exposure</h1>
+      <p>
+        Recorded prototype counts across stored briefs, simulated decisions,
+        and two-sided enquiries (no real commercial orders are claimed).
+      </p>
+      <div className="filters">
+        <section>
+          <small>Briefs evaluated</small>
+          <strong>{data.total_requests}</strong>
+          <p>
+            Feasible: {data.feasible_count} · Needs confirmation:{" "}
+            {data.needs_confirmation_count} · Infeasible:{" "}
+            {data.infeasible_count} · Clarifying: {data.clarifying_count}
+          </p>
+        </section>
+        <section>
+          <small>Simulated buyer decisions</small>
+          <strong>
+            {data.simulated_approved + data.simulated_quote_requested}
+          </strong>
+          <p>
+            Approved: {data.simulated_approved} · Quote requested:{" "}
+            {data.simulated_quote_requested}
+          </p>
+        </section>
+        <section>
+          <small>Workshop enquiries</small>
+          <strong>{data.enquiries_sent}</strong>
+          <p>Replied: {data.enquiries_replied}</p>
+        </section>
+      </div>
+      <section>
+        <h2>Qualified workshop exposure</h2>
+        <div className="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Workshop</th>
+                <th>Craft</th>
+                <th>Shortlist appearances</th>
+                <th>Assigned plans</th>
+                <th>Enquiries</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.maker_exposure.map((m) => (
+                <tr key={m.maker_id}>
+                  <th scope="row">
+                    <a href={`#maker/${m.maker_id}`}>{m.display_name}</a>
+                  </th>
+                  <td>{m.craft}</td>
+                  <td>{m.candidate_appearances}</td>
+                  <td>{m.assigned_plans}</td>
+                  <td>{m.enquiries_received}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </>
   );
 }

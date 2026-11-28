@@ -158,3 +158,25 @@ class EnquiryOut(BaseModel):
     timing: str = ""
     created_at: datetime
     replied_at: datetime | None = None
+
+
+class MakerExposureOut(BaseModel):
+    maker_id: str
+    display_name: str
+    craft: str
+    candidate_appearances: int = 0
+    assigned_plans: int = 0
+    enquiries_received: int = 0
+
+
+class OutcomeSummaryOut(BaseModel):
+    total_requests: int = 0
+    feasible_count: int = 0
+    needs_confirmation_count: int = 0
+    infeasible_count: int = 0
+    clarifying_count: int = 0
+    simulated_quote_requested: int = 0
+    simulated_approved: int = 0
+    enquiries_sent: int = 0
+    enquiries_replied: int = 0
+    maker_exposure: list[MakerExposureOut] = Field(default_factory=list)

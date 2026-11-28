@@ -14,7 +14,7 @@ import {
   logoutFirebase,
   subscribeAuth,
 } from "./firebase";
-import { Buyer, Worker } from "./MarketViews";
+import { Buyer, OutcomesView, Worker } from "./MarketViews";
 import SampleOrder from "./SampleOrder";
 import "./style.css";
 
@@ -241,13 +241,17 @@ function App() {
         />
         {route === "sample" ? (
           <SampleOrder />
+        ) : route === "outcomes" ? (
+          <OutcomesView />
         ) : route.startsWith("worker/") ? (
           <Worker tab={route.split("/")[1]} user={user} token={token} />
         ) : (
           <Buyer route={route} user={user} token={token} />
         )}
-        <footer>
+        <footer className="actions-row">
           <a href="#sample">Example production assessment</a>
+          <span>·</span>
+          <a href="#outcomes">Outcomes & exposure</a>
         </footer>
       </main>
     </>

@@ -15,8 +15,10 @@ from project.api.schemas import (
     EnquiryOut,
     EnquiryReplyCreate,
     MakerCapabilities,
+    MakerExposureOut,
     MakerProfileUpdate,
     MakerPublicOut,
+    OutcomeSummaryOut,
     RequestOut,
     RequestRunResult,
     Role,
@@ -54,6 +56,7 @@ class MarketplaceStore(Protocol):
     def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]: ...
     def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None: ...
     def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut: ...
+    def get_outcome_summary(self) -> OutcomeSummaryOut: ...
 
 
 def _seed_makers() -> dict[str, MakerPublicOut]:
@@ -374,6 +377,76 @@ class MemoryStore:
         })
         self.enquiries[enquiry_id] = (updated, owner)
         return updated
+
+    def get_outcome_summary(self) -> OutcomeSummaryOut:
+        runs = [(r.result, r.decision) for r in self.requests.values()]
+        enquiries = [(e.maker_id, e.status) for e, _ in self.enquiries.values()]
+        return _compute_outcome_summary(list(self.makers.values()), runs, enquiries)
+
+
+def _compute_outcome_summary(
+    makers: list[MakerPublicOut],
+    runs: list[tuple[RequestRunResult, DecisionType | None]],
+    enquiries: list[tuple[str, str]],
+) -> OutcomeSummaryOut:
+    """Aggregate simulated plan outcomes and qualified workshop exposure."""
+    exposure = {
+        m.id: MakerExposureOut(
+            maker_id=m.id,
+            display_name=m.display_name,
+            craft=m.craft,
+        )
+        for m in makers
+    }
+    feasible_count = 0
+    needs_confirmation_count = 0
+    infeasible_count = 0
+    clarifying_count = 0
+    quote_requested = 0
+    approved = 0
+
+    for result, decision in runs:
+        if result.assessment is None:
+            clarifying_count += 1
+        elif result.assessment.status == "feasible":
+            feasible_count += 1
+        elif result.assessment.status == "infeasible":
+            infeasible_count += 1
+        else:
+            needs_confirmation_count += 1
+
+        if decision == "quote_requested":
+            quote_requested += 1
+        elif decision == "approved":
+            approved += 1
+
+        for cand in result.candidates:
+            if cand.maker_id in exposure:
+                exposure[cand.maker_id].candidate_appearances += 1
+        if result.assessment:
+            for assignment in result.assessment.assignments:
+                if assignment.maker_id in exposure:
+                    exposure[assignment.maker_id].assigned_plans += 1
+
+    enquiries_replied = 0
+    for maker_id, status_val in enquiries:
+        if status_val == "replied":
+            enquiries_replied += 1
+        if maker_id in exposure:
+            exposure[maker_id].enquiries_received += 1
+
+    return OutcomeSummaryOut(
+        total_requests=len(runs),
+        feasible_count=feasible_count,
+        needs_confirmation_count=needs_confirmation_count,
+        infeasible_count=infeasible_count,
+        clarifying_count=clarifying_count,
+        simulated_quote_requested=quote_requested,
+        simulated_approved=approved,
+        enquiries_sent=len(enquiries),
+        enquiries_replied=enquiries_replied,
+        maker_exposure=list(exposure.values()),
+    )
 
 
 class PostgresStore:
@@ -785,6 +858,30 @@ class PostgresStore:
                 raise ValueError("Enquiry has already been replied to or does not exist.")
             conn.commit()
         return self.get_enquiry(enquiry_id)[0]  # type: ignore[index]
+
+    def get_outcome_summary(self) -> OutcomeSummaryOut:
+        makers = self.list_makers()
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT rn.result, rn.decision
+                FROM requests r
+                JOIN LATERAL (
+                    SELECT result, decision
+                    FROM runs
+                    WHERE request_id = r.id
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) rn ON true
+                """
+            )
+            runs = [
+                (RequestRunResult.model_validate(row["result"]), row["decision"])
+                for row in cur.fetchall()
+            ]
+            cur.execute("SELECT maker_id, status FROM enquiries")
+            enquiries = [(row["maker_id"], row["status"]) for row in cur.fetchall()]
+        return _compute_outcome_summary(makers, runs, enquiries)
 
 
 _memory_store = MemoryStore()

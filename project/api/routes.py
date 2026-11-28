@@ -19,6 +19,7 @@ from project.api.schemas import (
     EnquiryReplyCreate,
     MakerProfileUpdate,
     MakerPublicOut,
+    OutcomeSummaryOut,
     RequestCreate,
     RequestOut,
     RequestRefine,
@@ -96,6 +97,11 @@ def get_maker(
     if not maker:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maker not found.")
     return maker
+
+
+@router.get("/outcomes", response_model=OutcomeSummaryOut)
+def outcome_summary(store: MarketplaceStore = Depends(get_store)) -> OutcomeSummaryOut:
+    return store.get_outcome_summary()
 
 
 @router.post("/requests", response_model=RequestOut, status_code=status.HTTP_201_CREATED)

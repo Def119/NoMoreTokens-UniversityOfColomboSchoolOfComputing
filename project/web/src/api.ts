@@ -120,6 +120,28 @@ export type HealthInfo = {
   model_provider: string;
 };
 
+export type MakerExposure = {
+  maker_id: string;
+  display_name: string;
+  craft: string;
+  candidate_appearances: number;
+  assigned_plans: number;
+  enquiries_received: number;
+};
+
+export type OutcomeSummary = {
+  total_requests: number;
+  feasible_count: number;
+  needs_confirmation_count: number;
+  infeasible_count: number;
+  clarifying_count: number;
+  simulated_quote_requested: number;
+  simulated_approved: number;
+  enquiries_sent: number;
+  enquiries_replied: number;
+  maker_exposure: MakerExposure[];
+};
+
 async function requestJson<T>(
   path: string,
   options: RequestInit = {},
@@ -148,6 +170,10 @@ async function requestJson<T>(
 
 export function fetchHealth(): Promise<HealthInfo> {
   return requestJson<HealthInfo>("/api/health");
+}
+
+export function fetchOutcomes(): Promise<OutcomeSummary> {
+  return requestJson<OutcomeSummary>("/api/v1/outcomes");
 }
 
 export function fetchDevAccounts(): Promise<DevAccountOption[]> {

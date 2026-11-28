@@ -336,3 +336,82 @@ def test_two_workshop_enquiries_isolation_and_reply():
         assert matched["indicative_price_lkr"] == 18500
     finally:
         app.dependency_overrides.clear()
+
+
+def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
+    client, _ = _make_client()
+    try:
+        # Run a feasible split request + approve it + send an enquiry
+        req = client.post(
+            "/api/v1/requests",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={
+                "brief": {
+                    "idea": "200 plain cotton bags",
+                    "quantity": 200,
+                    "unit": "bag",
+                    "material": "cotton",
+                    "deadline_days": 14,
+                    "budget_lkr": 140000,
+                    "divisible": True,
+                }
+            },
+        )
+        assert req.status_code == 201
+        req_id = req.json()["id"]
+        assert (
+            client.post(
+                f"/api/v1/requests/{req_id}/decision",
+                headers={"Authorization": "Bearer dev:dev-buyer-1"},
+                json={"decision": "approved"},
+            ).status_code
+            == 200
+        )
+        assert (
+            client.post(
+                "/api/v1/enquiries",
+                headers={"Authorization": "Bearer dev:dev-buyer-1"},
+                json={
+                    "makerId": "maker-x",
+                    "kind": "Quotation",
+                    "idea": "200 plain cotton bags",
+                    "requestId": req_id,
+                },
+            ).status_code
+            == 201
+        )
+
+        outcomes = client.get("/api/v1/outcomes")
+        assert outcomes.status_code == 200
+        summary = outcomes.json()
+        assert summary["total_requests"] == 1
+        assert summary["feasible_count"] == 1
+        assert summary["simulated_approved"] == 1
+        assert summary["enquiries_sent"] == 1
+        exposure_by_id = {m["maker_id"]: m for m in summary["maker_exposure"]}
+        assert exposure_by_id["maker-x"]["assigned_plans"] == 1
+        assert exposure_by_id["maker-x"]["enquiries_received"] == 1
+        assert exposure_by_id["maker-y"]["assigned_plans"] == 1
+
+        # Simulate external model provider failure: manual browsing & direct enquiries stay up
+        def broken_interpret(*args, **kwargs):
+            from fastapi import HTTPException
+
+            raise HTTPException(503, "Provider unavailable")
+
+        monkeypatch.setattr("project.api.agent_runner.interpret", broken_interpret)
+        failed_req = client.post(
+            "/api/v1/requests",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={"brief": {"idea": "Wooden shelf"}},
+        )
+        assert failed_req.status_code == 503
+        assert client.get("/api/v1/makers").status_code == 200
+        direct_enq = client.post(
+            "/api/v1/enquiries",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={"makerId": "wood", "kind": "Information", "idea": "Manual shelf enquiry"},
+        )
+        assert direct_enq.status_code == 201
+    finally:
+        app.dependency_overrides.clear()
