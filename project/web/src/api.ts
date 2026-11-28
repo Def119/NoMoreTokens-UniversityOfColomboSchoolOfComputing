@@ -78,9 +78,7 @@ export type Assessment = {
   gaps: string[];
 };
 
-export type RequestRecord = {
-  id: string;
-  buyer_uid: string;
+export type PlanPreview = {
   brief: BriefInput;
   result: {
     questions: string[];
@@ -89,6 +87,11 @@ export type RequestRecord = {
     mode: string;
   };
   trace: string[];
+};
+
+export type RequestRecord = PlanPreview & {
+  id: string;
+  buyer_uid: string;
   decision: DecisionType | null;
   created_at: string;
   updated_at: string;
@@ -234,6 +237,13 @@ export function createRequest(token: string, brief: BriefInput): Promise<Request
     { method: "POST", body: JSON.stringify({ brief }) },
     token,
   );
+}
+
+export function previewPlan(brief: BriefInput): Promise<PlanPreview> {
+  return requestJson<PlanPreview>("/api/v1/discovery/plan", {
+    method: "POST",
+    body: JSON.stringify({ brief }),
+  });
 }
 
 export function listMyRequests(token: string): Promise<RequestRecord[]> {

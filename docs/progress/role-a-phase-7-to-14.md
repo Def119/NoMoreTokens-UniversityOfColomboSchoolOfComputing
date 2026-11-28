@@ -19,16 +19,18 @@
 - Added `_compute_outcome_summary` and `get_outcome_summary()` to both `MemoryStore` and `PostgresStore` ([project/api/store.py](../../project/api/store.py)), and exposed `GET /api/v1/outcomes` in [project/api/routes.py](../../project/api/routes.py).
 - Added `fetchOutcomes()` in [project/web/src/api.ts](../../project/web/src/api.ts) and `OutcomesView` (`#outcomes`) in [project/web/src/MarketViews.tsx](../../project/web/src/MarketViews.tsx), linked from the footer in [project/web/src/main.tsx](../../project/web/src/main.tsx).
 
-### 3. Three-Scenario UI Polish
+### 3. Three-Scenario UI Polish & Unified Planner Access
 - Updated `RequestAssessmentPanel` and `Buyer` in [project/web/src/MarketViews.tsx](../../project/web/src/MarketViews.tsx):
   - Candidate cards now show work titles alongside evidence IDs (e.g., `Café wall shelving (shelf)`).
   - Reopening a saved brief from `#sent` restores all constraint fields (`quantity`, `unit`, `material`, `deadline_days`, `budget_lkr`, `divisible`).
   - Added three sample-scenario quick-fill buttons (*Café wall commission*, *200 bags · 14 days (split)*, *200 bags · 2 days (infeasible)*) to rehearse the three acceptance journeys smoothly.
+  - Added stateless `POST /api/v1/discovery/plan` ([routes.py](../../project/api/routes.py), [schemas.py](../../project/api/schemas.py)) and removed the `SkillResults` fallback in `Buyer`: any visitor or signed-in maker (`wood@makewise.test`) now receives the full Discovery + Feasibility assessment and refinement loop (`feasible · split`, `infeasible`, `needs_confirmation`, `gaps`, `trace`) without creating persisted buyer requests or allowing makers to approve buyer requests.
+- Updated [project/web/src/firebase.ts](../../project/web/src/firebase.ts) to use `onIdTokenChanged` for automatic ID token refresh.
 
 ### 4. Live Neon PostgreSQL Lifecycle & Resilience Tests
 - Added [project/api/test_postgres_integration.py](../../project/api/test_postgres_integration.py) testing the full `PostgresStore` lifecycle against live Neon (`accounts` → `makers` profile update → `portfolio_items` publish & search → `requests`/`runs` create, refine & decision → `enquiries` send, maker inbox & reply → `get_outcome_summary()`), with full cleanup of synthetic rows.
-- Added `test_outcomes_summary_and_provider_failure_resilience` in [project/api/test_api.py](../../project/api/test_api.py) verifying manual catalogue browsing and direct enquiries remain operational when the AI provider returns `503`.
+- Added `test_outcomes_summary_and_provider_failure_resilience`, `test_optional_material_unit_and_collaboration_budget`, `test_split_picks_valid_same_skill_pair_and_respects_divisible_flag`, and `test_public_discovery_plan_works_for_any_user_without_mutating_buyer_requests` in [project/api/test_api.py](../../project/api/test_api.py).
 
 ## Verification Run
-- `.\.venv\Scripts\python.exe -m pytest -v`: **11 passed** (`project/api/test_api.py` 8 tests, `project/api/test_postgres_integration.py` 1 live Neon test, `project/discovery/test_skills.py` 2 tests).
-- `npm.cmd --prefix project/web run build`: `tsc --noEmit && vite build` succeeded (`dist/assets/index-Ck-9nHPI.js`, 926ms).
+- `.\.venv\Scripts\python.exe -m pytest -v`: **14 passed** (`project/api/test_api.py` 11 tests, `project/api/test_postgres_integration.py` 1 live Neon test, `project/discovery/test_skills.py` 2 tests).
+- `npm.cmd --prefix project/web run build`: `tsc --noEmit && vite build` succeeded (`dist/assets/index-DdkWTcG7.js`, 1.33s).

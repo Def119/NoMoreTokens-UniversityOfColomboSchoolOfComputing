@@ -107,6 +107,12 @@ class RequestOut(BaseModel):
     updated_at: datetime
 
 
+class PlanPreviewOut(BaseModel):
+    brief: Brief
+    result: RequestRunResult
+    trace: list[str]
+
+
 class EnquiryCreate(BaseModel):
     model_config = ConfigDict(populate_by_name=True)
 

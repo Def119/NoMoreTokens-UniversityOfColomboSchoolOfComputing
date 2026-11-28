@@ -20,6 +20,7 @@ from project.api.schemas import (
     MakerProfileUpdate,
     MakerPublicOut,
     OutcomeSummaryOut,
+    PlanPreviewOut,
     RequestCreate,
     RequestOut,
     RequestRefine,
@@ -102,6 +103,18 @@ def get_maker(
 @router.get("/outcomes", response_model=OutcomeSummaryOut)
 def outcome_summary(store: MarketplaceStore = Depends(get_store)) -> OutcomeSummaryOut:
     return store.get_outcome_summary()
+
+
+@router.post("/discovery/plan", response_model=PlanPreviewOut)
+def preview_plan(
+    payload: RequestCreate,
+    store: MarketplaceStore = Depends(get_store),
+    settings: Settings = Depends(get_settings),
+) -> PlanPreviewOut:
+    """Stateless Discovery + Feasibility evaluation available to any user."""
+    makers = store.list_makers()
+    result, trace = run_request_pipeline(payload.brief, makers, mode=settings.model_provider)
+    return PlanPreviewOut(brief=payload.brief, result=result, trace=trace)
 
 
 @router.post("/requests", response_model=RequestOut, status_code=status.HTTP_201_CREATED)

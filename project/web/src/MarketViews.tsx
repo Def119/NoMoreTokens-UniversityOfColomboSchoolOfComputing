@@ -10,6 +10,7 @@ import {
   fetchMyMakerProfile,
   fetchOutcomes,
   listMyRequests,
+  previewPlan,
   refineRequest,
   replyToEnquiry,
   updateMyMakerProfile,
@@ -19,11 +20,11 @@ import {
   type EnquiryRecord,
   type MakerPublic,
   type OutcomeSummary,
+  type PlanPreview,
   type RequestRecord,
   type ShowcaseWork,
   type WorkKind,
 } from "./api";
-import { SkillResults } from "./SkillResults";
 
 const money = (value: number) => "LKR " + value.toLocaleString("en-US");
 
@@ -93,17 +94,25 @@ function EnquiryCard({
   );
 }
 
+type PlanViewState = {
+  id?: string;
+  decision?: RequestRecord["decision"];
+  updated_at?: string;
+} & PlanPreview;
+
 function RequestAssessmentPanel({
   record,
   makers,
   token,
+  canPersistBuyer,
   onUpdated,
   onSelectMaker,
 }: {
-  record: RequestRecord;
+  record: PlanViewState;
   makers: MakerPublic[];
-  token: string;
-  onUpdated: (next: RequestRecord) => void;
+  token: string | null;
+  canPersistBuyer: boolean;
+  onUpdated: (next: PlanViewState) => void;
   onSelectMaker: () => void;
 }) {
   const [notes, setNotes] = useState("");
@@ -121,7 +130,7 @@ function RequestAssessmentPanel({
     setDeadline(
       record.brief.deadline_days ? String(record.brief.deadline_days) : "",
     );
-  }, [record.id, record.updated_at]);
+  }, [record.id, record.updated_at, record.brief.budget_lkr, record.brief.deadline_days]);
 
   const assessment = record.result.assessment;
 
@@ -130,16 +139,33 @@ function RequestAssessmentPanel({
     setBusy(true);
     setError("");
     try {
-      const updated = await refineRequest(token, record.id, {
-        extra_notes: notes,
-        brief_updates: {
-          ...record.brief,
-          budget_lkr: budget ? Number(budget) : null,
-          deadline_days: deadline ? Number(deadline) : null,
-        },
-      });
-      setNotes("");
-      onUpdated(updated);
+      const updatedBrief: BriefInput = {
+        ...record.brief,
+        idea: notes.trim()
+          ? `${record.brief.idea} (${notes.trim()})`
+          : record.brief.idea,
+        budget_lkr: budget ? Number(budget) : null,
+        deadline_days: deadline ? Number(deadline) : null,
+      };
+      if (canPersistBuyer && token && record.id) {
+        const updated = await refineRequest(token, record.id, {
+          extra_notes: notes,
+          brief_updates: {
+            ...record.brief,
+            budget_lkr: budget ? Number(budget) : null,
+            deadline_days: deadline ? Number(deadline) : null,
+          },
+        });
+        setNotes("");
+        onUpdated(updated);
+      } else {
+        const preview = await previewPlan(updatedBrief);
+        setNotes("");
+        onUpdated({
+          ...preview,
+          trace: [...record.trace, "Refined the brief.", ...preview.trace],
+        });
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not refine request.");
     } finally {
@@ -148,6 +174,7 @@ function RequestAssessmentPanel({
   };
 
   const handleDecision = async (decision: "quote_requested" | "approved") => {
+    if (!canPersistBuyer || !token || !record.id) return;
     setBusy(true);
     setError("");
     try {
@@ -165,7 +192,7 @@ function RequestAssessmentPanel({
       <div className="panel-head">
         <h3>Suggested workshops & feasibility</h3>
         <small>
-          Request ID {record.id.slice(0, 8)} ·{" "}
+          {record.id ? `Request ID ${record.id.slice(0, 8)} · ` : "Preview plan · "}
           {record.result.mode === "fixture"
             ? "Offline fixture mode"
             : record.result.mode}
@@ -300,20 +327,29 @@ function RequestAssessmentPanel({
           <button disabled={busy} className="primary">
             {busy ? "Updating…" : "Refine & recheck plan"}
           </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => handleDecision("quote_requested")}
-          >
-            Simulate quote request
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => handleDecision("approved")}
-          >
-            Simulate approval
-          </button>
+          {canPersistBuyer && record.id ? (
+            <>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleDecision("quote_requested")}
+              >
+                Simulate quote request
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => handleDecision("approved")}
+              >
+                Simulate approval
+              </button>
+            </>
+          ) : (
+            <small>
+              Sign in as a buyer to save this brief, simulate approval, or send
+              enquiries.
+            </small>
+          )}
         </div>
         {record.decision && (
           <p className="label">
@@ -365,9 +401,7 @@ export function Buyer({
   const [divisible, setDivisible] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
 
-  const [skillIdea, setSkillIdea] = useState("");
-  const [searchKey, setSearchKey] = useState(0);
-  const [activeRequest, setActiveRequest] = useState<RequestRecord | null>(
+  const [activeRequest, setActiveRequest] = useState<PlanViewState | null>(
     null,
   );
   const [requestBusy, setRequestBusy] = useState(false);
@@ -656,44 +690,34 @@ export function Buyer({
     const trimmed = idea.trim();
     if (!trimmed) return;
     setRequestError("");
-    setSearchKey((k) => k + 1);
-    const previewQuery = [
-      trimmed,
-      material.trim() ? `Material: ${material.trim()}` : "",
-      unit.trim() ? `Unit: ${unit.trim()}` : "",
-    ]
-      .filter(Boolean)
-      .join(". ");
+    setRequestBusy(true);
+    const brief: BriefInput = {
+      idea: trimmed,
+      quantity: quantity ? Number(quantity) : null,
+      unit: unit.trim() || null,
+      material: material.trim() || null,
+      deadline_days: deadlineDays ? Number(deadlineDays) : null,
+      budget_lkr: budgetLkr ? Number(budgetLkr) : null,
+      divisible,
+    };
 
-    if (token && user?.role === "buyer") {
-      setRequestBusy(true);
-      try {
-        const brief: BriefInput = {
-          idea: trimmed,
-          quantity: quantity ? Number(quantity) : null,
-          unit: unit.trim() || null,
-          material: material.trim() || null,
-          deadline_days: deadlineDays ? Number(deadlineDays) : null,
-          budget_lkr: budgetLkr ? Number(budgetLkr) : null,
-          divisible,
-        };
+    try {
+      if (token && user?.role === "buyer") {
         const created = await createRequest(token, brief);
         setActiveRequest(created);
-        setSkillIdea("");
-      } catch (err) {
-        setActiveRequest(null);
-        setRequestError(
-          err instanceof Error
-            ? err.message
-            : "Planner unavailable; showing skill preview instead.",
-        );
-        setSkillIdea(previewQuery);
-      } finally {
-        setRequestBusy(false);
+      } else {
+        const preview = await previewPlan(brief);
+        setActiveRequest(preview);
       }
-    } else {
+    } catch (err) {
       setActiveRequest(null);
-      setSkillIdea(previewQuery);
+      setRequestError(
+        err instanceof Error
+          ? err.message
+          : "Could not evaluate requirement. You can still browse workshops below.",
+      );
+    } finally {
+      setRequestBusy(false);
     }
   };
 
@@ -829,19 +853,11 @@ export function Buyer({
             <button className="primary" disabled={requestBusy}>
               {requestBusy ? "Evaluating…" : "Explore possible makers"}
             </button>
-            {!user ? (
+            {(!user || user.role !== "buyer") && (
               <small>
-                Public preview checks skills only — sign in as a{" "}
-                <b>buyer</b> to run capacity, 2-workshop split, deadline &amp;
-                budget checks.
+                Runs full discovery &amp; feasibility preview. Sign in as a{" "}
+                <b>buyer</b> to save plans and send enquiries.
               </small>
-            ) : (
-              user.role !== "buyer" && (
-                <small>
-                  Signed in as workshop ({user.maker_id}) — sign in as a{" "}
-                  <b>buyer</b> to run full split &amp; feasibility checks.
-                </small>
-              )
             )}
           </div>
         </form>
@@ -852,22 +868,15 @@ export function Buyer({
           </p>
         )}
 
-        {activeRequest && token && user?.role === "buyer" && (
+        {activeRequest && (
           <RequestAssessmentPanel
-            key={activeRequest.id}
+            key={activeRequest.id ?? activeRequest.brief.idea + activeRequest.trace.length}
             record={activeRequest}
             makers={makers}
             token={token}
+            canPersistBuyer={Boolean(token && user?.role === "buyer")}
             onUpdated={setActiveRequest}
             onSelectMaker={() => {}}
-          />
-        )}
-
-        {skillIdea && (
-          <SkillResults
-            idea={skillIdea}
-            makers={makers}
-            searchKey={searchKey}
           />
         )}
       </section>

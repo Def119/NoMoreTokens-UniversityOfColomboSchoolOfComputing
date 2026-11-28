@@ -616,3 +616,38 @@ def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
         catalogue,
     )
     assert cross_skill.status == "infeasible"
+
+
+def test_public_discovery_plan_works_for_any_user_without_mutating_buyer_requests():
+    client, _ = _make_client()
+    try:
+        # Unauthenticated or maker user gets full split/infeasible assessment from /discovery/plan
+        for headers in ({}, {"Authorization": "Bearer dev:dev-maker-wood"}):
+            res = client.post(
+                "/api/v1/discovery/plan",
+                headers=headers,
+                json={
+                    "brief": {
+                        "idea": "200 plain cotton bags",
+                        "quantity": 200,
+                        "unit": "bag",
+                        "material": "cotton",
+                        "deadline_days": 14,
+                        "budget_lkr": 140000,
+                        "divisible": True,
+                    }
+                },
+            )
+            assert res.status_code == 200
+            data = res.json()
+            assert data["result"]["assessment"]["status"] == "feasible"
+            assert data["result"]["assessment"]["plan_type"] == "split"
+            assert {a["maker_id"]: a["quantity"] for a in data["result"]["assessment"]["assignments"]} == {
+                "maker-x": 120,
+                "maker-y": 80,
+            }
+
+        # Outcomes summary remains untouched (stateless preview created 0 persisted requests)
+        assert client.get("/api/v1/outcomes").json()["total_requests"] == 0
+    finally:
+        app.dependency_overrides.clear()
