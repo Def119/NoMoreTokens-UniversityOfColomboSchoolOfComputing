@@ -415,3 +415,204 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
         assert direct_enq.status_code == 201
     finally:
         app.dependency_overrides.clear()
+
+
+def test_bounded_single_retry_and_evidence_sanitization(monkeypatch):
+    from project.api.agent_runner import run_request_pipeline
+    from project.api.store import MemoryStore
+    from project.contracts.models import Assessment, Assignment, Brief, Candidate, DiscoveryResult
+
+    store = MemoryStore()
+    makers = store.list_makers()
+    discover_calls: list[str | None] = []
+
+    def stub_discover(brief, catalogue, feedback=None):
+        discover_calls.append(feedback)
+        if feedback is None:
+            return DiscoveryResult(
+                questions=[],
+                candidates=[
+                    Candidate(
+                        maker_id="maker-x",
+                        evidence_ids=["sample-x", "hallucinated-work-id"],
+                        reason="Cotton tote batch",
+                        missing=[],
+                    )
+                ],
+            )
+        return DiscoveryResult(
+            questions=[],
+            candidates=[
+                Candidate(
+                    maker_id="maker-x",
+                    evidence_ids=["sample-x"],
+                    reason="Cotton tote batch",
+                    missing=[],
+                ),
+                Candidate(
+                    maker_id="maker-y",
+                    evidence_ids=["sample-y"],
+                    reason="Overflow cotton bag batch",
+                    missing=[],
+                ),
+            ],
+        )
+
+    def stub_assess(brief, candidates, catalogue):
+        if len(candidates) == 1:
+            return Assessment(
+                status="infeasible",
+                plan_type=None,
+                assignments=[],
+                indicative_total_lkr=None,
+                reasons=["80-unit shortfall on maker-x"],
+                gaps=[],
+            )
+        return Assessment(
+            status="feasible",
+            plan_type="split",
+            assignments=[
+                Assignment(maker_id="maker-x", quantity=120),
+                Assignment(maker_id="maker-y", quantity=80),
+            ],
+            indicative_total_lkr=134000,
+            reasons=["Split fits 14 days."],
+            gaps=[],
+        )
+
+    monkeypatch.setattr("project.api.agent_runner._load_discover", lambda: stub_discover)
+    monkeypatch.setattr("project.api.agent_runner._load_assess", lambda: stub_assess)
+
+    result, trace = run_request_pipeline(
+        Brief(idea="200 plain cotton bags", quantity=200, unit="bag", material="cotton", deadline_days=14, divisible=True),
+        makers,
+    )
+    assert discover_calls == [None, "80-unit shortfall on maker-x"]
+    assert result.assessment is not None
+    assert result.assessment.status == "feasible"
+    assert result.candidates[0].evidence_ids == ["sample-x"]
+    assert any("Filtered unverified evidence IDs" in line for line in trace)
+    assert any("Bounded revision requested" in line for line in trace)
+
+
+def test_optional_material_unit_and_collaboration_budget():
+    client, _ = _make_client()
+    try:
+        # Optional material field alone ("cotton") matches sewing makers even if idea omits "cotton"
+        res = client.post(
+            "/api/v1/requests",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={
+                "brief": {
+                    "idea": "200 plain bags",
+                    "quantity": 200,
+                    "unit": "bag",
+                    "material": "cotton",
+                    "deadline_days": 14,
+                    "budget_lkr": 140000,
+                    "divisible": True,
+                }
+            },
+        )
+        assert res.status_code == 201
+        assessment = res.json()["result"]["assessment"]
+        assert assessment["status"] == "feasible"
+        assert assessment["plan_type"] == "split"
+
+        # Incompatible optional material ("leather") yields no matching candidates / needs confirmation
+        mismatch = client.post(
+            "/api/v1/requests",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={
+                "brief": {
+                    "idea": "200 tote bags",
+                    "quantity": 200,
+                    "unit": "bag",
+                    "material": "leather",
+                    "deadline_days": 14,
+                    "divisible": True,
+                }
+            },
+        )
+        assert mismatch.status_code == 201
+        assert mismatch.json()["result"]["candidates"] == []
+
+        # Over-budget collaboration marks infeasible
+        over_budget = client.post(
+            "/api/v1/requests",
+            headers={"Authorization": "Bearer dev:dev-buyer-1"},
+            json={
+                "brief": {
+                    "idea": "Painted wooden display for cafe wall",
+                    "budget_lkr": 5000,
+                    "deadline_days": 14,
+                }
+            },
+        )
+        assert over_budget.status_code == 201
+        assert over_budget.json()["result"]["assessment"]["status"] == "infeasible"
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
+    from project.api.agent_runner import _fallback_assess
+    from project.contracts.models import Brief, Candidate, Maker
+
+    brief_divisible = Brief(
+        idea="200 cotton bags",
+        quantity=200,
+        unit="bag",
+        material="cotton",
+        deadline_days=14,
+        budget_lkr=150000,
+        divisible=True,
+    )
+    catalogue = [
+        Maker(
+            maker_id="m1", skill="sewing", material="cotton", evidence_id="w1",
+            sample="Bags", available_units=50, unit="bag", lead_days=10, unit_price_lkr=600,
+        ),
+        Maker(
+            maker_id="m2", skill="sewing", material="cotton", evidence_id="w2",
+            sample="Bags", available_units=60, unit="bag", lead_days=10, unit_price_lkr=650,
+        ),
+        Maker(
+            maker_id="m3", skill="sewing", material="cotton", evidence_id="w3",
+            sample="Bags", available_units=150, unit="bag", lead_days=12, unit_price_lkr=700,
+        ),
+        Maker(
+            maker_id="wood1", skill="woodwork", material="cotton", evidence_id="w4",
+            sample="Wood", available_units=150, unit="bag", lead_days=5, unit_price_lkr=500,
+        ),
+    ]
+    candidates = [
+        Candidate(maker_id="m1", evidence_ids=["w1"], reason="Sewing", missing=[]),
+        Candidate(maker_id="m2", evidence_ids=["w2"], reason="Sewing", missing=[]),
+        Candidate(maker_id="m3", evidence_ids=["w3"], reason="Sewing", missing=[]),
+    ]
+    # (m1, m2) = 110 < 200; (m1, m3) = 50 + 150 = 200 @ 50*600 + 150*700 = 135,000
+    res = _fallback_assess(brief_divisible, candidates, catalogue)
+    assert res.status == "feasible"
+    assert res.plan_type == "split"
+    assert {a.maker_id: a.quantity for a in res.assignments} == {"m1": 50, "m3": 150}
+    assert res.indicative_total_lkr == 135000
+
+    # When divisible=False, cannot split across two workshops
+    res_indivisible = _fallback_assess(
+        brief_divisible.model_copy(update={"divisible": False}),
+        candidates,
+        catalogue,
+    )
+    assert res_indivisible.status == "infeasible"
+
+    # Never split across two different skills (sewing + woodwork)
+    cross_skill = _fallback_assess(
+        brief_divisible,
+        [
+            Candidate(maker_id="m1", evidence_ids=["w1"], reason="Sewing", missing=[]),
+            Candidate(maker_id="wood1", evidence_ids=["w4"], reason="Wood", missing=[]),
+        ],
+        catalogue,
+    )
+    assert cross_skill.status == "infeasible"

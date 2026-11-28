@@ -116,6 +116,13 @@ function RequestAssessmentPanel({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    setBudget(record.brief.budget_lkr ? String(record.brief.budget_lkr) : "");
+    setDeadline(
+      record.brief.deadline_days ? String(record.brief.deadline_days) : "",
+    );
+  }, [record.id, record.updated_at]);
+
   const assessment = record.result.assessment;
 
   const handleRefine = async (e: FormEvent) => {
@@ -195,9 +202,14 @@ function RequestAssessmentPanel({
                 <p>{cand.reason}</p>
                 <p>
                   <small>
-                    Supporting evidence IDs:{" "}
+                    Supporting evidence:{" "}
                     {cand.evidence_ids.length
-                      ? cand.evidence_ids.join(", ")
+                      ? cand.evidence_ids
+                          .map((eid) => {
+                            const work = maker?.works.find((w) => w.id === eid);
+                            return work ? `${work.title} (${eid})` : eid;
+                          })
+                          .join(", ")
                       : "None"}
                   </small>
                 </p>
@@ -351,8 +363,10 @@ export function Buyer({
   const [deadlineDays, setDeadlineDays] = useState("");
   const [budgetLkr, setBudgetLkr] = useState("");
   const [divisible, setDivisible] = useState(false);
+  const [showOptions, setShowOptions] = useState(false);
 
   const [skillIdea, setSkillIdea] = useState("");
+  const [searchKey, setSearchKey] = useState(0);
   const [activeRequest, setActiveRequest] = useState<RequestRecord | null>(
     null,
   );
@@ -496,6 +510,30 @@ export function Buyer({
                   type="button"
                   onClick={() => {
                     setIdea(req.brief.idea);
+                    setQuantity(
+                      req.brief.quantity ? String(req.brief.quantity) : "",
+                    );
+                    setUnit(req.brief.unit ?? "");
+                    setMaterial(req.brief.material ?? "");
+                    setDeadlineDays(
+                      req.brief.deadline_days
+                        ? String(req.brief.deadline_days)
+                        : "",
+                    );
+                    setBudgetLkr(
+                      req.brief.budget_lkr ? String(req.brief.budget_lkr) : "",
+                    );
+                    setDivisible(Boolean(req.brief.divisible));
+                    setShowOptions(
+                      Boolean(
+                        req.brief.quantity ||
+                          req.brief.unit ||
+                          req.brief.material ||
+                          req.brief.deadline_days ||
+                          req.brief.budget_lkr ||
+                          req.brief.divisible,
+                      ),
+                    );
                     setActiveRequest(req);
                     location.hash = "browse";
                   }}
@@ -618,6 +656,14 @@ export function Buyer({
     const trimmed = idea.trim();
     if (!trimmed) return;
     setRequestError("");
+    setSearchKey((k) => k + 1);
+    const previewQuery = [
+      trimmed,
+      material.trim() ? `Material: ${material.trim()}` : "",
+      unit.trim() ? `Unit: ${unit.trim()}` : "",
+    ]
+      .filter(Boolean)
+      .join(". ");
 
     if (token && user?.role === "buyer") {
       setRequestBusy(true);
@@ -635,18 +681,19 @@ export function Buyer({
         setActiveRequest(created);
         setSkillIdea("");
       } catch (err) {
+        setActiveRequest(null);
         setRequestError(
           err instanceof Error
             ? err.message
             : "Planner unavailable; showing skill preview instead.",
         );
-        setSkillIdea(trimmed);
+        setSkillIdea(previewQuery);
       } finally {
         setRequestBusy(false);
       }
     } else {
       setActiveRequest(null);
-      setSkillIdea(trimmed);
+      setSkillIdea(previewQuery);
     }
   };
 
@@ -658,6 +705,54 @@ export function Buyer({
       </p>
       <section className="prompt">
         <h2>What do you have in mind?</h2>
+        <div className="actions-row" style={{ marginBottom: 12 }}>
+          <small>Sample scenarios:</small>
+          <button
+            type="button"
+            onClick={() => {
+              setIdea("I want a painted wooden display for my café wall");
+              setQuantity("");
+              setUnit("");
+              setMaterial("");
+              setDeadlineDays("");
+              setBudgetLkr("");
+              setDivisible(false);
+              setShowOptions(false);
+            }}
+          >
+            Café wall commission
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIdea("200 plain cotton bags");
+              setQuantity("200");
+              setUnit("bag");
+              setMaterial("cotton");
+              setDeadlineDays("14");
+              setBudgetLkr("140000");
+              setDivisible(true);
+              setShowOptions(true);
+            }}
+          >
+            200 bags · 14 days (split)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIdea("200 plain cotton bags");
+              setQuantity("200");
+              setUnit("bag");
+              setMaterial("cotton");
+              setDeadlineDays("2");
+              setBudgetLkr("140000");
+              setDivisible(true);
+              setShowOptions(true);
+            }}
+          >
+            200 bags · 2 days (infeasible)
+          </button>
+        </div>
         <form onSubmit={handleIdeaSubmit}>
           <label>
             Describe your requirement
@@ -668,7 +763,10 @@ export function Buyer({
               required
             />
           </label>
-          <details>
+          <details
+            open={showOptions}
+            onToggle={(e) => setShowOptions(e.currentTarget.open)}
+          >
             <summary>Optional quantity, material, budget & deadline</summary>
             <div className="filters">
               <label>
@@ -731,11 +829,19 @@ export function Buyer({
             <button className="primary" disabled={requestBusy}>
               {requestBusy ? "Evaluating…" : "Explore possible makers"}
             </button>
-            {!user && (
+            {!user ? (
               <small>
-                Public preview runs skill discovery; sign in as a buyer to save
-                full feasibility assessments.
+                Public preview checks skills only — sign in as a{" "}
+                <b>buyer</b> to run capacity, 2-workshop split, deadline &amp;
+                budget checks.
               </small>
+            ) : (
+              user.role !== "buyer" && (
+                <small>
+                  Signed in as workshop ({user.maker_id}) — sign in as a{" "}
+                  <b>buyer</b> to run full split &amp; feasibility checks.
+                </small>
+              )
             )}
           </div>
         </form>
@@ -748,6 +854,7 @@ export function Buyer({
 
         {activeRequest && token && user?.role === "buyer" && (
           <RequestAssessmentPanel
+            key={activeRequest.id}
             record={activeRequest}
             makers={makers}
             token={token}
@@ -756,7 +863,13 @@ export function Buyer({
           />
         )}
 
-        {skillIdea && <SkillResults idea={skillIdea} makers={makers} />}
+        {skillIdea && (
+          <SkillResults
+            idea={skillIdea}
+            makers={makers}
+            searchKey={searchKey}
+          />
+        )}
       </section>
 
       <h2>Catalogue</h2>

@@ -1,7 +1,7 @@
 import { initializeApp, type FirebaseApp } from "firebase/app";
 import {
   getAuth,
-  onAuthStateChanged,
+  onIdTokenChanged,
   signInWithEmailAndPassword,
   signOut,
   type Auth,
@@ -46,5 +46,5 @@ export function subscribeAuth(cb: (user: User | null) => void): () => void {
     cb(null);
     return () => {};
   }
-  return onAuthStateChanged(auth, cb);
+  return onIdTokenChanged(auth, cb);
 }

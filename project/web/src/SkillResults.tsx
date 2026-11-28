@@ -17,9 +17,11 @@ type Outcome = {
 export function SkillResults({
   idea,
   makers,
+  searchKey = 0,
 }: {
   idea: string;
   makers: MakerPublic[];
+  searchKey?: number;
 }) {
   const [result, setResult] = useState<Outcome>();
   const [failed, setFailed] = useState(false);
@@ -59,7 +61,7 @@ export function SkillResults({
         if (!ctrl.signal.aborted) setFailed(true);
       });
     return () => ctrl.abort();
-  }, [idea, makers, attempt]);
+  }, [idea, makers, attempt, searchKey]);
 
   if (failed)
     return (
@@ -80,7 +82,8 @@ export function SkillResults({
         {result.mode === "fixture"
           ? "Offline skill rules"
           : "Gemini interpretation"}{" "}
-        · Public catalogue preview
+        · Individual skill preview only (sign in as a buyer for capacity,
+        split, deadline & budget checks)
       </small>
       {result.question && <p>{result.question} Update your brief above.</p>}
       {result.steps.map((step, i) => (
