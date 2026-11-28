@@ -1,12 +1,14 @@
 # MakeWise
 
+**Developer quick start** — [Run the foundation and start parallel work](docs/FOUNDATION_HANDOFF.md).
+
 A person imagines a custom lamp, a wall feature, or an unusual gift. Who could bring it to life? MakeWise would help them discover capable local makers, even if they do not know whether anyone makes that product or which skills it needs. Starting with their requirements, two AI agents would suggest skilled people using relevant portfolios and past work as evidence, then check whether the proposed making plan is feasible.
 
 Submitted by **NoMoreTokens**, **University of Colombo School of Computing**, for the **Innodata AICatalyst 2026 University Track**.
 
 **Proposed domain: Manufacturing and logistics.** The first prototype focuses on manufacturing sourcing and feasibility; logistics is a planned extension.
 
-**Stage — development kickoff.** The three-developer team has an 18-hour build plan, environment templates and a synthetic contract example. Start with the [development plan](docs/DEVELOPMENT_PLAN.md), [architecture and stack](docs/ARCHITECTURE.md), [phase checklist](docs/PHASE_TASKS.md) and [developer workflow](docs/DEV_PLAN_FLOW.md). The first implementation milestone is a browser rendering the shared example through the API.
+**Stage — foundation ready.** The browser loads the synthetic sample through FastAPI. Use the [development plan](docs/DEVELOPMENT_PLAN.md), [architecture and stack](docs/ARCHITECTURE.md), [phase checklist](docs/PHASE_TASKS.md) and [developer workflow](docs/DEV_PLAN_FLOW.md) to build the live workflow.
 
 **Repository:** https://github.com/Def119/NoMoreTokens-UniversityOfColomboSchoolOfComputing
 
