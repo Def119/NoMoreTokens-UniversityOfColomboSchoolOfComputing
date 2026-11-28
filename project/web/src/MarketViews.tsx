@@ -1,6 +1,7 @@
+import { SkillResults } from "./SkillResults";
 import { useState, type FormEvent } from "react";
 import {
-  evidence,
+
   type Enquiry,
   type Maker,
   type Market,
@@ -134,9 +135,6 @@ export function Buyer({ market, save, route }: Props & { route: string }) {
         </section>
       </>
     );
-  const results = market.makers.flatMap((m) =>
-    m.works.filter((w) => evidence(query, w) > 0).map((w) => ({ m, w })),
-  );
   const catalogue = market.makers
     .map((m) => ({
       ...m,
@@ -175,21 +173,7 @@ export function Buyer({ market, save, route }: Props & { route: string }) {
           </label>
           <button className="primary">Explore possible makers</button>
         </form>
-        {query && (
-          <div aria-live="polite">
-            <h3>Relevant work for “{query}”</h3>
-            <p>Keyword suggestions from the sample portfolios.</p>
-            {results.length ? (
-              results.map(({ m, w }) => (
-                <p key={w.id}>
-                  <a href={"#maker/" + m.id}>{m.name}</a> · {w.title}
-                </p>
-              ))
-            ) : (
-              <p>Try a material or craft, or browse the workshops below.</p>
-            )}
-          </div>
-        )}
+        {query && <SkillResults idea={query} makers={market.makers} />}
       </section>
       <h2>Catalogue</h2>
       <div className="filters">

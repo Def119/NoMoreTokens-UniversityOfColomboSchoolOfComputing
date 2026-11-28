@@ -16,7 +16,13 @@ Start here when implementing a feature. The product is a two-sided web applicati
 
 ## Current foundation and integration target
 
-The hash routes are #browse, #maker/{makerId}, #sent, #worker/profile, #worker/showcase and #worker/inbox. The fixture assessment remains accessible at #sample. Today's starter uses a synthetic catalogue, keyword matching, a workshop selector and browser-local storage. The selector lets a developer rehearse both sides in one browser. Use synthetic input there. Production acceptance requires two Firebase sessions against Neon, with the API selecting the workshop from the verified UID. The browser's data and selector convey no authority. Preserve the screens while replacing the local data functions.
+The hash routes are #browse, #maker/{makerId}, #sent, #worker/profile, #worker/showcase and #worker/inbox. The fixture assessment remains accessible at #sample. Today's starter uses a synthetic catalogue, server-side skill interpretation, a workshop selector and browser-local storage. The selector lets a developer rehearse both sides in one browser. Use synthetic input there. Production acceptance requires two Firebase sessions against Neon, with the API selecting the workshop from the verified UID. The browser's data and selector convey no authority. Preserve the screens while replacing the local data functions.
+
+## Discovery contract
+
+POST /api/v1/discovery/skills accepts the buyer idea and current preview catalogue. Interpret the idea into tasks first. Extract skills from workshop declarations and product/project descriptions, retaining source IDs and supporting text. Return workshops grouped by required skill, evidence, uncovered tasks and clarification questions. A steel, wood and epoxy sculpture should expose three skill needs. A portfolio-only resin caster can qualify for the casting task. Keep capacity, price and collaboration feasibility for the subsequent feasibility check. In the preview tags are derived on demand from current text. For the Neon-backed catalogue, B should index tags on publish/edit and invalidate stale evidence. A should source catalogue records on the server before deployment.
+
+The default MODEL_PROVIDER=fixture uses a small deterministic vocabulary offline. For live natural-language interpretation set MODEL_PROVIDER=gemini, MODEL_ID and GEMINI_API_KEY in the server environment and restart FastAPI. Use synthetic briefs for the local preview.
 
 ## Shared data and planned API
 

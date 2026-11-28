@@ -24,7 +24,10 @@ export type Market = { makers: Maker[]; enquiries: Enquiry[] };
 export const seed: Market = {
   enquiries: [],
   makers: [
-    {
+    { id: "forge", name: "Kelani Metal Studio", craft: "Metalwork", bio: "Custom mounts and display frames.", works: [
+      {id:"frame",kind:"Project",title:"Steel display frame",description:"Welded steel supports for a freestanding exhibition piece."}] },
+    { id: "cast", name: "Form Studio", craft: "Sculpture", bio: "Small decorative objects and commissioned figures.", works: [
+      {id:"inlay",kind:"Project",title:"Translucent river inlay",description:"Cast pigmented epoxy resin into a carved channel for a commissioned sculpture."}] },    {
       id: "wood",
       name: "Kotte Wood Studio",
       craft: "Woodwork",
@@ -89,29 +92,7 @@ export const seed: Market = {
 export const key = "makewise.local-market.v1";
 export function read(): Market {
   const saved = localStorage.getItem(key);
-  return saved ? JSON.parse(saved) : seed;
-}
-export function evidence(query: string, work: Work) {
-  const words = query.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-  const text = (work.title + " " + work.description).toLowerCase();
-  return words.filter(
-    (w) =>
-      w.length > 2 &&
-      ![
-        "the",
-        "and",
-        "for",
-        "want",
-        "need",
-        "with",
-        "custom",
-        "something",
-        "like",
-        "some",
-        "can",
-        "make",
-        "who",
-      ].includes(w) &&
-      text.includes(w),
-  ).length;
+  if (!saved) return seed;
+  const market: Market = JSON.parse(saved);
+  return {...market, makers:[...market.makers, ...seed.makers.filter(m=>!market.makers.some(existing=>existing.id===m.id))]};
 }

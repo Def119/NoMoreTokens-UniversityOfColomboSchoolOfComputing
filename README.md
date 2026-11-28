@@ -35,6 +35,8 @@ Matching begins with a user’s idea or request and the capabilities shared by l
 
 For example, a cafe owner unsure what to put on a wall could explore a custom wooden display with painted artwork, supported by the suggested makers’ woodwork and painting portfolios. These would be proposed directions, not proof that a new design has already been made.
 
+A buyer could ask for a sculpture with a steel frame, carved wood and translucent epoxy. Discovery breaks the idea into metal fabrication, woodworking and resin casting. It groups local makers under each task and cites either a listed skill or a specific product or project description. The buyer can open each workshop with the original idea intact. Missing skills stay visible for clarification.
+
 A buyer might also need 200 custom cloth bags within 14 days. MakeWise would compare suitable workshops using work samples, indicative prices, reliability information, available capacity, and lead time. It would explain its shortlist and flag missing information. If one workshop cannot fulfil the full quantity, it may suggest splitting the order between two compatible workshops, subject to cost, quality, deadline checks, and buyer approval.
 
 The proposed service covers small-scale makers, including clothing and sewing workshops, woodwork, sculpture, ornament making, arts, and wall art or painting. The first prototype would use a small local sample; the initial category mix will be chosen before development. Smaller workshops with little online visibility should have a chance to appear when they meet the buyer's requirements.
