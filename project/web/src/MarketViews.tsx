@@ -245,6 +245,11 @@ function RequestAssessmentPanel({
                     <small>Needs confirmation: {cand.missing.join(", ")}</small>
                   </p>
                 )}
+                <p>
+                  <a href={`#maker/${cand.maker_id}`} onClick={onSelectMaker}>
+                    Open profile &amp; send enquiry →
+                  </a>
+                </p>
               </article>
             );
           })}
@@ -354,7 +359,8 @@ function RequestAssessmentPanel({
         {record.decision && (
           <p className="label">
             Simulated decision saved: {record.decision.replace("_", " ")} (no
-            real order or commitment created).
+            real order or commitment created).{" "}
+            <a href="#outcomes">View outcome counts →</a>
           </p>
         )}
       </form>

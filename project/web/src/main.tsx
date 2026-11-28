@@ -227,6 +227,7 @@ function App() {
           <a href="#browse">Browse makers</a>
           <a href="#sent">My enquiries</a>
           <a href="#worker/profile">Workshop workspace</a>
+          <a href="#outcomes">Outcomes &amp; exposure</a>
         </nav>
       </header>
       <main>

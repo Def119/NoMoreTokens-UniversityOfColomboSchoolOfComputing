@@ -167,14 +167,42 @@ def _fallback_assess(
 
     # Complementary multi-craft collaboration (e.g., Woodwork + Painting for cafe wall).
     if len(distinct_skills) >= 2 and (brief.quantity is None or brief.quantity <= 1):
-        gaps: list[str] = []
-        total = 0
-        has_all_prices = True
-        assignments: list[Assignment] = []
+        # Pick at most one workshop per requested task/skill (preferring matching primary skill & lower price).
+        best_by_task: dict[str, tuple[tuple[int, int], Candidate, Maker]] = {}
         for cand in candidates:
             m = by_id.get(cand.maker_id)
             if not m:
                 continue
+            task_names = [
+                part.split(":", 1)[0].strip()
+                for part in cand.reason.split(";")
+                if ":" in part
+            ] or [m.skill]
+            for task_name in task_names:
+                task_key = task_name.casefold()
+                primary_mismatch = (
+                    0
+                    if m.skill.casefold() in task_key or task_key in m.skill.casefold()
+                    else 1
+                )
+                price_rank = m.unit_price_lkr if m.unit_price_lkr is not None else 10**9
+                score = (primary_mismatch, price_rank)
+                existing = best_by_task.get(task_key)
+                if existing is None or score < existing[0]:
+                    best_by_task[task_key] = (score, cand, m)
+
+        chosen_pairs: list[tuple[Candidate, Maker]] = []
+        seen_makers: set[str] = set()
+        for _, cand, m in best_by_task.values():
+            if m.maker_id not in seen_makers:
+                seen_makers.add(m.maker_id)
+                chosen_pairs.append((cand, m))
+
+        gaps: list[str] = []
+        total = 0
+        has_all_prices = True
+        assignments: list[Assignment] = []
+        for cand, m in chosen_pairs:
             assignments.append(Assignment(maker_id=m.maker_id, quantity=1, task=cand.reason))
             if m.unit_price_lkr is None:
                 has_all_prices = False

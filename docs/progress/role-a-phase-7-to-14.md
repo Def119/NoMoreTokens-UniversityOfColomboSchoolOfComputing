@@ -31,6 +31,11 @@
 - Added [project/api/test_postgres_integration.py](../../project/api/test_postgres_integration.py) testing the full `PostgresStore` lifecycle against live Neon (`accounts` → `makers` profile update → `portfolio_items` publish & search → `requests`/`runs` create, refine & decision → `enquiries` send, maker inbox & reply → `get_outcome_summary()`), with full cleanup of synthetic rows.
 - Added `test_outcomes_summary_and_provider_failure_resilience`, `test_optional_material_unit_and_collaboration_budget`, `test_split_picks_valid_same_skill_pair_and_respects_divisible_flag`, and `test_public_discovery_plan_works_for_any_user_without_mutating_buyer_requests` in [project/api/test_api.py](../../project/api/test_api.py).
 
+### 5. Phase 11–14 Acceptance Journeys, Collaboration Fix & Navigation Polish
+- Fixed collaboration workshop selection in [project/api/agent_runner.py](../../project/api/agent_runner.py) (`_fallback_assess`) to pick at most one best-matching workshop per task/skill (preferring primary `capabilities.skill` match and lower `unit_price_lkr`), preventing incidental secondary matches (such as `cast` matching `"carved channel"`) from inflating a café wall collaboration (`wood` + `paint` = `LKR 29,000` rather than `LKR 51,000`).
+- Added `Outcomes & exposure` (`#outcomes`) to the primary header navigation in [project/web/src/main.tsx](../../project/web/src/main.tsx) and direct `Open profile & send enquiry →` / `View outcome counts →` links inside `RequestAssessmentPanel` ([project/web/src/MarketViews.tsx](../../project/web/src/MarketViews.tsx)).
+- Added [project/api/test_acceptance_journeys.py](../../project/api/test_acceptance_journeys.py) verifying all three acceptance journeys end-to-end (`test_journey_1_cafe_commission_two_accounts_and_outcomes` and `test_journey_2_and_3_divisible_split_and_unavailable_cases`).
+
 ## Verification Run
-- `.\.venv\Scripts\python.exe -m pytest -v`: **14 passed** (`project/api/test_api.py` 11 tests, `project/api/test_postgres_integration.py` 1 live Neon test, `project/discovery/test_skills.py` 2 tests).
-- `npm.cmd --prefix project/web run build`: `tsc --noEmit && vite build` succeeded (`dist/assets/index-DdkWTcG7.js`, 1.33s).
+- `.\.venv\Scripts\python.exe -m pytest -v`: **16 passed** (`test_acceptance_journeys.py` 2 tests, `test_api.py` 11 tests, `test_postgres_integration.py` 1 live Neon test, `test_skills.py` 2 tests).
+- `npm.cmd --prefix project/web run build`: `tsc --noEmit && vite build` succeeded (`dist/assets/index-C4bm5VCA.js`, 1.09s).
