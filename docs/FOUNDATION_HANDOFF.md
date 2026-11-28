@@ -1,5 +1,7 @@
 # Start the foundation
 
+Read the [MVP product guide](PRODUCT_GUIDE.md) for screen behavior, buyer-to-workshop enquiries, API contracts and acceptance cases.
+
 Use Python 3.11 or later and Node 22.12 or later. Run these commands from the repository root in two PowerShell terminals. The sample works with built-in local defaults.
 
 **API**
@@ -17,7 +19,7 @@ npm.cmd --prefix project/web ci
 npm.cmd --prefix project/web run dev
 ```
 
-Open http://localhost:5173. Expect a synthetic order for 200 cotton bags, allocations of 120 and 80, and an indicative total of LKR 134,000. Expand the decision trace. The page reads GET /api/v1/example. Inspect the API and response schema at http://localhost:8000/docs. For macOS or Linux use python3, .venv/bin/python and npm.
+Open http://localhost:5173. Browse the catalogue, describe a custom idea, open a workshop and send an enquiry. Switch to Workshop workspace, select the recipient and open Client requests. Reply, then open My enquiries. The Example production assessment link still loads the synthetic bag split from GET /api/v1/example. Inspect the API and response schema at http://localhost:8000/docs. For macOS or Linux use python3, .venv/bin/python and npm.
 
 ## Parallel handoff
 

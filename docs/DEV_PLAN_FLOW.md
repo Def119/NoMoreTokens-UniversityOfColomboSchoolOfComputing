@@ -1,5 +1,7 @@
 # Dev plan flow
 
+Read the [MVP product guide](PRODUCT_GUIDE.md) for screen behavior, buyer-to-workshop enquiries, API contracts and acceptance cases.
+
 Start with the [architecture](ARCHITECTURE.md), [schedule](DEVELOPMENT_PLAN.md), [role checklist](PHASE_TASKS.md) and [shared sample](../project/contracts/example.json).
 
 ## Before parallel work
@@ -13,7 +15,7 @@ Start with the [architecture](ARCHITECTURE.md), [schedule](DEVELOPMENT_PLAN.md),
    ```
 
 3. A makes the API load the root .env and restricts CORS to the configured web origin. In Firebase enable Email/Password and create demo accounts. Seed their UIDs and roles in Neon. Use the PostgreSQL connection string from the Neon Connect dialog. Configure one API model the account can call. Smoke-test token verification, an owner-scoped database read and one structured model reply.
-4. A implements and documents these **phase-one startup targets** from the repo root. Install Python dependencies with `python -m pip install -r project/requirements.txt` in a virtual environment. Start the API with `python -m uvicorn project.main:app --port 8000`. In a second shell run `npm --prefix project/web ci` and `npm --prefix project/web run dev` after the web manifest and lockfile merge. The initial planning scaffold contains only placeholders.
+4. A implements and documents these **phase-one startup targets** from the repo root. Install Python dependencies with `python -m pip install -r project/requirements.txt` in a virtual environment. Start the API with `python -m uvicorn project.main:app --port 8000`. In a second shell run `npm --prefix project/web ci` and `npm --prefix project/web run dev` after the web manifest and lockfile merge. The local marketplace preview and sample assessment are ready for parallel integration.
 
 ## Ownership while coding
 

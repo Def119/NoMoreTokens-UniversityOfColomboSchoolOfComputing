@@ -1,5 +1,7 @@
 # MakeWise
 
+Read the [MVP product guide](docs/PRODUCT_GUIDE.md) for screen behavior, buyer-to-workshop enquiries, API contracts and acceptance cases.
+
 **Developer quick start** — [Run the foundation and start parallel work](docs/FOUNDATION_HANDOFF.md).
 
 A person imagines a custom lamp, a wall feature, or an unusual gift. Who could bring it to life? MakeWise would help them discover capable local makers, even if they do not know whether anyone makes that product or which skills it needs. Starting with their requirements, two AI agents would suggest skilled people using relevant portfolios and past work as evidence, then check whether the proposed making plan is feasible.
@@ -8,7 +10,7 @@ Submitted by **NoMoreTokens**, **University of Colombo School of Computing**, fo
 
 **Proposed domain: Manufacturing and logistics.** The first prototype focuses on manufacturing sourcing and feasibility; logistics is a planned extension.
 
-**Stage — foundation ready.** The browser loads the synthetic sample through FastAPI. Use the [development plan](docs/DEVELOPMENT_PLAN.md), [architecture and stack](docs/ARCHITECTURE.md), [phase checklist](docs/PHASE_TASKS.md) and [developer workflow](docs/DEV_PLAN_FLOW.md) to build the live workflow.
+**Stage — foundation ready.** The browser provides a buyer catalogue and workshop workspace with a local enquiry flow. A separate sample assessment loads from FastAPI. Use the [development plan](docs/DEVELOPMENT_PLAN.md), [architecture and stack](docs/ARCHITECTURE.md), [phase checklist](docs/PHASE_TASKS.md) and [developer workflow](docs/DEV_PLAN_FLOW.md) to build the live workflow.
 
 **Repository:** https://github.com/Def119/NoMoreTokens-UniversityOfColomboSchoolOfComputing
 
