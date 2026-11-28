@@ -400,6 +400,7 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
             raise HTTPException(503, "Provider unavailable")
 
         monkeypatch.setattr("project.api.agent_runner.interpret", broken_interpret)
+        monkeypatch.setattr("project.discovery.model_adapter.interpret", broken_interpret)
         failed_req = client.post(
             "/api/v1/requests",
             headers={"Authorization": "Bearer dev:dev-buyer-1"},

@@ -6,7 +6,7 @@ from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 router = APIRouter()
 
@@ -45,6 +45,11 @@ class Interpretation(BaseModel):
     tasks: list[Task]
     tags: list[Tag]
     question: str = ""
+
+    @field_validator("question", mode="before")
+    @classmethod
+    def _coerce_null_question(cls, value):
+        return "" if value is None else value
 
 
 # Offline examples use distinct buyer and evidence vocabularies. Painting on
