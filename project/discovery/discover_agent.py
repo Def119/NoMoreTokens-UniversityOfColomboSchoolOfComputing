@@ -242,26 +242,34 @@ def discover(
     )
     scored: list[tuple[float, Candidate]] = []
     excluded_notes: list[str] = []
+    excluded_by_task: dict[str, list[str]] = {}
+    eligible_tasks: set[str] = set()
 
     for maker_id, info in evidence_by_maker.items():
         maker = maker_by_id.get(maker_id)
         if maker is None:
             continue
+        reason_excluded: str | None = None
         if not _material_compatible(brief.material, maker.material):
-            excluded_notes.append(f"{maker_id} excluded (material '{maker.material}' != '{brief.material}').")
-            continue
-        if not _unit_compatible(brief.unit, maker.unit):
-            excluded_notes.append(f"{maker_id} excluded (unit '{maker.unit}' != '{brief.unit}').")
-            continue
-        if (
+            reason_excluded = f"{maker_id} excluded (material '{maker.material}' != '{brief.material}')."
+        elif not _unit_compatible(brief.unit, maker.unit):
+            reason_excluded = f"{maker_id} excluded (unit '{maker.unit}' != '{brief.unit}')."
+        elif (
             brief.deadline_days is not None
             and maker.lead_days is not None
             and maker.lead_days > brief.deadline_days
         ):
-            excluded_notes.append(
+            reason_excluded = (
                 f"{maker_id} excluded (lead time {maker.lead_days}d > {brief.deadline_days}d deadline)."
             )
+
+        if reason_excluded is not None:
+            excluded_notes.append(reason_excluded)
+            for t in info["tasks"]:
+                excluded_by_task.setdefault(t, []).append(reason_excluded)
             continue
+
+        eligible_tasks.update(info["tasks"])
 
         meta = meta_by_id.get(maker_id)
         missing: list[str] = []
@@ -315,6 +323,12 @@ def discover(
 
     if not candidates and excluded_notes:
         questions.extend(excluded_notes)
+    else:
+        for task in interp.tasks:
+            if task.skill not in eligible_tasks and task.skill in excluded_by_task:
+                questions.append(
+                    f"Uncovered task '{task.skill}': {'; '.join(excluded_by_task[task.skill])}"
+                )
 
     return DiscoveryResult(questions=questions, candidates=candidates)
 

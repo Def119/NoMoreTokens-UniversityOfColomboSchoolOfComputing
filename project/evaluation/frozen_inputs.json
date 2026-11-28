@@ -1,0 +1,3562 @@
+{
+  "version": "phase4-freeze-v1",
+  "catalogue": [
+    {
+      "synthetic": true,
+      "category": "Woodwork and sawing",
+      "maker_id": "wood",
+      "display_name": "Kotte Wood Studio",
+      "craft": "Woodwork",
+      "locality": "Kotte",
+      "distance_km": 6.5,
+      "bio": "Small timber displays and fitted shelving for shops and cafés.",
+      "skill": "Woodwork",
+      "material": "wood",
+      "available_units": 8,
+      "unit": "piece",
+      "lead_days": 10,
+      "unit_price_lkr": 15000,
+      "rating": 4.7,
+      "review_count": 12,
+      "exposure_count": 9,
+      "works": [
+        {
+          "id": "rail",
+          "kind": "Product",
+          "title": "Oak display rail",
+          "description": "A slim wooden rail with pegs for rotating prints."
+        },
+        {
+          "id": "shelf",
+          "kind": "Project",
+          "title": "Café wall shelving",
+          "description": "Made-to-measure shelves for a narrow café wall."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Wall art and painting",
+      "maker_id": "paint",
+      "display_name": "Brush House",
+      "craft": "Painting",
+      "locality": "Colombo 05",
+      "distance_km": 3.2,
+      "bio": "Hand-painted signs, illustrated panels and wall art.",
+      "skill": "Painting",
+      "material": "acrylic",
+      "available_units": 5,
+      "unit": "piece",
+      "lead_days": 7,
+      "unit_price_lkr": 14000,
+      "rating": 4.8,
+      "review_count": 15,
+      "exposure_count": 11,
+      "works": [
+        {
+          "id": "sign",
+          "kind": "Product",
+          "title": "Painted menu board",
+          "description": "Hand lettering and a painted finish on a wooden board."
+        },
+        {
+          "id": "mural",
+          "kind": "Project",
+          "title": "Botanical wall mural",
+          "description": "A plant illustration scaled to a café entrance."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Sculpting",
+      "maker_id": "forge",
+      "display_name": "Kelani Metal Studio",
+      "craft": "Metalwork",
+      "locality": "Kelaniya",
+      "distance_km": 9.0,
+      "bio": "Custom mounts and display frames.",
+      "skill": "Metalwork",
+      "material": "steel",
+      "available_units": 10,
+      "unit": "piece",
+      "lead_days": 10,
+      "unit_price_lkr": 18000,
+      "rating": 4.5,
+      "review_count": 7,
+      "exposure_count": 4,
+      "works": [
+        {
+          "id": "frame",
+          "kind": "Project",
+          "title": "Steel display frame",
+          "description": "Welded steel supports for a freestanding exhibition piece."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Sculpting",
+      "maker_id": "cast",
+      "display_name": "Form Studio",
+      "craft": "Sculpture",
+      "locality": "Dehiwala",
+      "distance_km": 7.4,
+      "bio": "Small decorative objects and commissioned figures.",
+      "skill": "Resin casting",
+      "material": "epoxy resin",
+      "available_units": 6,
+      "unit": "piece",
+      "lead_days": 14,
+      "unit_price_lkr": 22000,
+      "rating": 4.6,
+      "review_count": 5,
+      "exposure_count": 3,
+      "works": [
+        {
+          "id": "inlay",
+          "kind": "Project",
+          "title": "Translucent river inlay",
+          "description": "Cast pigmented epoxy resin into a carved channel for a commissioned sculpture."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Woodwork and sawing",
+      "maker_id": "wood-display",
+      "display_name": "Dehiwala Timber Works",
+      "craft": "Woodwork",
+      "locality": "Dehiwala",
+      "distance_km": 8.1,
+      "bio": "Cut mahogany display stands and modular counter risers for cafés.",
+      "skill": "Woodwork",
+      "material": "wood",
+      "available_units": 25,
+      "unit": "stand",
+      "lead_days": 11,
+      "unit_price_lkr": 2400,
+      "rating": null,
+      "review_count": 0,
+      "exposure_count": 1,
+      "works": [
+        {
+          "id": "timber-stand",
+          "kind": "Product",
+          "title": "Cut wooden display stands",
+          "description": "Precision woodwork stands cut from seasoned timber for bakery counters."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Arts and crafts",
+      "maker_id": "cafe-clay",
+      "display_name": "Nawala Clay & Signworks",
+      "craft": "Painting",
+      "locality": "Nawala",
+      "distance_km": 5.4,
+      "bio": "Hand-painted ceramic accent tiles and bespoke café wall plaques.",
+      "skill": "Painting",
+      "material": "ceramic",
+      "available_units": 40,
+      "unit": "tile",
+      "lead_days": 12,
+      "unit_price_lkr": 950,
+      "rating": 4.4,
+      "review_count": 3,
+      "exposure_count": 1,
+      "works": [
+        {
+          "id": "clay-tiles",
+          "kind": "Project",
+          "title": "Hand-painted café wall tiles",
+          "description": "Botanical painted wall art tiles fired for indoor café installations."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Clothing and sewing",
+      "maker_id": "maker-x",
+      "display_name": "Loom Lane",
+      "craft": "Sewing",
+      "locality": "Nugegoda",
+      "distance_km": 5.8,
+      "bio": "Cotton bags and aprons made in small batches.",
+      "skill": "sewing",
+      "material": "cotton",
+      "available_units": 120,
+      "unit": "bag",
+      "lead_days": 12,
+      "unit_price_lkr": 650,
+      "rating": 4.8,
+      "review_count": 18,
+      "exposure_count": 12,
+      "works": [
+        {
+          "id": "sample-x",
+          "kind": "Product",
+          "title": "Cotton tote bag",
+          "description": "Reinforced handles and plain cotton fabric."
+        },
+        {
+          "id": "batch",
+          "kind": "Project",
+          "title": "Market tote batch",
+          "description": "A repeat sewn run of cotton bags with stitched seams for a weekend market."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Clothing and sewing",
+      "maker_id": "maker-y",
+      "display_name": "Taprobane Stitch",
+      "craft": "Sewing",
+      "locality": "Maharagama",
+      "distance_km": 10.2,
+      "bio": "Overflow and batch sewing for plain cotton shopping bags and market totes.",
+      "skill": "sewing",
+      "material": "cotton",
+      "available_units": 80,
+      "unit": "bag",
+      "lead_days": 14,
+      "unit_price_lkr": 700,
+      "rating": 4.6,
+      "review_count": 6,
+      "exposure_count": 2,
+      "works": [
+        {
+          "id": "sample-y",
+          "kind": "Product",
+          "title": "Plain cotton shopping bags",
+          "description": "Clean stitched cotton shopping bags ready for medium batch runs."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Clothing and sewing",
+      "maker_id": "textile-apron",
+      "display_name": "Wellawatte Stitch Co.",
+      "craft": "Sewing",
+      "locality": "Colombo 06",
+      "distance_km": 4.5,
+      "bio": "Heavyweight stitched canvas aprons and café staff uniforms.",
+      "skill": "sewing",
+      "material": "canvas",
+      "available_units": 45,
+      "unit": "apron",
+      "lead_days": 9,
+      "unit_price_lkr": 1850,
+      "rating": null,
+      "review_count": 0,
+      "exposure_count": 1,
+      "works": [
+        {
+          "id": "apron-canvas",
+          "kind": "Product",
+          "title": "Barista canvas apron",
+          "description": "Double-stitched canvas apron with reinforced pocket seams."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Clothing and sewing",
+      "maker_id": "textile-unconfirmed",
+      "display_name": "Moratuwa Tailors",
+      "craft": "Sewing",
+      "locality": "Moratuwa",
+      "distance_km": 14.0,
+      "bio": "Custom cotton pouches and sewn event packaging.",
+      "skill": "sewing",
+      "material": "cotton",
+      "available_units": null,
+      "unit": "bag",
+      "lead_days": null,
+      "unit_price_lkr": null,
+      "rating": null,
+      "review_count": 0,
+      "exposure_count": 0,
+      "works": [
+        {
+          "id": "cotton-drawstring",
+          "kind": "Project",
+          "title": "Cotton drawstring pouches",
+          "description": "Sewn unbleached cotton pouches for boutique retail packaging."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Ornament making",
+      "maker_id": "ornament-brass",
+      "display_name": "Pettah Brass Craft",
+      "craft": "Metalwork",
+      "locality": "Colombo 11",
+      "distance_km": 3.9,
+      "bio": "Handmade forged brass event ornaments and commemorative tags.",
+      "skill": "Metalwork",
+      "material": "brass",
+      "available_units": 60,
+      "unit": "piece",
+      "lead_days": 10,
+      "unit_price_lkr": 1100,
+      "rating": 4.5,
+      "review_count": 4,
+      "exposure_count": 2,
+      "works": [
+        {
+          "id": "brass-ornament",
+          "kind": "Product",
+          "title": "Forged brass event ornament",
+          "description": "Hand-forged brass medallion finished for corporate gifting."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Arts and crafts",
+      "maker_id": "craft-gift",
+      "display_name": "Borella Paper & Brush",
+      "craft": "Arts and crafts",
+      "locality": "Colombo 08",
+      "distance_km": 4.1,
+      "bio": "Hand-painted gift boxes and botanical illustrations on wood.",
+      "skill": "Painting",
+      "material": "wood",
+      "available_units": 30,
+      "unit": "piece",
+      "lead_days": 8,
+      "unit_price_lkr": 1600,
+      "rating": 4.7,
+      "review_count": 8,
+      "exposure_count": 3,
+      "works": [
+        {
+          "id": "painted-gift",
+          "kind": "Product",
+          "title": "Hand-painted wooden keepsake box",
+          "description": "Small wooden gift box with hand-painted floral motif."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Sculpting",
+      "maker_id": "metal-ornament",
+      "display_name": "Kandy Road Metalcraft",
+      "craft": "Metalwork",
+      "locality": "Kadawatha",
+      "distance_km": 12.5,
+      "bio": "Custom welded steel frames and architectural metalwork arches.",
+      "skill": "Metalwork",
+      "material": "steel",
+      "available_units": 15,
+      "unit": "piece",
+      "lead_days": 12,
+      "unit_price_lkr": 16500,
+      "rating": null,
+      "review_count": 0,
+      "exposure_count": 1,
+      "works": [
+        {
+          "id": "steel-arch",
+          "kind": "Project",
+          "title": "Welded steel garden arch",
+          "description": "Custom welded metal fabrication for indoor and patio installations."
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "category": "Clothing and sewing",
+      "maker_id": "textile-linen",
+      "display_name": "Mount Lavinia Looms",
+      "craft": "Sewing",
+      "locality": "Mount Lavinia",
+      "distance_km": 9.6,
+      "bio": "Small-batch sewing of plain cotton totes and shopping bags.",
+      "skill": "sewing",
+      "material": "cotton",
+      "available_units": 90,
+      "unit": "bag",
+      "lead_days": 13,
+      "unit_price_lkr": 680,
+      "rating": 4.5,
+      "review_count": 4,
+      "exposure_count": 1,
+      "works": [
+        {
+          "id": "linen-tote",
+          "kind": "Product",
+          "title": "Sewn cotton market tote",
+          "description": "Small-batch sewing of sturdy cotton totes with reinforced handles."
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "split-200-bags-example",
+      "category": "split",
+      "description": "Shared fixture: 200 divisible cotton bags split 120 + 80 within 14 days.",
+      "brief": {
+        "idea": "200 plain cotton bags",
+        "quantity": 200,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": 140000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote batch",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Cotton tote batch",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Cotton bag sample",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "split",
+      "expected_assignments": [
+        {
+          "maker_id": "maker-x",
+          "quantity": 120
+        },
+        {
+          "maker_id": "maker-y",
+          "quantity": 80
+        }
+      ],
+      "expected_total_lkr": 134000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-100-bags",
+      "category": "single",
+      "description": "100 cotton bags fulfilled by maker-x alone at lowest unit price.",
+      "brief": {
+        "idea": "100 plain cotton bags",
+        "quantity": 100,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": 100000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote batch",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Cotton tote batch",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Cotton bag sample",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "maker-x",
+          "quantity": 100
+        }
+      ],
+      "expected_total_lkr": 65000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-cafe-wall-pending",
+      "category": "collaboration",
+      "description": "Underspecified cafe wall collaboration stays needs_confirmation until budget/deadline given.",
+      "brief": {
+        "idea": "Painted wooden display for cafe wall",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": null,
+        "budget_lkr": null,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "shelf",
+          "sample": "Café wall shelving",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "mural",
+          "sample": "Botanical wall mural",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "paint",
+          "evidence_ids": [
+            "mural"
+          ],
+          "reason": "Painting: Botanical wall mural",
+          "missing": []
+        }
+      ],
+      "expected_status": "needs_confirmation",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "wood",
+          "quantity": 1
+        },
+        {
+          "maker_id": "paint",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 29000,
+      "requires_nonempty_gaps": true,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-cafe-wall-feasible",
+      "category": "collaboration",
+      "description": "Refined cafe wall with 35,000 LKR budget and 14-day deadline is feasible.",
+      "brief": {
+        "idea": "Painted wooden display for cafe wall (2m x 1m)",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 14,
+        "budget_lkr": 35000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "shelf",
+          "sample": "Café wall shelving",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "mural",
+          "sample": "Botanical wall mural",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "paint",
+          "evidence_ids": [
+            "mural"
+          ],
+          "reason": "Painting: Botanical wall mural",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "wood",
+          "quantity": 1
+        },
+        {
+          "maker_id": "paint",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 29000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "infeasible-deadline-2-days",
+      "category": "infeasible",
+      "description": "Impossible 2-day deadline yields infeasible with no fabricated quote.",
+      "brief": {
+        "idea": "200 plain cotton bags",
+        "quantity": 200,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 2,
+        "budget_lkr": 140000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote batch",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Cotton tote batch",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Cotton bag sample",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "infeasible-incompatible-material",
+      "category": "infeasible",
+      "description": "Leather request against cotton-only workshops is infeasible.",
+      "brief": {
+        "idea": "50 leather tote bags",
+        "quantity": 50,
+        "unit": "bag",
+        "material": "leather",
+        "deadline_days": 14,
+        "budget_lkr": null,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote batch",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Cotton tote batch",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Cotton bag sample",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "infeasible-indivisible-200",
+      "category": "infeasible",
+      "description": "200 bags with divisible=False exceeds every single workshop capacity.",
+      "brief": {
+        "idea": "200 plain cotton bags",
+        "quantity": 200,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": 140000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote batch",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Cotton tote batch",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Cotton bag sample",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "unknown-missing-capacity-and-price",
+      "category": "unknown",
+      "description": "Missing critical capacity and price yields needs_confirmation and None total.",
+      "brief": {
+        "idea": "40 cotton drawstring pouches",
+        "quantity": 40,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": null,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "textile-unconfirmed",
+          "evidence_ids": [
+            "cotton-drawstring"
+          ],
+          "reason": "Sewing: Cotton drawstring pouches",
+          "missing": [
+            "available capacity",
+            "indicative unit price",
+            "lead time"
+          ]
+        }
+      ],
+      "expected_status": "needs_confirmation",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": true,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-canvas-aprons-20",
+      "category": "single",
+      "description": "20 canvas barista aprons from textile-apron (missing reviews stays neutral).",
+      "brief": {
+        "idea": "20 canvas barista aprons",
+        "quantity": 20,
+        "unit": "apron",
+        "material": "canvas",
+        "deadline_days": 14,
+        "budget_lkr": 45000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "textile-apron",
+          "evidence_ids": [
+            "apron-canvas"
+          ],
+          "reason": "Sewing: Barista canvas apron",
+          "missing": [
+            "confirmed reviews"
+          ]
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "textile-apron",
+          "quantity": 20
+        }
+      ],
+      "expected_total_lkr": 37000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-brass-ornaments-50",
+      "category": "single",
+      "description": "50 forged brass event ornaments within 12 days.",
+      "brief": {
+        "idea": "50 forged brass event ornaments",
+        "quantity": 50,
+        "unit": "piece",
+        "material": "brass",
+        "deadline_days": 12,
+        "budget_lkr": 60000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "ornament-brass",
+          "evidence_ids": [
+            "brass-ornament"
+          ],
+          "reason": "Metal fabrication: Forged brass event ornament",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "ornament-brass",
+          "quantity": 50
+        }
+      ],
+      "expected_total_lkr": 55000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-wooden-stands-15",
+      "category": "single",
+      "description": "15 cut wooden display stands from low-exposure Dehiwala Timber Works.",
+      "brief": {
+        "idea": "15 cut wooden display stands",
+        "quantity": 15,
+        "unit": "stand",
+        "material": "wood",
+        "deadline_days": 14,
+        "budget_lkr": 40000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood-display",
+          "evidence_ids": [
+            "timber-stand"
+          ],
+          "reason": "Woodworking: Cut wooden display stands",
+          "missing": [
+            "confirmed reviews"
+          ]
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "wood-display",
+          "quantity": 15
+        }
+      ],
+      "expected_total_lkr": 36000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-painted-gifts-25",
+      "category": "single",
+      "description": "25 hand-painted wooden keepsake gift boxes within 10 days.",
+      "brief": {
+        "idea": "25 hand-painted wooden gift boxes",
+        "quantity": 25,
+        "unit": "piece",
+        "material": "wood",
+        "deadline_days": 10,
+        "budget_lkr": 45000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "craft-gift",
+          "evidence_ids": [
+            "painted-gift"
+          ],
+          "reason": "Painting: Hand-painted wooden keepsake box",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "craft-gift",
+          "quantity": 25
+        }
+      ],
+      "expected_total_lkr": 40000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "single-steel-arch-5",
+      "category": "single",
+      "description": "5 welded steel frames from Kelani Metal Studio.",
+      "brief": {
+        "idea": "5 welded steel display frames",
+        "quantity": 5,
+        "unit": "piece",
+        "material": "steel",
+        "deadline_days": 14,
+        "budget_lkr": 95000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "forge",
+          "evidence_ids": [
+            "frame"
+          ],
+          "reason": "Metal fabrication: Steel display frame",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "forge",
+          "quantity": 5
+        }
+      ],
+      "expected_total_lkr": 90000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "split-210-cotton-bags-three-makers",
+      "category": "split",
+      "description": "210 cotton bags across 3 pilot makers selects maker-x (120 @ 650) + textile-linen (90 @ 680).",
+      "brief": {
+        "idea": "210 plain cotton bags",
+        "quantity": 210,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": 150000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Sewing: Cotton tote bag",
+          "missing": []
+        },
+        {
+          "maker_id": "textile-linen",
+          "evidence_ids": [
+            "linen-tote"
+          ],
+          "reason": "Sewing: Sewn cotton market tote",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Sewing: Plain cotton shopping bags",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "split",
+      "expected_assignments": [
+        {
+          "maker_id": "maker-x",
+          "quantity": 120
+        },
+        {
+          "maker_id": "textile-linen",
+          "quantity": 90
+        }
+      ],
+      "expected_total_lkr": 139200,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "split-200-bags-13-days-with-linen",
+      "category": "split",
+      "description": "200 cotton bags in 13 days drops maker-y (14d) and splits across maker-x (120) + textile-linen (80).",
+      "brief": {
+        "idea": "200 plain cotton bags",
+        "quantity": 200,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 13,
+        "budget_lkr": 140000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Sewing: Cotton tote bag",
+          "missing": []
+        },
+        {
+          "maker_id": "textile-linen",
+          "evidence_ids": [
+            "linen-tote"
+          ],
+          "reason": "Sewing: Sewn cotton market tote",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Sewing: Plain cotton shopping bags",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "split",
+      "expected_assignments": [
+        {
+          "maker_id": "maker-x",
+          "quantity": 120
+        },
+        {
+          "maker_id": "textile-linen",
+          "quantity": 80
+        }
+      ],
+      "expected_total_lkr": 132400,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "split-over-budget-130k",
+      "category": "infeasible",
+      "description": "200 cotton bags split total 132,400 exceeds 130,000 budget.",
+      "brief": {
+        "idea": "200 plain cotton bags",
+        "quantity": 200,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": 130000,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Sewing: Cotton tote bag",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Sewing: Plain cotton shopping bags",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": "split",
+      "expected_assignments": [
+        {
+          "maker_id": "maker-x",
+          "quantity": 120
+        },
+        {
+          "maker_id": "maker-y",
+          "quantity": 80
+        }
+      ],
+      "expected_total_lkr": 134000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-3-craft-sculpture-feasible",
+      "category": "collaboration",
+      "description": "Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 14 days.",
+      "brief": {
+        "idea": "A sculpture with steel, wooden parts and translucent epoxy",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 14,
+        "budget_lkr": 60000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "forge",
+          "evidence_ids": [
+            "frame"
+          ],
+          "reason": "Metal fabrication: Steel display frame",
+          "missing": []
+        },
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "cast",
+          "evidence_ids": [
+            "inlay"
+          ],
+          "reason": "Resin casting: Translucent river inlay",
+          "missing": []
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "forge",
+          "quantity": 1
+        },
+        {
+          "maker_id": "wood",
+          "quantity": 1
+        },
+        {
+          "maker_id": "cast",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 55000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-3-craft-sculpture-tight-deadline",
+      "category": "infeasible",
+      "description": "Sculpture with 10-day deadline fails because cast needs 14 days.",
+      "brief": {
+        "idea": "A sculpture with steel, wooden parts and translucent epoxy",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 10,
+        "budget_lkr": 60000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "forge",
+          "evidence_ids": [
+            "frame"
+          ],
+          "reason": "Metal fabrication: Steel display frame",
+          "missing": []
+        },
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "cast",
+          "evidence_ids": [
+            "inlay"
+          ],
+          "reason": "Resin casting: Translucent river inlay",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "forge",
+          "quantity": 1
+        },
+        {
+          "maker_id": "wood",
+          "quantity": 1
+        },
+        {
+          "maker_id": "cast",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 55000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-cafe-wall-over-budget",
+      "category": "infeasible",
+      "description": "Cafe wall collaboration (min 3,350 across 14 makers) exceeds 2,000 LKR budget.",
+      "brief": {
+        "idea": "Painted wooden display for cafe wall",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 14,
+        "budget_lkr": 2000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "paint",
+          "evidence_ids": [
+            "mural"
+          ],
+          "reason": "Painting: Botanical wall mural",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "wood",
+          "quantity": 1
+        },
+        {
+          "maker_id": "paint",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 29000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "collab-multi-unit-exceeds-partner-capacity",
+      "category": "infeasible",
+      "description": "8 painted wooden displays fails because paint only has capacity for 5.",
+      "brief": {
+        "idea": "8 painted wooden displays for cafe franchise",
+        "quantity": 8,
+        "unit": null,
+        "material": null,
+        "deadline_days": 14,
+        "budget_lkr": 300000,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Café wall shelving",
+          "missing": []
+        },
+        {
+          "maker_id": "paint",
+          "evidence_ids": [
+            "mural"
+          ],
+          "reason": "Painting: Botanical wall mural",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": "collaboration",
+      "expected_assignments": [
+        {
+          "maker_id": "wood",
+          "quantity": 8
+        },
+        {
+          "maker_id": "paint",
+          "quantity": 8
+        }
+      ],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "infeasible-brass-6-days",
+      "category": "infeasible",
+      "description": "50 brass ornaments in 6 days fails because ornament-brass needs 10 days.",
+      "brief": {
+        "idea": "50 forged brass event ornaments",
+        "quantity": 50,
+        "unit": "piece",
+        "material": "brass",
+        "deadline_days": 6,
+        "budget_lkr": null,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "ornament-brass",
+          "evidence_ids": [
+            "brass-ornament"
+          ],
+          "reason": "Metal fabrication: Forged brass event ornament",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "infeasible-500-cotton-bags-exceeds-all-pairs",
+      "category": "infeasible",
+      "description": "500 cotton bags exceeds the maximum combined capacity of any known-capacity 2-workshop split.",
+      "brief": {
+        "idea": "500 plain cotton bags",
+        "quantity": 500,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": null,
+        "divisible": true
+      },
+      "catalogue": [
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "maker-x",
+          "evidence_ids": [
+            "sample-x"
+          ],
+          "reason": "Sewing: Cotton tote bag",
+          "missing": []
+        },
+        {
+          "maker_id": "textile-linen",
+          "evidence_ids": [
+            "linen-tote"
+          ],
+          "reason": "Sewing: Sewn cotton market tote",
+          "missing": []
+        },
+        {
+          "maker_id": "maker-y",
+          "evidence_ids": [
+            "sample-y"
+          ],
+          "reason": "Sewing: Plain cotton shopping bags",
+          "missing": []
+        }
+      ],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "unknown-missing-price-only",
+      "category": "unknown",
+      "description": "Known capacity and lead time but missing unit price stays needs_confirmation.",
+      "brief": {
+        "idea": "30 cotton bags",
+        "quantity": 30,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 14,
+        "budget_lkr": null,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "m-noprice",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "w1",
+          "sample": "Cotton bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 10,
+          "unit_price_lkr": null
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "m-noprice",
+          "evidence_ids": [
+            "w1"
+          ],
+          "reason": "Sewing: Cotton bags",
+          "missing": [
+            "indicative unit price"
+          ]
+        }
+      ],
+      "expected_status": "needs_confirmation",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": true,
+      "requires_nonempty_reasons": true
+    },
+    {
+      "case_id": "unknown-vague-gift-idea",
+      "category": "unknown",
+      "description": "Vague brief without identifiable craft returns clarification questions.",
+      "brief": {
+        "idea": "Something memorable for a store opening",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": null,
+        "budget_lkr": null,
+        "divisible": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [],
+      "expected_status": "needs_confirmation",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": true,
+      "requires_nonempty_reasons": true
+    }
+  ],
+  "content_sha256": "b4e0599e17739fe940839a3b56c146ae4be366c8dcc0b4ded6542f1d807d8f45"
+}
