@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from project.contracts.models import IndexedTag
 from project.discovery.model_adapter import DEFAULT_GEMINI_MODEL
-from project.discovery.skills import RULES
+from project.discovery.skills import RULES, verify_skill_entailment
 
 _SKILL_INDEX_PATTERNS: list[tuple[str, str]] = [
     *[(skill, evidence_pat) for skill, _, _, evidence_pat in RULES],
@@ -237,19 +237,35 @@ def _validate_model_output(
     verified_quotes = verify_literal_quotes(all_raw_quotes, source_text)
 
     if parsed.claims:
-        verified_claim_skills = [
-            c.skill.strip()
+        verified_claims = [
+            c
             for c in parsed.claims
-            if c.skill.strip() and verify_literal_quotes([c.evidence_quote], source_text)
+            if c.skill.strip()
+            and verify_literal_quotes([c.evidence_quote], source_text)
+            and verify_skill_entailment(c.skill.strip(), c.evidence_quote, context_text=source_text)
         ]
-        skills = _dedupe_preserve(verified_claim_skills)
+        skills = _dedupe_preserve([c.skill.strip() for c in verified_claims])
+        verified_quotes = verify_literal_quotes(
+            list(parsed.evidence_quotes) + [c.evidence_quote for c in verified_claims],
+            source_text,
+        )
     elif all_raw_quotes and not verified_quotes:
         # Model supplied only hallucinated quotes -> reject ungrounded tags.
         skills = []
     elif not verified_quotes:
         skills = []
     else:
-        skills = _dedupe_preserve(parsed.skills)
+        skills = _dedupe_preserve(
+            [
+                raw_skill
+                for raw_skill in parsed.skills
+                if raw_skill.strip()
+                and any(
+                    verify_skill_entailment(raw_skill.strip(), q, context_text=source_text)
+                    for q in verified_quotes
+                )
+            ]
+        )
 
     materials = _dedupe_preserve(parsed.materials) if verified_quotes else []
     keywords = (
