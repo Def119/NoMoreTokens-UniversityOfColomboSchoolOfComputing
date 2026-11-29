@@ -298,6 +298,12 @@ function RequestAssessmentPanel({
     activeOption?.is_estimated ?? assessment?.is_estimated ?? false;
   const displayedRange =
     activeOption?.estimated_days_range ?? assessment?.estimated_days_range ?? null;
+  const displayedSubstitutions =
+    activeOption?.substitutions ?? assessment?.substitutions ?? [];
+  const displayedRequiresApproval =
+    activeOption?.requires_buyer_approval ??
+    assessment?.requires_buyer_approval ??
+    false;
 
   const handleRefine = async (e: FormEvent) => {
     e.preventDefault();
@@ -420,6 +426,11 @@ function RequestAssessmentPanel({
                         {opt.estimated_days_range
                           ? `${opt.estimated_days_range[0]}–${opt.estimated_days_range[1]}d (est)`
                           : "(est)"}
+                      </span>
+                    )}
+                    {opt.requires_buyer_approval && (
+                      <span className="pill pill-est">
+                        buyer approval required
                       </span>
                     )}
                   </div>
@@ -564,6 +575,16 @@ function RequestAssessmentPanel({
             <p>
               <small>Open gaps: {displayedGaps.join(" ")}</small>
             </p>
+          )}
+          {(displayedRequiresApproval || displayedSubstitutions.length > 0) && (
+            <div className="notice" role="alert" style={{ borderColor: "#b45309", background: "#fffbeb" }}>
+              <strong>Buyer approval required — material/spec substitution</strong>
+              <ul>
+                {displayedSubstitutions.map((sub) => (
+                  <li key={sub}>{sub}</li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       )}

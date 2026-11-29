@@ -18,6 +18,7 @@ from project.contracts.models import (
     PathwaySpec,
     RejectionReason,
 )
+from project.discovery.pathways import detect_material_substitution, extract_requested_materials
 
 
 class FeasibilityOutcome(BaseModel):
@@ -90,12 +91,37 @@ def _pick_offering(
 ) -> OfferingSpec | None:
     if not offerings:
         return None
-    for off in offerings:
+    qty = brief.quantity or 1
+    scored: list[tuple[tuple[int, int, int, int, int], int, OfferingSpec]] = []
+    for idx, off in enumerate(offerings):
         if brief.unit and _norm(off.unit) != _norm(brief.unit):
             continue
         if brief.material and off.material and not _material_compatible(brief.material, off.material):
             continue
-        return off
+        exact_mat = 0 if (brief.material and off.material and _norm(brief.material) == _norm(off.material)) else 1
+        # Estimate rough capacity/deadline fit to prefer capable offerings when a maker lists multiple.
+        if off.offering_kind == "rate" and off.daily_rate is not None and brief.deadline_days is not None:
+            open_days = max(0, brief.deadline_days - (off.booked_days or 0))
+            est_cap = max(0, off.daily_rate * open_days - (off.booked_units or 0))
+            if off.available_units is not None:
+                est_cap = min(max(0, off.available_units - (off.booked_units or 0)), est_cap)
+        elif off.available_units is not None:
+            est_cap = max(0, off.available_units - (off.booked_units or 0))
+        else:
+            est_cap = qty
+        cap_miss = 0 if est_cap >= qty else 1
+        lead_check = (off.lead_days_min or 0) + (off.booked_days or 0)
+        lead_miss = 0 if (brief.deadline_days is None or lead_check <= brief.deadline_days) else 1
+        budget_miss = (
+            0
+            if (brief.budget_lkr is None or off.unit_price_lkr is None or qty * off.unit_price_lkr <= brief.budget_lkr)
+            else 1
+        )
+        kind_rank = 0 if off.offering_kind == "rate" else 1
+        scored.append(((exact_mat, cap_miss, lead_miss, budget_miss, kind_rank), idx, off))
+    if scored:
+        scored.sort(key=lambda item: (item[0], item[1]))
+        return scored[0][2]
     return offerings[0]
 
 
@@ -734,6 +760,74 @@ def _assess_single_pool(
     )
 
 
+def apply_firm_material_guard(
+    brief: Brief,
+    assessment: Assessment,
+    catalogue: list[Maker],
+    *,
+    offerings: list[OfferingSpec] | None = None,
+    pathway: PathwaySpec | None = None,
+) -> Assessment:
+    """Block 'feasible' and require buyer approval whenever a plan substitutes a firm requested material."""
+    if not brief.strict_material or not assessment.assignments:
+        return assessment
+
+    requested = extract_requested_materials(brief)
+    if not requested:
+        return assessment
+
+    by_id = {m.maker_id: m for m in catalogue}
+    off_by_maker: dict[str, list[OfferingSpec]] = {}
+    for off in offerings or []:
+        off_by_maker.setdefault(off.maker_id, []).append(off)
+
+    offered_materials: list[str | None] = []
+    for assignment in assessment.assignments:
+        maker = by_id.get(assignment.maker_id)
+        if maker is None:
+            continue
+        off = _pick_offering(maker, brief, off_by_maker.get(maker.maker_id, []))
+        mat = off.material if (off is not None and off.material) else maker.material
+        if mat:
+            offered_materials.append(mat)
+    if pathway is not None and pathway.material and not offered_materials:
+        offered_materials.append(pathway.material)
+
+    subs = detect_material_substitution(
+        requested,
+        offered_materials,
+        explicit_material=brief.material,
+    )
+    if pathway is not None:
+        for existing in pathway.substitutions:
+            if existing not in subs:
+                subs.append(existing)
+
+    if not subs:
+        return assessment
+
+    new_status = "needs_confirmation" if assessment.status == "feasible" else assessment.status
+    warn_gaps = list(assessment.gaps)
+    for sub in subs:
+        if sub not in warn_gaps:
+            warn_gaps.append(sub)
+
+    new_reasons = list(assessment.reasons)
+    approval_note = f"Buyer approval required for material substitution: {'; '.join(subs)}"
+    if approval_note not in new_reasons:
+        new_reasons.append(approval_note)
+
+    return assessment.model_copy(
+        update={
+            "status": new_status,
+            "substitutions": subs,
+            "requires_buyer_approval": True,
+            "gaps": warn_gaps,
+            "reasons": new_reasons,
+        }
+    )
+
+
 def assess(
     brief: Brief,
     candidates: list[Candidate],
@@ -748,17 +842,32 @@ def assess(
         offerings_by_maker.setdefault(off.maker_id, []).append(off)
 
     if not pathways or len(pathways) <= 1:
-        single_res = _assess_single_pool(brief, candidates, catalogue, offerings_by_maker)
-        if pathways and len(pathways) == 1:
-            pw = pathways[0]
+        single_pw = pathways[0] if pathways and len(pathways) == 1 else None
+        eval_brief = (
+            brief.model_copy(update={"material": single_pw.material})
+            if single_pw is not None
+            and single_pw.material is not None
+            and len(single_pw.required_skills) == 1
+            and (brief.material is None or bool(single_pw.substitutions))
+            else brief
+        )
+        single_res = _assess_single_pool(eval_brief, candidates, catalogue, offerings_by_maker)
+        single_res = apply_firm_material_guard(
+            brief,
+            single_res,
+            catalogue,
+            offerings=offerings,
+            pathway=single_pw,
+        )
+        if single_pw is not None:
             opt = {
-                "pathway_id": pw.pathway_id,
-                "label": pw.label,
-                "material": pw.material,
-                "required_skills": pw.required_skills,
-                "covered_skills": pw.covered_skills,
-                "uncovered_skills": pw.uncovered_skills,
-                "coverage_ratio": pw.coverage_ratio,
+                "pathway_id": single_pw.pathway_id,
+                "label": single_pw.label,
+                "material": single_pw.material,
+                "required_skills": single_pw.required_skills,
+                "covered_skills": single_pw.covered_skills,
+                "uncovered_skills": single_pw.uncovered_skills,
+                "coverage_ratio": single_pw.coverage_ratio,
                 "status": single_res.status,
                 "plan_type": single_res.plan_type,
                 "assignments": [a.model_dump() for a in single_res.assignments],
@@ -768,12 +877,14 @@ def assess(
                 "reasons": single_res.reasons,
                 "gaps": single_res.gaps,
                 "exclusions": [e.model_dump() for e in single_res.exclusions],
+                "substitutions": single_res.substitutions,
+                "requires_buyer_approval": single_res.requires_buyer_approval,
             }
             return single_res.model_copy(
                 update={
-                    "selected_pathway_id": pw.pathway_id,
+                    "selected_pathway_id": single_pw.pathway_id,
                     "selectable_options": [opt],
-                    "uncovered_tasks": list(pw.uncovered_skills),
+                    "uncovered_tasks": list(single_pw.uncovered_skills),
                 }
             )
         return single_res
@@ -784,9 +895,14 @@ def assess(
 
     for pw in pathways:
         pw_cands = [cand_by_id[mid] for mid in pw.candidate_ids if mid in cand_by_id]
+        has_alt_mat = pw.material is not None and (
+            brief.material is None
+            or not _material_compatible(brief.material, pw.material)
+            or bool(pw.substitutions)
+        )
         pw_brief = (
             brief.model_copy(update={"material": pw.material})
-            if brief.material is None and pw.material is not None and len(pw.required_skills) == 1
+            if has_alt_mat and len(pw.required_skills) == 1
             else brief
         )
         if not pw_cands:
@@ -811,6 +927,13 @@ def assess(
                         "uncovered_tasks": list(pw.uncovered_skills),
                     }
                 )
+            pw_assess = apply_firm_material_guard(
+                brief,
+                pw_assess,
+                catalogue,
+                offerings=offerings,
+                pathway=pw,
+            )
         all_exclusions.extend(pw_assess.exclusions)
         opt = {
             "pathway_id": pw.pathway_id,
@@ -829,12 +952,15 @@ def assess(
             "reasons": pw_assess.reasons,
             "gaps": pw_assess.gaps,
             "exclusions": [e.model_dump() for e in pw_assess.exclusions],
+            "substitutions": pw_assess.substitutions,
+            "requires_buyer_approval": pw_assess.requires_buyer_approval,
         }
         status_rank = 0 if pw_assess.status == "feasible" else (1 if pw_assess.status == "needs_confirmation" else 2)
         full_cov_rank = 0 if pw.coverage_ratio >= 1.0 else 1
+        sub_rank = 1 if pw_assess.requires_buyer_approval else 0
         cost_rank = pw_assess.indicative_total_lkr if pw_assess.indicative_total_lkr is not None else 10**9
         evaluated.append(
-            ((full_cov_rank, status_rank, -pw.coverage_ratio, cost_rank, pw.pathway_id), pw, pw_assess, opt)
+            ((full_cov_rank, status_rank, sub_rank, -pw.coverage_ratio, cost_rank, pw.pathway_id), pw, pw_assess, opt)
         )
 
     evaluated.sort(key=lambda item: item[0])

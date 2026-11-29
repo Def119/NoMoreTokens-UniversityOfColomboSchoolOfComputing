@@ -48,6 +48,8 @@ class PathwaySpec(BaseModel):
     uncovered_skills: list[str] = Field(default_factory=list)
     coverage_ratio: float = Field(default=1.0, ge=0.0, le=1.0)
     candidate_ids: list[str] = Field(default_factory=list)
+    substitutions: list[str] = Field(default_factory=list)
+    requires_buyer_approval: bool = False
 
 
 class RejectionReason(BaseModel):
@@ -67,6 +69,7 @@ class Brief(BaseModel):
     budget_lkr: int | None = Field(default=None, ge=0)
     divisible: bool = False
     parallel_stages: bool = False
+    strict_material: bool = True
 
 
 class Maker(BaseModel):
@@ -121,6 +124,8 @@ class Assessment(BaseModel):
     uncovered_tasks: list[str] = Field(default_factory=list)
     exclusions: list[RejectionReason] = Field(default_factory=list)
     selected_pathway_id: str | None = None
+    substitutions: list[str] = Field(default_factory=list)
+    requires_buyer_approval: bool = False
 
 
 class SamplePlan(BaseModel):

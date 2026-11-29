@@ -103,10 +103,96 @@ def is_term_excluded(value: str | None, blocked: set[str]) -> bool:
     return any(b in tokens or (len(b) >= 4 and b in norm) for b in blocked)
 
 
+_REQUESTED_MATERIAL_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
+    ("epoxy resin", re.compile(r"\b(?:epoxy\s+resin|epoxy|resin)\b", re.I)),
+    ("brass", re.compile(r"\bbrass\b", re.I)),
+    ("steel", re.compile(r"\bsteel\b", re.I)),
+    ("acrylic", re.compile(r"\bacrylic|perspex|plexi\b", re.I)),
+    ("wood", re.compile(r"\b(?:wood|wooden|timber|oak|mahogany|teak)\b", re.I)),
+    ("cotton", re.compile(r"\bcotton\b", re.I)),
+    ("canvas", re.compile(r"\bcanvas\b", re.I)),
+    ("ceramic", re.compile(r"\b(?:ceramic|clay)\b", re.I)),
+    ("metal", re.compile(r"\bmetal\b", re.I)),
+]
+
+_BROAD_MATERIAL_FAMILIES: dict[str, set[str]] = {
+    "metal": {"metal", "steel", "brass", "iron", "aluminum", "copper"},
+    "wood": {"wood", "wooden", "timber", "oak", "mahogany", "teak"},
+}
+
+
+def extract_requested_materials(brief: Brief) -> list[str]:
+    """Return firm non-negated materials from brief.material and brief.idea."""
+    found: list[str] = []
+    _, blocked = extract_exclusions(brief.idea)
+    if brief.material and brief.material.strip():
+        found.append(brief.material.strip().casefold())
+    cleaned_idea = _EXCLUSION_REGEX.sub(" ", brief.idea or "")
+    for canonical, pat in _REQUESTED_MATERIAL_PATTERNS:
+        if pat.search(cleaned_idea) and not is_term_excluded(canonical, blocked):
+            # Do not treat broad 'metal'/'wood' as separate if a specific member (brass/steel) is already captured.
+            if canonical == "metal" and any(m in found for m in ("brass", "steel")):
+                continue
+            if canonical not in found:
+                found.append(canonical)
+    return found
+
+
+def _materials_match_firm(
+    requested: str,
+    offered: str,
+    *,
+    strict_exact: bool = True,
+) -> bool:
+    req = requested.strip().casefold()
+    off = offered.strip().casefold()
+    if req == off or req in off or off in req:
+        return True
+    # Broad requested material ('metal', 'wood') allows any family member ('steel', 'brass', 'oak').
+    broad_members = _BROAD_MATERIAL_FAMILIES.get(req)
+    if broad_members and off in broad_members:
+        return True
+    # When material came only from free-text idea (not brief.material), allow siblings inside the same material family
+    # while still catching cross-family substitutions (e.g. brass/steel -> acrylic).
+    if not strict_exact:
+        for family in _BROAD_MATERIAL_FAMILIES.values():
+            if req in family and off in family:
+                return True
+    return False
+
+
+def detect_material_substitution(
+    requested_materials: list[str],
+    offered_materials: list[str | None],
+    *,
+    explicit_material: str | None = None,
+) -> list[str]:
+    """Return substitution descriptions whenever offered materials replace a firm requested material."""
+    if not requested_materials:
+        return []
+    clean_offered = [m.strip() for m in offered_materials if m and m.strip()]
+    if not clean_offered:
+        return []
+
+    explicit_norm = explicit_material.strip().casefold() if explicit_material else None
+    substitutions: list[str] = []
+    for req in requested_materials:
+        is_explicit = explicit_norm is not None and (req == explicit_norm or explicit_norm in req)
+        if any(_materials_match_firm(req, off, strict_exact=is_explicit) for off in clean_offered):
+            continue
+        alt_summary = ", ".join(dict.fromkeys(clean_offered))
+        substitutions.append(
+            f"Material substitution: requested '{req}' -> proposed '{alt_summary}' (requires buyer approval)."
+        )
+    return substitutions
+
+
 def decompose_pathways(
     brief: Brief,
     base_tasks: list[Task],
     blocked: set[str],
+    *,
+    allow_material_fallback: bool = False,
 ) -> tuple[list[PathwayTemplate], list[Task]]:
     """Expand an ambiguous brief into OR/AND fabrication pathways alongside AND tasks."""
     filtered_tasks = [t for t in base_tasks if not is_term_excluded(t.skill, blocked)]
@@ -126,7 +212,7 @@ def decompose_pathways(
                 continue
             if any(is_term_excluded(skill, blocked) for skill in tmpl.required_skills):
                 continue
-            if brief.material and tmpl.material:
+            if brief.material and tmpl.material and not allow_material_fallback:
                 bmat = brief.material.casefold()
                 tmat = tmpl.material.casefold()
                 broad_metal = tmat == "metal" and bmat in {"steel", "brass", "iron", "aluminum", "copper", "metal"}

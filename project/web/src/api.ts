@@ -44,6 +44,8 @@ export type PathwaySpec = {
   uncovered_skills: string[];
   coverage_ratio: number;
   candidate_ids: string[];
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
 };
 
 export type RejectionReason = {
@@ -69,6 +71,8 @@ export type PathwayOption = {
   reasons: string[];
   gaps: string[];
   exclusions: RejectionReason[];
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
 };
 
 export type AuthMe = {
@@ -123,6 +127,8 @@ export type BriefInput = {
   deadline_days?: number | null;
   budget_lkr?: number | null;
   divisible?: boolean;
+  parallel_stages?: boolean;
+  strict_material?: boolean;
 };
 
 export type Candidate = {
@@ -156,6 +162,8 @@ export type Assessment = {
   uncovered_tasks?: string[];
   exclusions?: RejectionReason[];
   selected_pathway_id?: string | null;
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
 };
 
 export type PlanPreview = {

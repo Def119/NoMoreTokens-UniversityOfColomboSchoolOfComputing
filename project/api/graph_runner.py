@@ -18,6 +18,7 @@ from project.contracts.models import (
 )
 from project.discovery import discover as default_discover, recheck_split as default_recheck_split
 from project.feasibility import assess as default_assess
+from project.feasibility.assess_agent import apply_firm_material_guard
 
 
 class MakeWiseGraphState(TypedDict, total=False):
@@ -117,7 +118,7 @@ def _format_revision_feedback(assessment: Assessment) -> str:
     if assessment.exclusions:
         codes = ", ".join(dict.fromkeys(e.code for e in assessment.exclusions))
         detail = "; ".join(assessment.reasons or [e.reason for e in assessment.exclusions])
-        return f"{codes}: {detail}" if codes in detail else detail
+        return detail if codes in detail else f"{codes}: {detail}"
     return "; ".join(assessment.reasons)
 
 
@@ -209,9 +210,24 @@ def _node_assess_pathways(state: MakeWiseGraphState) -> dict[str, Any]:
             }
         )
 
+    selected_pw = (
+        next((pw for pw in discovery.pathways if pw.pathway_id == assessment.selected_pathway_id), None)
+        if discovery is not None and assessment.selected_pathway_id
+        else None
+    )
+    assessment = apply_firm_material_guard(
+        state["brief"],
+        assessment,
+        state["contract_catalogue"],
+        offerings=state.get("offerings"),
+        pathway=selected_pw,
+    )
+
     retry_num = state.get("retry_count", 0)
     prefix = "Final feasibility check after revision" if retry_num > 0 else "Agent 3 evaluated feasibility"
     trace.append(f"{prefix}: status={assessment.status} ({assessment.plan_type or 'unassigned'}).")
+    if assessment.requires_buyer_approval and assessment.substitutions:
+        trace.append(f"Substitution approval required: {'; '.join(assessment.substitutions)}")
     messages.append({
         "node": "assess_pathways",
         "from_agent": "agent2_discovery",
@@ -220,6 +236,8 @@ def _node_assess_pathways(state: MakeWiseGraphState) -> dict[str, Any]:
         "status": assessment.status,
         "plan_type": assessment.plan_type,
         "is_estimated": assessment.is_estimated,
+        "requires_buyer_approval": assessment.requires_buyer_approval,
+        "substitutions": list(assessment.substitutions),
         "pathways_evaluated": len(assessment.selectable_options),
         "rejection_codes": [e.code for e in assessment.exclusions],
     })

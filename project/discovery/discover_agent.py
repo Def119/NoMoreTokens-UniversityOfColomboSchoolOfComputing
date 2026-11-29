@@ -19,8 +19,10 @@ from project.discovery.model_adapter import interpret_brief
 from project.discovery.pathways import (
     compute_history_alignment,
     decompose_pathways,
+    detect_material_substitution,
     extract_exclusions,
     extract_query_profile,
+    extract_requested_materials,
     is_term_excluded,
 )
 from project.discovery.skills import RULES, interpret
@@ -248,7 +250,17 @@ def discover(
     # Query-time call decomposes only the buyer's brief; maker evidence comes from indexed tags.
     interp, _ = interpret_brief(" ".join(query_parts), [])
 
-    pathway_templates, active_tasks = decompose_pathways(brief, interp.tasks, blocked_terms)
+    fb_lower_early = (feedback or "").casefold()
+    allow_fallback_pathways = (
+        ("deadline_exceeded" in fb_lower_early or "over_budget" in fb_lower_early or "exceed" in fb_lower_early)
+        and (bool(brief.material) or not brief.strict_material)
+    )
+    pathway_templates, active_tasks = decompose_pathways(
+        brief,
+        interp.tasks,
+        blocked_terms,
+        allow_material_fallback=allow_fallback_pathways,
+    )
 
     questions: list[str] = []
     if interp.question and not active_tasks:
@@ -344,15 +356,27 @@ def discover(
     excluded_by_task: dict[str, list[str]] = {}
     eligible_tasks: set[str] = set()
 
+    requested_materials = extract_requested_materials(brief) if brief.strict_material else []
+
     for maker_id, info in evidence_by_maker.items():
         maker = maker_by_id.get(maker_id)
         if maker is None:
             continue
         reason_excluded: str | None = None
+        material_mismatch = not _material_compatible(brief.material, maker.material)
         if is_term_excluded(maker.material, blocked_terms) or is_term_excluded(maker.skill, blocked_terms):
             reason_excluded = f"{maker_id} excluded (blocked by buyer constraint: {', '.join(exclusion_labels)})."
-        elif not _material_compatible(brief.material, maker.material):
+        elif material_mismatch and not (rev_deadline or rev_budget):
             reason_excluded = f"{maker_id} excluded (material '{maker.material}' != '{brief.material}')."
+        elif material_mismatch and (rev_deadline or rev_budget):
+            # Only permit alternative-material fallback if pathway decomposition actively proposed that route (e.g. award alternatives).
+            has_alt_route = any(
+                tmpl.material and maker.material and _material_compatible(tmpl.material, maker.material)
+                for tmpl in pathway_templates
+                if len(tmpl.required_skills) == 1
+            )
+            if not has_alt_route:
+                reason_excluded = f"{maker_id} excluded (material '{maker.material}' != '{brief.material}')."
         elif not _unit_compatible(brief.unit, maker.unit):
             reason_excluded = f"{maker_id} excluded (unit '{maker.unit}' != '{brief.unit}')."
         elif (
@@ -490,6 +514,22 @@ def discover(
                 uncovered.append(req_skill)
 
         coverage_ratio = round(len(covered) / max(1, len(tmpl.required_skills)), 4)
+        pw_offered_mats = [
+            maker_by_id[mid].material
+            for mid in pathway_cand_ids
+            if mid in maker_by_id and maker_by_id[mid].material
+        ]
+        if tmpl.material and not pw_offered_mats:
+            pw_offered_mats = [tmpl.material]
+        pw_subs = (
+            detect_material_substitution(
+                requested_materials,
+                pw_offered_mats,
+                explicit_material=brief.material,
+            )
+            if pathway_cand_ids
+            else []
+        )
         built_pathways.append(
             PathwaySpec(
                 pathway_id=tmpl.pathway_id,
@@ -500,6 +540,8 @@ def discover(
                 uncovered_skills=uncovered,
                 coverage_ratio=coverage_ratio,
                 candidate_ids=pathway_cand_ids,
+                substitutions=pw_subs,
+                requires_buyer_approval=bool(pw_subs),
             )
         )
 
