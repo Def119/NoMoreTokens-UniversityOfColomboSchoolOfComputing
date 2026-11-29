@@ -405,6 +405,18 @@ def _sanitize_candidates(
     return cleaned
 
 
+def _apply_uncovered_exclusions(assessment: Assessment, questions: list[str]) -> Assessment:
+    uncovered = [q for q in questions if q.startswith("Uncovered task ") and "excluded (" in q]
+    if uncovered and assessment.status == "feasible":
+        return assessment.model_copy(
+            update={
+                "status": "infeasible",
+                "reasons": [*assessment.reasons, *uncovered],
+            }
+        )
+    return assessment
+
+
 def run_request_pipeline(
     brief: Brief,
     catalogue_public: list[MakerPublicOut],
@@ -460,6 +472,7 @@ def run_request_pipeline(
         assessment = assess_fn(brief, verified_candidates, contract_catalogue)
     else:
         assessment = _fallback_assess(brief, verified_candidates, contract_catalogue)
+    assessment = _apply_uncovered_exclusions(assessment, discovery.questions)
     trace.append(f"Feasibility returned status={assessment.status} ({assessment.plan_type or 'unassigned'}).")
 
     # Bounded single retry if feasibility rejects or finds a shortfall.
@@ -480,6 +493,7 @@ def run_request_pipeline(
                 if assess_fn is not None
                 else _fallback_assess(brief, verified_candidates, contract_catalogue)
             )
+            assessment = _apply_uncovered_exclusions(assessment, discovery.questions)
             trace.append(f"Final feasibility check after revision: status={assessment.status}.")
 
     recheck_fn = _load_split_recheck()
