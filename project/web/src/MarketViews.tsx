@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from "react";
 import {
   acceptEnquiry,
   addMyMakerWork,
@@ -46,6 +46,25 @@ import {
   toIsoDateLocal,
   type CalendarBookingItem,
 } from "./BookingCalendar";
+import {
+  craftAccent,
+  IconAlert,
+  IconArrowRight,
+  IconCalendar,
+  IconCheck,
+  IconClock,
+  IconEdit,
+  IconHammer,
+  IconInbox,
+  IconLayers,
+  IconMapPin,
+  IconPackage,
+  IconPlus,
+  IconSearch,
+  IconShield,
+  IconSliders,
+  IconSparkles,
+} from "./Icons";
 import { Modal, SlideDrawer, StepIndicator } from "./UiPrimitives";
 
 const money = (value: number) => "LKR " + value.toLocaleString("en-US");
@@ -76,24 +95,26 @@ function WorkList({
         return (
           <article key={w.id}>
             <div className="candidate-top">
-              <small>
-                {w.kind} · {w.id}
-              </small>
+              <span className="pill pill-tag">
+                {w.kind} · <span className="mono">{w.id}</span>
+              </span>
               <div className="actions-row">
                 {editable && onEditWork && (
                   <button type="button" onClick={() => onEditWork(w)}>
+                    <IconEdit />
                     Edit
                   </button>
                 )}
                 {!editable && onEnquireWork && (
                   <button type="button" onClick={() => onEnquireWork(w)}>
                     Enquire
+                    <IconArrowRight size={14} />
                   </button>
                 )}
               </div>
             </div>
-            <h3>{w.title}</h3>
-            <p>{w.description}</p>
+            <h3 style={{ marginTop: 10 }}>{w.title}</h3>
+            <p className="muted-text">{w.description}</p>
             {tag && (
               <div className="tag-row" aria-label="Extracted portfolio skill tags">
                 {tag.domain && tag.domain !== "general" && (
@@ -127,7 +148,7 @@ function OfferingListSummary({
 }) {
   if (!offerings.length) return null;
   return (
-    <div className="candidates" style={{ marginBottom: 14 }}>
+    <div className="candidates">
       {offerings.map((o) => (
         <article key={o.offering_id} className="candidate-card">
           <div className="candidate-top">
@@ -142,28 +163,34 @@ function OfferingListSummary({
               </span>
               {onEditOffering && (
                 <button type="button" onClick={() => onEditOffering(o)}>
+                  <IconEdit />
                   Edit
                 </button>
               )}
             </div>
           </div>
-          <p>
-            <small>
-              Skill: <b>{o.skill}</b>
-              {o.material ? ` · Material: ${o.material}` : ""}
-              {o.daily_rate ? ` · ~${o.daily_rate} ${o.unit}s/day` : ""}
-              {o.available_units !== null ? ` · Cap ${o.available_units} ${o.unit}s` : ""}
-              {o.booked_days > 0 ? ` · Booked ${o.booked_days}d` : ""}
-              {o.booked_units > 0 ? ` · ${o.booked_units} ${o.unit}s committed` : ""}
-              {!o.capacity_confirmed ? " · Slots unconfirmed" : ""}
-              {o.lead_days_min !== null && o.lead_days_max !== null
-                ? ` · ${o.lead_days_min}–${o.lead_days_max}d est`
-                : ""}
-              {o.unit_price_lkr !== null ? ` · ${money(o.unit_price_lkr)}/${o.unit}` : ""}
-            </small>
+          <p className="muted-text" style={{ marginBottom: 4 }}>
+            Skill: <b>{o.skill}</b>
+            {o.material ? ` · Material: ${o.material}` : ""}
+            {o.daily_rate ? ` · ~${o.daily_rate} ${o.unit}s/day` : ""}
+            {o.available_units !== null ? ` · Cap ${o.available_units} ${o.unit}s` : ""}
+            {o.booked_days > 0 ? ` · Booked ${o.booked_days}d` : ""}
+            {o.booked_units > 0 ? ` · ${o.booked_units} ${o.unit}s committed` : ""}
+            {!o.capacity_confirmed ? " · Slots unconfirmed" : ""}
+            {o.lead_days_min !== null && o.lead_days_max !== null
+              ? ` · ${o.lead_days_min}–${o.lead_days_max}d est`
+              : ""}
+            {o.unit_price_lkr !== null ? (
+              <>
+                {" · "}
+                <span className="mono">{money(o.unit_price_lkr)}</span>/{o.unit}
+              </>
+            ) : (
+              ""
+            )}
           </p>
           {o.est_note && (
-            <p className="muted-text">
+            <p className="muted-text" style={{ margin: 0 }}>
               <small>{o.est_note}</small>
             </p>
           )}
@@ -180,50 +207,58 @@ function EnquiryCard({
 }: {
   e: EnquiryRecord;
   perspective: "buyer" | "maker";
-  actions?: React.ReactNode;
+  actions?: ReactNode;
 }) {
   return (
     <article className="message" style={{ marginBottom: 12 }}>
       <div className="candidate-top">
-        <small>
-          {e.kind} ·{" "}
+        <div className="actions-row">
           <span className={`pill pill-${e.status}`}>
             {e.status === "replied" ? "Replied" : "Sent"}
-          </span>{" "}
-          · {new Date(e.created_at).toLocaleString()} · ID: {e.id.slice(0, 8)}
-        </small>
+          </span>
+          <span className="pill pill-tag">{e.kind}</span>
+          <small className="muted-text mono">
+            {new Date(e.created_at).toLocaleString()} · ID:{e.id.slice(0, 8)}
+          </small>
+        </div>
         {e.booking && (
           <span className={`pill pill-${e.booking.status}`}>
+            <IconCalendar size={12} />
             Scheduled: {e.booking.start_date} → {e.booking.end_date}
             {e.booking.reserved_units > 0 ? ` (${e.booking.reserved_units} units)` : ""}
           </span>
         )}
       </div>
-      <h3>{perspective === "buyer" ? e.maker_name : e.sender_label}</h3>
+      <h3 style={{ marginTop: 8 }}>
+        {perspective === "buyer" ? e.maker_name : e.sender_label}
+      </h3>
       <p>{e.idea}</p>
       {e.work_title && <p className="muted-text">Reference work · {e.work_title}</p>}
       {e.status === "replied" && (
         <div className="reply-box">
           <b>Workshop reply</b>
           <p>{e.reply_text}</p>
-          {e.indicative_price_lkr !== null && (
-            <p>
-              <b>Indicative quotation:</b> {money(e.indicative_price_lkr)}
-            </p>
-          )}
-          {e.timing && (
-            <p>
-              <b>Timing:</b> {e.timing}
-            </p>
-          )}
-          {e.terms && (
-            <p>
-              <b>Terms:</b> {e.terms}
-            </p>
-          )}
+          <div className="actions-row" style={{ marginTop: 6 }}>
+            {e.indicative_price_lkr !== null && (
+              <span className="constraint-chip">
+                Quote: {money(e.indicative_price_lkr)}
+              </span>
+            )}
+            {e.timing && (
+              <span className="constraint-chip">
+                <IconClock size={12} />
+                {e.timing}
+              </span>
+            )}
+            {e.terms && <span className="pill pill-tag">{e.terms}</span>}
+          </div>
         </div>
       )}
-      {actions && <div className="actions-row" style={{ marginTop: 12 }}>{actions}</div>}
+      {actions && (
+        <div className="actions-row" style={{ marginTop: 12 }}>
+          {actions}
+        </div>
+      )}
     </article>
   );
 }
@@ -316,9 +351,13 @@ function RequestAssessmentPanel({
     <div className="assessment-panel" aria-live="polite">
       <div className="panel-head">
         <div>
-          <h3>Suggested workshops &amp; feasibility</h3>
-          <small className="muted-text">
-            {record.id ? `Request ID ${record.id.slice(0, 8)} · ` : "Preview plan · "}
+          <span className="eyebrow">
+            <IconLayers size={13} />
+            Multi-agent evaluation
+          </span>
+          <h3 style={{ margin: 0 }}>Suggested workshops &amp; feasibility</h3>
+          <small className="muted-text mono">
+            {record.id ? `Request ${record.id.slice(0, 8)} · ` : "Preview plan · "}
             {record.result.mode === "fixture"
               ? "Offline fixture mode"
               : record.result.mode}
@@ -326,9 +365,11 @@ function RequestAssessmentPanel({
         </div>
         <div className="actions-row">
           <button type="button" onClick={onOpenRefineModal}>
+            <IconSliders size={15} />
             Refine constraints
           </button>
           <button type="button" onClick={() => setTraceDrawerOpen(true)}>
+            <IconShield size={15} />
             Why / Agent Trace ({record.trace.length})
           </button>
         </div>
@@ -346,19 +387,27 @@ function RequestAssessmentPanel({
       )}
 
       {(record.result.exclusions?.length ?? 0) > 0 && (
-        <p className="muted-text">
-          Active exclusions: {record.result.exclusions?.join(", ")}
-        </p>
+        <div className="chip-row">
+          <small className="muted-text">Active exclusions:</small>
+          {record.result.exclusions?.map((ex) => (
+            <span key={ex} className="pill pill-infeasible">
+              {ex}
+            </span>
+          ))}
+        </div>
       )}
 
       {(displayedRequiresApproval || displayedSubstitutions.length > 0) && (
         <div className="notice alert-banner" role="alert">
-          <div>
-            <strong>Buyer approval required — material/spec substitution</strong>
-            <p className="muted-text" style={{ margin: "2px 0 0" }}>
-              {displayedSubstitutions[0] ??
-                "A fallback material or process was proposed to fit your deadline/budget."}
-            </p>
+          <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <IconAlert size={18} style={{ color: "#b45309", flexShrink: 0, marginTop: 2 }} />
+            <div>
+              <strong>Buyer approval required — material/spec substitution</strong>
+              <p className="muted-text" style={{ margin: "2px 0 0" }}>
+                {displayedSubstitutions[0] ??
+                  "A fallback material or process was proposed to fit your deadline/budget."}
+              </p>
+            </div>
           </div>
           <button type="button" onClick={() => setApprovalModalOpen(true)}>
             Review substitution
@@ -378,6 +427,7 @@ function RequestAssessmentPanel({
                 record.result.candidates.find((c) => c.pathway_id === opt.pathway_id)
                   ?.maker_id ??
                 record.result.candidates[0]?.maker_id;
+              const covPct = Math.round((opt.coverage_ratio ?? 1) * 100);
               return (
                 <article
                   key={opt.pathway_id}
@@ -385,50 +435,74 @@ function RequestAssessmentPanel({
                     isSelected ? "pathway-card-selected" : ""
                   }`}
                 >
-                  <div className="candidate-top">
-                    <strong>{opt.label}</strong>
-                    <span className={`pill pill-${opt.status}`}>
-                      {opt.status.replace("_", " ")}
-                    </span>
-                  </div>
-                  <div className="tag-row">
-                    {opt.covered_skills.map((sk) => (
-                      <span key={`cov-${sk}`} className="pill pill-tag">
-                        ✓ {sk}
+                  <div>
+                    <div className="candidate-top">
+                      <strong>{opt.label}</strong>
+                      <span className={`pill pill-${opt.status}`}>
+                        {opt.status.replace("_", " ")}
                       </span>
-                    ))}
-                    {opt.uncovered_skills.map((sk) => (
-                      <span key={`uncov-${sk}`} className="pill pill-infeasible">
-                        missing: {sk}
-                      </span>
-                    ))}
-                    {opt.is_estimated && (
-                      <span className="pill pill-est">
-                        {opt.estimated_days_range
-                          ? `${opt.estimated_days_range[0]}–${opt.estimated_days_range[1]}d (est)`
-                          : "(est)"}
-                      </span>
+                    </div>
+                    <div
+                      className="coverage-track"
+                      title={`${covPct}% skill coverage`}
+                      style={{ marginTop: 8 }}
+                    >
+                      <div
+                        className="coverage-fill"
+                        style={{ width: `${covPct}%` }}
+                      />
+                    </div>
+                    <div className="tag-row" style={{ marginTop: 8 }}>
+                      {opt.covered_skills.map((sk) => (
+                        <span key={`cov-${sk}`} className="pill pill-tag">
+                          <IconCheck size={12} />
+                          {sk}
+                        </span>
+                      ))}
+                      {opt.uncovered_skills.map((sk) => (
+                        <span key={`uncov-${sk}`} className="pill pill-infeasible">
+                          missing: {sk}
+                        </span>
+                      ))}
+                      {opt.is_estimated && (
+                        <span className="pill pill-est">
+                          <IconClock size={11} />
+                          {opt.estimated_days_range
+                            ? `${opt.estimated_days_range[0]}–${opt.estimated_days_range[1]}d (est)`
+                            : "(est)"}
+                        </span>
+                      )}
+                      {opt.requires_buyer_approval && (
+                        <span className="pill pill-needs_confirmation">
+                          approval required
+                        </span>
+                      )}
+                    </div>
+                    {opt.indicative_total_lkr !== null && (
+                      <p style={{ marginTop: 10, marginBottom: 4 }}>
+                        <span className="mono" style={{ fontSize: 17, fontWeight: 600 }}>
+                          {money(opt.indicative_total_lkr)}
+                        </span>{" "}
+                        <small className="muted-text">indicative</small>
+                      </p>
                     )}
-                    {opt.requires_buyer_approval && (
-                      <span className="pill pill-est">
-                        buyer approval required
-                      </span>
-                    )}
-                  </div>
-                  {opt.indicative_total_lkr !== null && (
-                    <p>
-                      <b>{money(opt.indicative_total_lkr)}</b> indicative
+                    <p className="muted-text" style={{ margin: "4px 0 0" }}>
+                      <small>{opt.reasons.join(" ")}</small>
                     </p>
-                  )}
-                  <p className="muted-text">
-                    <small>{opt.reasons.join(" ")}</small>
-                  </p>
-                  <div className="actions-row">
+                  </div>
+                  <div className="actions-row" style={{ marginTop: 6 }}>
                     <button
                       type="button"
+                      className={isSelected ? "primary" : undefined}
                       onClick={() => setSelectedPathwayId(opt.pathway_id)}
                     >
-                      {isSelected ? "Selected pathway" : "Select pathway"}
+                      {isSelected ? (
+                        <>
+                          <IconCheck size={14} /> Selected pathway
+                        </>
+                      ) : (
+                        "Select pathway"
+                      )}
                     </button>
                     {firstMakerId && opt.uncovered_skills.length === 0 && (
                       <a
@@ -456,6 +530,7 @@ function RequestAssessmentPanel({
             <div className="actions-row">
               {displayedEstimated && (
                 <span className="pill pill-est">
+                  <IconClock size={12} />
                   {displayedRange
                     ? `${displayedRange[0]}–${displayedRange[1]} days (est)`
                     : "Estimated (est)"}
@@ -468,8 +543,9 @@ function RequestAssessmentPanel({
             </div>
           </div>
           {displayedTotal !== null && (
-            <p>
-              <strong>{money(displayedTotal)}</strong> indicative total
+            <p style={{ marginTop: 8 }}>
+              <span className="big-metric">{money(displayedTotal)}</span>
+              <span className="muted-text">indicative total</span>
             </p>
           )}
           {displayedReasons.length > 0 && <p>{displayedReasons.join(" ")}</p>}
@@ -492,7 +568,7 @@ function RequestAssessmentPanel({
               <small>Open gaps: {displayedGaps.join(" ")}</small>
             </p>
           )}
-          <div className="actions-row" style={{ marginTop: 10 }}>
+          <div className="actions-row" style={{ marginTop: 12 }}>
             {canPersistBuyer && record.id ? (
               <>
                 <button
@@ -540,10 +616,22 @@ function RequestAssessmentPanel({
             return (
               <article key={cand.maker_id} className="candidate-card">
                 <div className="candidate-top">
+                  <div className="actions-row">
+                    <span className="rank-badge">#{idx + 1}</span>
+                    <a
+                      href={`#maker/${cand.maker_id}`}
+                      onClick={onSelectMaker}
+                      style={{ fontWeight: 700 }}
+                    >
+                      {maker?.display_name ?? cand.maker_id}
+                    </a>
+                    {maker?.craft && (
+                      <span className="pill pill-tag">{maker.craft}</span>
+                    )}
+                  </div>
                   <a href={`#maker/${cand.maker_id}`} onClick={onSelectMaker}>
-                    #{idx + 1} · {maker?.display_name ?? cand.maker_id}
+                    Open profile &amp; send enquiry →
                   </a>
-                  <small className="muted-text">{maker?.craft ?? ""}</small>
                 </div>
                 {(projCount > 0 || alignPct !== null || totalScore !== undefined) && (
                   <div className="why-badge">
@@ -574,11 +662,6 @@ function RequestAssessmentPanel({
                     <small>Needs confirmation: {cand.missing.join(", ")}</small>
                   </p>
                 )}
-                <p>
-                  <a href={`#maker/${cand.maker_id}`} onClick={onSelectMaker}>
-                    Open profile &amp; send enquiry →
-                  </a>
-                </p>
               </article>
             );
           })}
@@ -628,9 +711,9 @@ function RequestAssessmentPanel({
               c.score_breakdown ? (
                 <div key={c.maker_id} className="notice" style={{ marginTop: 8 }}>
                   <b>{c.maker_id}</b>
-                  <p className="muted-text" style={{ margin: "4px 0 0" }}>
+                  <p className="muted-text mono" style={{ margin: "4px 0 0", fontSize: 12 }}>
                     {Object.entries(c.score_breakdown)
-                      .map(([k, v]) => `${k}: ${Number(v).toFixed(2)}`)
+                      .map(([k, v]) => `${k}=${Number(v).toFixed(2)}`)
                       .join(" · ")}
                   </p>
                 </div>
@@ -932,10 +1015,11 @@ export function Buyer({
     if (!user || !token) {
       return (
         <section>
+          <span className="eyebrow">Buyer portal</span>
           <h1>My enquiries</h1>
-          <p>
-            Sign in with a buyer account above to view your sent enquiries and saved
-            requests.
+          <p className="muted-text">
+            Sign in with a buyer account in the top bar to view your sent enquiries
+            and saved requests.
           </p>
         </section>
       );
@@ -943,8 +1027,9 @@ export function Buyer({
     if (user.role !== "buyer") {
       return (
         <section>
+          <span className="eyebrow">Buyer portal</span>
           <h1>My enquiries</h1>
-          <p>
+          <p className="muted-text">
             You are signed in as a workshop ({user.maker_id}). Switch to a buyer
             account or open <a href="#worker/inbox">Client requests</a>.
           </p>
@@ -966,6 +1051,7 @@ export function Buyer({
           ]}
           activeIndex={sentEnquiries.some((e) => e.booking) ? 3 : 2}
         />
+        <span className="eyebrow">Buyer portal</span>
         <h1>My enquiries</h1>
         {sentLoading && <p role="status">Loading your enquiries…</p>}
         {sentError && (
@@ -975,7 +1061,7 @@ export function Buyer({
         )}
         {!sentLoading && !sentEnquiries.length && (
           <section>
-            <p>
+            <p className="muted-text">
               No enquiries sent yet. <a href="#browse">Explore the catalogue</a>
             </p>
           </section>
@@ -995,6 +1081,7 @@ export function Buyer({
                     setAcceptTarget(e);
                   }}
                 >
+                  <IconCalendar size={15} />
                   Accept Quote &amp; Schedule Dates
                 </button>
               ) : undefined
@@ -1008,7 +1095,7 @@ export function Buyer({
             {savedRequests.map((req) => (
               <article key={req.id} className="message" style={{ marginBottom: 10 }}>
                 <div className="candidate-top">
-                  <small>
+                  <small className="muted-text mono">
                     {new Date(req.updated_at).toLocaleString()} ·{" "}
                     {req.result.assessment?.status ?? "clarifying"}
                     {req.decision ? ` · ${req.decision.replace("_", " ")}` : ""}
@@ -1038,9 +1125,10 @@ export function Buyer({
                     }}
                   >
                     Reopen in planner
+                    <IconArrowRight size={14} />
                   </button>
                 </div>
-                <h3>{req.brief.idea}</h3>
+                <h3 style={{ marginTop: 6 }}>{req.brief.idea}</h3>
               </article>
             ))}
           </section>
@@ -1140,7 +1228,9 @@ export function Buyer({
                 <textarea
                   name="notes"
                   placeholder="Delivery milestone or agreed terms…"
-                  defaultValue={acceptTarget.timing ? `Timing: ${acceptTarget.timing}` : ""}
+                  defaultValue={
+                    acceptTarget.timing ? `Timing: ${acceptTarget.timing}` : ""
+                  }
                 />
               </label>
               {acceptError && (
@@ -1169,11 +1259,15 @@ export function Buyer({
         <section>
           <a href="#browse">← Catalogue</a>
           <h1>Workshop unavailable</h1>
-          <p role="alert">{detailError}</p>
+          <p role="alert" className="error-text">
+            {detailError}
+          </p>
         </section>
       );
     }
     if (!detailMaker) return <p role="status">Loading workshop…</p>;
+
+    const accent = craftAccent(detailMaker.craft, detailMaker.display_name);
 
     const openEnquiryModal = (presetKind: EnquiryKind, workId = "") => {
       setEnquiryError("");
@@ -1193,15 +1287,26 @@ export function Buyer({
           ]}
           activeIndex={2}
         />
-        <a href="#browse">← Catalogue</a>
+        <p style={{ marginBottom: 10 }}>
+          <a href="#browse">← Back to maker catalogue</a>
+        </p>
 
-        <section>
+        <section className="studio-hero">
           <div className="panel-head">
-            <div>
-              <h1>{detailMaker.display_name}</h1>
-              <p className="muted-text">
-                {detailMaker.craft} · {detailMaker.locality}
-              </p>
+            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+              <div className={`studio-avatar ${accent.toneClass}`}>
+                {accent.initials}
+              </div>
+              <div>
+                <div className="maker-meta">
+                  <span className="pill pill-tag">{detailMaker.craft}</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                    <IconMapPin size={13} />
+                    {detailMaker.locality}
+                  </span>
+                </div>
+                <h1 style={{ margin: "4px 0 0" }}>{detailMaker.display_name}</h1>
+              </div>
             </div>
             <div className="actions-row">
               <button
@@ -1210,6 +1315,7 @@ export function Buyer({
                 onClick={() => openEnquiryModal("Quotation")}
               >
                 Request Quote
+                <IconArrowRight size={14} />
               </button>
               <button
                 type="button"
@@ -1219,35 +1325,42 @@ export function Buyer({
               </button>
             </div>
           </div>
-          <p>{detailMaker.bio}</p>
+          <p style={{ marginTop: 14 }}>{detailMaker.bio}</p>
           {detailMaker.services && (
-            <p className="muted-text">
-              <small>Services: {detailMaker.services}</small>
+            <p className="muted-text" style={{ marginBottom: 0 }}>
+              <b>Capabilities:</b> {detailMaker.services}
             </p>
           )}
         </section>
 
-        {(detailMaker.offerings?.length ?? 0) > 0 && (
+        <div className="studio-bento-grid">
           <section>
             <h2>Service offerings &amp; capacity</h2>
-            <OfferingListSummary offerings={detailMaker.offerings ?? []} />
+            {(detailMaker.offerings?.length ?? 0) > 0 ? (
+              <OfferingListSummary offerings={detailMaker.offerings ?? []} />
+            ) : (
+              <p className="muted-text">
+                No structured offerings published yet. Send a question or quote
+                request to confirm lead time and pricing.
+              </p>
+            )}
           </section>
-        )}
+
+          <section>
+            <h2>Workshop availability calendar</h2>
+            <p className="muted-text" style={{ marginTop: 0 }}>
+              Live booked project spans and studio blocked dates. Open days
+              remain available for new orders.
+            </p>
+            <BookingCalendar
+              bookings={detailCalendar?.bookings ?? []}
+              mode="buyer"
+            />
+          </section>
+        </div>
 
         <section>
-          <h2>Workshop availability calendar</h2>
-          <p className="muted-text">
-            Live booked project spans and studio blocked dates. Open days remain
-            available for new orders.
-          </p>
-          <BookingCalendar
-            bookings={detailCalendar?.bookings ?? []}
-            mode="buyer"
-          />
-        </section>
-
-        <section>
-          <h2>Products and past projects</h2>
+          <h2>Products and past projects ({detailMaker.works.length})</h2>
           <WorkList
             works={detailMaker.works}
             indexedTags={detailMaker.indexed_tags ?? []}
@@ -1264,7 +1377,7 @@ export function Buyer({
         >
           {!user || user.role !== "buyer" ? (
             <p>
-              Sign in with a <b>buyer</b> account in the top bar to send an
+              Sign in with a <b>buyer</b> account in the header bar to send an
               information or quotation request.
             </p>
           ) : (
@@ -1362,14 +1475,22 @@ export function Buyer({
         ]}
         activeIndex={activeRequest ? 1 : 0}
       />
-      <h1>Local makers and their work</h1>
-      <p className="muted-text">
-        Explore Colombo workshops or describe something you would like made.
-      </p>
 
-      <section className="prompt">
-        <div className="panel-head" style={{ marginBottom: 10 }}>
-          <h2>What do you have in mind?</h2>
+      <section className="hero-studio">
+        <div className="hero-head">
+          <div>
+            <span className="eyebrow">
+              <IconSparkles size={13} />
+              Colombo Craft &amp; Fabrication Directory
+            </span>
+            <h1 style={{ margin: "2px 0 6px" }}>
+              Turn a rough idea into verified workshop routes
+            </h1>
+            <p className="hero-sub">
+              Describe what you want made. MakeWise decomposes materials and skills,
+              checks live studio capacity, and connects you directly with local artisans.
+            </p>
+          </div>
           {(!user || user.role !== "buyer") && (
             <small className="muted-text">
               Preview mode · Sign in as a <b>buyer</b> to save plans
@@ -1378,32 +1499,39 @@ export function Buyer({
         </div>
 
         <form onSubmit={handleIdeaSubmit}>
-          <div className="composer-row">
-            <input
-              aria-label="Describe your requirement"
-              value={idea}
-              onChange={(e) => setIdea(e.target.value)}
-              placeholder="e.g. I want a painted wooden display for my café wall…"
-              required
-            />
-            <div className="actions-row">
-              <button
-                type="button"
-                onClick={() => setConstraintsModalOpen(true)}
-              >
-                Constraints
-                {activeConstraintChips.length > 0
-                  ? ` (${activeConstraintChips.length})`
-                  : ""}
-              </button>
-              <button className="primary" disabled={requestBusy}>
-                {requestBusy ? "Evaluating…" : "Explore possible makers"}
-              </button>
+          <div className="composer-shell">
+            <div className="composer-row">
+              <div className="composer-input-wrap">
+                <IconSparkles size={17} />
+                <input
+                  aria-label="Describe your requirement"
+                  value={idea}
+                  onChange={(e) => setIdea(e.target.value)}
+                  placeholder="Describe what you want made (e.g. a painted wooden display for my café wall)…"
+                  required
+                />
+              </div>
+              <div className="actions-row composer-actions">
+                <button
+                  type="button"
+                  onClick={() => setConstraintsModalOpen(true)}
+                >
+                  <IconSliders size={15} />
+                  Constraints
+                  {activeConstraintChips.length > 0
+                    ? ` (${activeConstraintChips.length})`
+                    : ""}
+                </button>
+                <button className="primary" disabled={requestBusy}>
+                  {requestBusy ? "Evaluating…" : "Explore possible makers"}
+                  <IconArrowRight size={15} />
+                </button>
+              </div>
             </div>
           </div>
         </form>
 
-        <div className="chip-row" style={{ marginTop: 10 }}>
+        <div className="chip-row" style={{ marginTop: 14 }}>
           <small className="muted-text">Try a scenario:</small>
           <button
             type="button"
@@ -1487,7 +1615,7 @@ export function Buyer({
         )}
 
         {requestError && (
-          <p role="alert" className="error-text">
+          <p role="alert" className="error-text" style={{ marginTop: 12 }}>
             {requestError}
           </p>
         )}
@@ -1509,25 +1637,39 @@ export function Buyer({
         )}
       </section>
 
-      <h2>Catalogue</h2>
-      <div className="filters">
-        <label>
-          Search catalogue
-          <input
-            type="search"
-            placeholder="Workshop, product or skill"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </label>
-        <label>
-          Show
-          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+      <div className="catalogue-toolbar">
+        <div>
+          <span className="eyebrow">Verified Studios</span>
+          <h2 style={{ margin: 0 }}>
+            Local workshops ({makers.length})
+          </h2>
+        </div>
+
+        <div className="actions-row" style={{ flex: 1, justifyContent: "flex-end" }}>
+          <div className="search-input-wrap" style={{ minWidth: 230, flex: "0 1 320px" }}>
+            <IconSearch size={15} />
+            <input
+              type="search"
+              aria-label="Search catalogue"
+              placeholder="Search workshop, product or skill…"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <div className="segmented-bar" role="group" aria-label="Filter work type">
             {["All", "Product", "Project"].map((k) => (
-              <option key={k}>{k}</option>
+              <button
+                key={k}
+                type="button"
+                className={`seg-tab ${kind === k ? "is-active" : ""}`}
+                aria-pressed={kind === k}
+                onClick={() => setKind(k)}
+              >
+                {k}
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+        </div>
       </div>
 
       {makersError && (
@@ -1537,28 +1679,69 @@ export function Buyer({
       )}
       {makersLoading && <p role="status">Loading workshops…</p>}
       {!makersLoading && !makersError && makers.length === 0 && (
-        <p>No matching work. Try a different search or type.</p>
+        <section>
+          <p className="muted-text">
+            No matching workshops or work items. Try clearing your search or switching work type.
+          </p>
+        </section>
       )}
 
-      <div className="catalogue" style={{ marginTop: 14 }}>
-        {makers.map((m) => (
-          <section key={m.id}>
-            <small className="muted-text">
-              {m.craft} · {m.locality}
-            </small>
-            <h2>
-              <a href={"#maker/" + m.id}>{m.display_name}</a>
-            </h2>
-            <p>{m.bio}</p>
-            <ul className="compact-list">
-              {m.works.map((w) => (
-                <li key={w.id}>
-                  {w.title} <small className="muted-text">· {w.kind}</small>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <div className="catalogue-grid">
+        {makers.map((m) => {
+          const accent = craftAccent(m.craft, m.display_name);
+          const primaryOffering = m.offerings?.[0];
+          const priceLabel =
+            primaryOffering?.unit_price_lkr != null
+              ? `${money(primaryOffering.unit_price_lkr)}/${primaryOffering.unit}`
+              : m.capabilities.unit_price_lkr != null
+                ? `${money(m.capabilities.unit_price_lkr)}/${m.capabilities.unit}`
+                : "Quote on enquiry";
+
+          return (
+            <article key={m.id} className={`maker-card ${accent.toneClass}`}>
+              <div>
+                <div className="maker-card-head">
+                  <div className={`studio-avatar ${accent.toneClass}`}>
+                    {accent.initials}
+                  </div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="maker-meta">
+                      <span className="pill pill-tag">{m.craft}</span>
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                        <IconMapPin size={12} />
+                        {m.locality}
+                      </span>
+                    </div>
+                    <h3 className="maker-card-title">
+                      <a href={"#maker/" + m.id}>{m.display_name}</a>
+                    </h3>
+                  </div>
+                </div>
+                <p className="muted-text" style={{ marginTop: 10, marginBottom: 10 }}>
+                  {m.bio}
+                </p>
+                {m.works.length > 0 && (
+                  <ul className="maker-works-preview">
+                    {m.works.slice(0, 3).map((w) => (
+                      <li key={w.id} className="maker-work-chip">
+                        {w.title}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+
+              <div className="maker-card-foot">
+                <span className="mono" style={{ fontWeight: 600, color: "var(--ink)" }}>
+                  {priceLabel}
+                </span>
+                <a href={"#maker/" + m.id}>
+                  View studio &amp; calendar →
+                </a>
+              </div>
+            </article>
+          );
+        })}
       </div>
 
       <Modal
@@ -1770,10 +1953,11 @@ export function Worker({
   if (!user || !token) {
     return (
       <section>
+        <span className="eyebrow">Workshop studio</span>
         <h1>Workshop workspace</h1>
-        <p>
-          Sign in with a workshop maker account above to manage your profile,
-          showcase, availability calendar, and client requests.
+        <p className="muted-text">
+          Sign in with a workshop maker account in the header bar to manage your
+          profile, showcase, availability calendar, and client requests.
         </p>
       </section>
     );
@@ -1781,8 +1965,9 @@ export function Worker({
   if (user.role !== "maker") {
     return (
       <section>
+        <span className="eyebrow">Workshop studio</span>
         <h1>Workshop workspace</h1>
-        <p>
+        <p className="muted-text">
           You are signed in as a buyer. Switch to a workshop account to edit
           showcase items or reply to client requests.
         </p>
@@ -1799,27 +1984,48 @@ export function Worker({
 
   return (
     <>
-      <h1>Workshop workspace</h1>
-      <p className="label">
-        Verified workshop: {maker?.display_name ?? user.maker_id}
-      </p>
-      <nav aria-label="Workshop sections">
-        {["profile", "showcase", "calendar", "inbox"].map((t) => (
+      <div className="panel-head" style={{ marginBottom: 14 }}>
+        <div>
+          <span className="eyebrow">Verified workshop studio</span>
+          <h1 style={{ margin: 0 }}>{maker?.display_name ?? user.maker_id}</h1>
+        </div>
+        <nav className="segmented-bar" aria-label="Workshop sections">
           <a
-            aria-current={tab === t ? "page" : undefined}
-            key={t}
-            href={"#worker/" + t}
+            href="#worker/profile"
+            className="seg-tab"
+            aria-current={tab === "profile" ? "page" : undefined}
           >
-            {t === "profile"
-              ? "Profile"
-              : t === "showcase"
-                ? "Products and projects"
-                : t === "calendar"
-                  ? `Calendar (${activeBookingCount})`
-                  : `Client requests (${inbox.length})`}
+            <IconHammer size={14} />
+            Profile
           </a>
-        ))}
-      </nav>
+          <a
+            href="#worker/showcase"
+            className="seg-tab"
+            aria-current={tab === "showcase" ? "page" : undefined}
+          >
+            <IconPackage size={14} />
+            Products &amp; projects
+          </a>
+          <a
+            href="#worker/calendar"
+            className="seg-tab"
+            aria-current={tab === "calendar" ? "page" : undefined}
+          >
+            <IconCalendar size={14} />
+            Calendar
+            <span className="tab-count">{activeBookingCount}</span>
+          </a>
+          <a
+            href="#worker/inbox"
+            className="seg-tab"
+            aria-current={tab === "inbox" ? "page" : undefined}
+          >
+            <IconInbox size={14} />
+            Client requests
+            <span className="tab-count">{inbox.length}</span>
+          </a>
+        </nav>
+      </div>
 
       {error && (
         <p role="alert" className="error-text">
@@ -1835,8 +2041,8 @@ export function Worker({
             <>
               <div className="panel-head">
                 <div>
-                  <h2>{maker.display_name}</h2>
-                  <p className="muted-text">
+                  <h2 style={{ marginBottom: 4 }}>{maker.display_name}</h2>
+                  <p className="muted-text" style={{ margin: 0 }}>
                     {maker.craft} · {maker.locality}
                   </p>
                 </div>
@@ -1847,26 +2053,27 @@ export function Worker({
                     setEditProfileOpen(true);
                   }}
                 >
+                  <IconEdit />
                   Edit Studio Profile
                 </button>
               </div>
-              <p>{maker.bio}</p>
+              <p style={{ marginTop: 12 }}>{maker.bio}</p>
               {maker.services && (
                 <p className="muted-text">
-                  <small>Services: {maker.services}</small>
+                  <b>Services:</b> {maker.services}
                 </p>
               )}
 
               <hr
                 style={{
-                  margin: "20px 0",
+                  margin: "22px 0",
                   border: 0,
                   borderTop: "1px solid var(--border)",
                 }}
               />
 
-              <div className="panel-head" style={{ marginBottom: 12 }}>
-                <h3>
+              <div className="panel-head" style={{ marginBottom: 14 }}>
+                <h3 style={{ margin: 0 }}>
                   Service offerings &amp; capacity ({maker.offerings?.length ?? 0})
                 </h3>
                 <button
@@ -1878,7 +2085,8 @@ export function Worker({
                     setAddOfferingOpen(true);
                   }}
                 >
-                  + Add Offering
+                  <IconPlus />
+                  Add Offering
                 </button>
               </div>
               <OfferingListSummary
@@ -1891,8 +2099,10 @@ export function Worker({
             </>
           ) : tab === "showcase" ? (
             <>
-              <div className="panel-head" style={{ marginBottom: 14 }}>
-                <h2>Products and projects ({maker.works.length})</h2>
+              <div className="panel-head" style={{ marginBottom: 16 }}>
+                <h2 style={{ margin: 0 }}>
+                  Products and projects ({maker.works.length})
+                </h2>
                 <button
                   type="button"
                   className="primary"
@@ -1901,7 +2111,8 @@ export function Worker({
                     setAddWorkOpen(true);
                   }}
                 >
-                  + Add Portfolio Work
+                  <IconPlus />
+                  Add Portfolio Work
                 </button>
               </div>
               <WorkList
@@ -1916,12 +2127,14 @@ export function Worker({
             </>
           ) : tab === "calendar" ? (
             <>
-              <div className="panel-head" style={{ marginBottom: 12 }}>
+              <div className="panel-head" style={{ marginBottom: 14 }}>
                 <div>
-                  <h2>Availability &amp; project calendar</h2>
-                  <p className="muted-text">
-                    Accepted client orders and studio blocked dates dynamically reduce
-                    open production capacity in buyer discovery.
+                  <h2 style={{ marginBottom: 4 }}>
+                    Availability &amp; project calendar
+                  </h2>
+                  <p className="muted-text" style={{ margin: 0 }}>
+                    Accepted client orders and studio blocked dates dynamically
+                    reduce open production capacity in buyer discovery.
                   </p>
                 </div>
                 <button
@@ -1933,7 +2146,8 @@ export function Worker({
                     setBlockModalOpen(true);
                   }}
                 >
-                  + Block Calendar Dates
+                  <IconPlus />
+                  Block Calendar Dates
                 </button>
               </div>
 
@@ -1955,7 +2169,7 @@ export function Worker({
 
               <hr
                 style={{
-                  margin: "20px 0",
+                  margin: "22px 0",
                   border: 0,
                   borderTop: "1px solid var(--border)",
                 }}
@@ -1963,18 +2177,18 @@ export function Worker({
               <h3>Scheduled projects &amp; blocked spans ({bookings.length})</h3>
               {bookings.length === 0 ? (
                 <p className="muted-text">
-                  No scheduled bookings or blocked dates yet. Click any open day above
-                  to block studio dates.
+                  No scheduled bookings or blocked dates yet. Click any open day
+                  above to block studio dates.
                 </p>
               ) : (
                 <div className="candidates" style={{ marginTop: 10 }}>
                   {bookings.map((bk) => (
                     <article key={bk.booking_id} className="candidate-card">
                       <div className="candidate-top">
-                        <div>
-                          <strong>
+                        <div className="actions-row">
+                          <strong className="mono">
                             {bk.start_date} → {bk.end_date}
-                          </strong>{" "}
+                          </strong>
                           <span className={`pill pill-${bk.status}`}>
                             {bk.status.replace("_", " ")}
                           </span>
@@ -1986,7 +2200,7 @@ export function Worker({
                           Manage
                         </button>
                       </div>
-                      <p className="muted-text">
+                      <p className="muted-text" style={{ marginBottom: 0 }}>
                         {bk.reserved_units > 0
                           ? `Reserved units: ${bk.reserved_units}`
                           : "Full-day studio reservation"}
@@ -1999,8 +2213,10 @@ export function Worker({
             </>
           ) : (
             <>
-              <h2>Client requests</h2>
-              {!inbox.length && <p>No enquiries for this workshop yet.</p>}
+              <h2>Client requests ({inbox.length})</h2>
+              {!inbox.length && (
+                <p className="muted-text">No enquiries for this workshop yet.</p>
+              )}
               {inbox.map((e) => (
                 <EnquiryCard
                   key={e.id}
@@ -2017,6 +2233,7 @@ export function Worker({
                         }}
                       >
                         Reply to Client
+                        <IconArrowRight size={14} />
                       </button>
                     ) : undefined
                   }
@@ -2899,6 +3116,7 @@ export function OutcomesView() {
   if (error) {
     return (
       <section>
+        <span className="eyebrow">Marketplace telemetry</span>
         <h1>Outcomes &amp; qualified exposure</h1>
         <p role="alert" className="error-text">
           {error}
@@ -2911,6 +3129,7 @@ export function OutcomesView() {
   const gini = computeGini(
     data.maker_exposure.map((m) => m.candidate_appearances),
   );
+  const balancePct = Math.round((1 - gini) * 100);
   const enquiryRate =
     data.total_requests > 0
       ? Math.round((data.enquiries_sent / data.total_requests) * 100)
@@ -2922,24 +3141,30 @@ export function OutcomesView() {
 
   return (
     <>
+      <span className="eyebrow">Marketplace telemetry</span>
       <h1>Outcomes &amp; qualified exposure</h1>
       <p className="muted-text">
         Recorded prototype counts across stored briefs, simulated decisions, and
         two-sided enquiries (no real commercial orders are claimed).
       </p>
-      <div className="filters">
-        <section>
+      <div className="kpi-grid" style={{ marginTop: 18 }}>
+        <section className="kpi-card">
           <small className="muted-text">Conversion funnel</small>
-          <div>
-            <strong>
-              {data.total_requests} → {data.enquiries_sent} →{" "}
-              {data.enquiries_replied}
-            </strong>
+          <strong className="big-metric">
+            {data.total_requests} → {data.enquiries_sent} →{" "}
+            {data.enquiries_replied}
+          </strong>
+          <div className="progress-bar-track">
+            <div
+              className="progress-bar-fill"
+              style={{ width: `${Math.min(100, enquiryRate)}%` }}
+            />
           </div>
-          <p>
-            Brief→Enquiry: {enquiryRate}% · Enquiry→Reply: {replyRate}%
+          <p className="muted-text" style={{ margin: 0 }}>
+            Brief→Enquiry: <span className="mono">{enquiryRate}%</span> ·
+            Enquiry→Reply: <span className="mono">{replyRate}%</span>
           </p>
-          <p className="muted-text">
+          <p className="muted-text" style={{ marginTop: 6, marginBottom: 0 }}>
             <small>
               Feasible: {data.feasible_count} · Confirm:{" "}
               {data.needs_confirmation_count} · Infeasible: {data.infeasible_count}{" "}
@@ -2947,27 +3172,33 @@ export function OutcomesView() {
             </small>
           </p>
         </section>
-        <section>
+
+        <section className="kpi-card">
           <small className="muted-text">Estimated vs. confirmed plans</small>
-          <div>
-            <strong>
-              {data.estimated_count ?? 0} est · {data.confirmed_count ?? 0}{" "}
-              confirmed
-            </strong>
-          </div>
-          <p>
-            Simulated decisions — Approved: {data.simulated_approved} · Quote
-            requested: {data.simulated_quote_requested}
+          <strong className="big-metric">
+            {data.estimated_count ?? 0} est · {data.confirmed_count ?? 0}{" "}
+            confirmed
+          </strong>
+          <p className="muted-text" style={{ margin: 0 }}>
+            Simulated decisions — Approved:{" "}
+            <span className="mono">{data.simulated_approved}</span> · Quote
+            requested:{" "}
+            <span className="mono">{data.simulated_quote_requested}</span>
           </p>
         </section>
-        <section>
+
+        <section className="kpi-card">
           <small className="muted-text">Exposure balance (Gini)</small>
-          <div>
-            <strong>Gini {gini.toFixed(2)}</strong>
+          <strong className="big-metric">Gini {gini.toFixed(2)}</strong>
+          <div className="progress-bar-track">
+            <div
+              className="progress-bar-fill is-accent"
+              style={{ width: `${balancePct}%` }}
+            />
           </div>
-          <p>
-            Balance index: {Math.round((1 - gini) * 100)}% (0.00 = equal exposure
-            across {data.maker_exposure.length} studios)
+          <p className="muted-text" style={{ margin: 0 }}>
+            Balance index: <span className="mono">{balancePct}%</span> (0.00 =
+            equal exposure across {data.maker_exposure.length} studios)
           </p>
         </section>
       </div>
@@ -2991,9 +3222,9 @@ export function OutcomesView() {
                     <a href={`#maker/${m.maker_id}`}>{m.display_name}</a>
                   </th>
                   <td>{m.craft}</td>
-                  <td>{m.candidate_appearances}</td>
-                  <td>{m.assigned_plans}</td>
-                  <td>{m.enquiries_received}</td>
+                  <td className="mono">{m.candidate_appearances}</td>
+                  <td className="mono">{m.assigned_plans}</td>
+                  <td className="mono">{m.enquiries_received}</td>
                 </tr>
               ))}
             </tbody>

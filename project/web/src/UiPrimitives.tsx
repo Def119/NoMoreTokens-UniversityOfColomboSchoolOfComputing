@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from "react";
+import { IconCheck, IconClose } from "./Icons";
 
 type ModalSize = "sm" | "md" | "lg";
 
@@ -87,7 +88,7 @@ export function Modal({
             aria-label="Close dialog"
             onClick={onClose}
           >
-            ✕
+            <IconClose size={16} />
           </button>
         </div>
         <div className="modal-body">{children}</div>
@@ -176,7 +177,7 @@ export function SlideDrawer({
             aria-label="Close panel"
             onClick={onClose}
           >
-            ✕
+            <IconClose size={16} />
           </button>
         </div>
         <div className="drawer-body">{children}</div>
@@ -200,7 +201,7 @@ export function StepIndicator({
         return (
           <li key={label} className={`step-item step-${state}`}>
             <span className="step-badge" aria-hidden="true">
-              {idx < activeIndex ? "✓" : idx + 1}
+              {idx < activeIndex ? <IconCheck size={13} /> : idx + 1}
             </span>
             <span className="step-label">{label}</span>
           </li>

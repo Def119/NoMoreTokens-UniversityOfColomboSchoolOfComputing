@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { BookingSpec, PublicCalendarSlot } from "./api";
+import { IconChevronLeft, IconChevronRight } from "./Icons";
 
 export type CalendarBookingItem = BookingSpec | PublicCalendarSlot;
 
@@ -170,7 +171,8 @@ export function BookingCalendar({
             onClick={() => shiftMonth(-1)}
             aria-label="Previous month"
           >
-            ← Prev
+            <IconChevronLeft />
+            Prev
           </button>
           <button
             type="button"
@@ -186,7 +188,8 @@ export function BookingCalendar({
             onClick={() => shiftMonth(1)}
             aria-label="Next month"
           >
-            Next →
+            Next
+            <IconChevronRight />
           </button>
         </div>
       </div>
@@ -265,7 +268,7 @@ export function BookingCalendar({
       {selectedDay && (
         <div className="calendar-day-detail">
           <div className="candidate-top">
-            <strong>{selectedDay}</strong>
+            <strong className="mono">{selectedDay}</strong>
             {mode === "maker" && selectedDayItems.length === 0 && onClickOpenDay && (
               <button type="button" onClick={() => onClickOpenDay(selectedDay)}>
                 Block this date
@@ -281,7 +284,10 @@ export function BookingCalendar({
             <ul className="compact-list">
               {selectedDayItems.map((item) => (
                 <li key={item.booking_id}>
-                  <b>{bookingLabel(item)}</b> ({item.start_date} → {item.end_date})
+                  <b>{bookingLabel(item)}</b>{" "}
+                  <span className="mono">
+                    ({item.start_date} → {item.end_date})
+                  </span>
                   {item.reserved_units > 0 ? ` · ${item.reserved_units} units` : ""}
                   {mode === "maker" && isBookingItem(item) && item.notes
                     ? ` — ${item.notes}`
@@ -305,10 +311,10 @@ export function BookingCalendar({
         </div>
       )}
 
-      {activeBookings.some(
+      {!activeBookings.some(
         (b) => b.end_date >= monthStartIso && b.start_date <= monthEndIso,
-      ) === false && (
-        <p className="muted-text" style={{ marginTop: 8 }}>
+      ) && (
+        <p className="muted-text" style={{ marginTop: 4 }}>
           No scheduled bookings or blocked spans in {monthTitle(viewYear, viewMonth)}.
         </p>
       )}

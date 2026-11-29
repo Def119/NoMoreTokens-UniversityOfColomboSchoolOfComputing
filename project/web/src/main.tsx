@@ -14,115 +14,96 @@ import {
   logoutFirebase,
   subscribeAuth,
 } from "./firebase";
+import {
+  IconChart,
+  IconCompass,
+  IconHammer,
+  IconInbox,
+  IconLogOut,
+  IconUser,
+  MakeWiseLogo,
+} from "./Icons";
 import { Buyer, OutcomesView, Worker } from "./MarketViews";
 import SampleOrder from "./SampleOrder";
+import { Modal } from "./UiPrimitives";
 import "./style.css";
 
 const DEV_TOKEN_KEY = "makewise.dev.token";
 
-function AuthBar({
-  health,
+function HeaderAuthControls({
   user,
   devAccounts,
-  authError,
   onSelectDevToken,
-  onFirebaseLogin,
+  onOpenSignIn,
   onLogout,
 }: {
-  health: HealthInfo | null;
   user: AuthMe | null;
   devAccounts: DevAccountOption[];
-  authError: string;
   onSelectDevToken: (token: string) => void;
-  onFirebaseLogin: (email: string, password: string) => Promise<void>;
+  onOpenSignIn: () => void;
   onLogout: () => void;
 }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setBusy(true);
-    try {
-      await onFirebaseLogin(email, password);
-      setPassword("");
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <div className="auth-bar">
-      <div className="auth-status">
-        <span className="label">
-          {health
-            ? `${health.storage_mode === "postgres" ? "Neon PostgreSQL" : "Local memory store"} · ${health.auth_mode === "firebase" ? "Firebase Auth" : "Local dev accounts"}`
-            : "Connecting to API…"}
-        </span>
-        {user ? (
-          <span>
-            Signed in as <b>{user.email ?? user.uid}</b> ({user.role}
-            {user.maker_id ? ` · ${user.maker_id}` : ""})
+  if (user) {
+    return (
+      <div className="header-auth">
+        <span className="user-pill">
+          <IconUser size={14} />
+          <span>{user.email ?? user.uid}</span>
+          <span className="role-chip">
+            {user.role}
+            {user.maker_id ? ` · ${user.maker_id}` : ""}
           </span>
-        ) : (
-          <span>Not signed in (public catalogue mode)</span>
-        )}
-      </div>
-
-      {user ? (
-        <button type="button" onClick={onLogout}>
+        </span>
+        <button type="button" className="header-btn" onClick={onLogout}>
+          <IconLogOut size={14} />
           Sign out
         </button>
-      ) : firebaseConfigured ? (
-        <form className="auth-inline" onSubmit={handleSubmit}>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email"
-            aria-label="Email"
-          />
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Password"
-            aria-label="Password"
-          />
-          <button className="primary" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-      ) : (
-        devAccounts.length > 0 && (
-          <label className="auth-select">
-            <span>Demo session</span>
-            <select
-              defaultValue=""
-              onChange={(e) => {
-                if (e.target.value) onSelectDevToken(e.target.value);
-              }}
-            >
-              <option value="" disabled>
-                Choose buyer or maker account…
-              </option>
-              {devAccounts.map((acc) => (
-                <option key={acc.uid} value={acc.token}>
-                  {acc.label}
-                </option>
-              ))}
-            </select>
-          </label>
-        )
-      )}
-      {authError && (
-        <p role="alert" className="error-text">
-          {authError}
-        </p>
-      )}
+      </div>
+    );
+  }
+
+  if (firebaseConfigured) {
+    return (
+      <div className="header-auth">
+        <button
+          type="button"
+          className="header-btn header-btn-accent"
+          onClick={onOpenSignIn}
+        >
+          <IconUser size={14} />
+          Sign in
+        </button>
+      </div>
+    );
+  }
+
+  if (devAccounts.length > 0) {
+    return (
+      <div className="header-auth">
+        <select
+          className="header-select"
+          aria-label="Demo session"
+          defaultValue=""
+          onChange={(e) => {
+            if (e.target.value) onSelectDevToken(e.target.value);
+          }}
+        >
+          <option value="" disabled>
+            Demo session: Sign in…
+          </option>
+          {devAccounts.map((acc) => (
+            <option key={acc.uid} value={acc.token}>
+              {acc.label}
+            </option>
+          ))}
+        </select>
+      </div>
+    );
+  }
+
+  return (
+    <div className="header-auth">
+      <span className="user-pill">Public catalogue</span>
     </div>
   );
 }
@@ -136,6 +117,10 @@ function App() {
   );
   const [user, setUser] = useState<AuthMe | null>(null);
   const [authError, setAuthError] = useState("");
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signInBusy, setSignInBusy] = useState(false);
 
   useEffect(() => {
     const change = () => {
@@ -195,16 +180,22 @@ function App() {
     setToken(nextToken);
   };
 
-  const handleFirebaseLogin = async (email: string, password: string) => {
+  const handleFirebaseSubmit = async (e: FormEvent) => {
+    e.preventDefault();
     setAuthError("");
+    setSignInBusy(true);
     try {
       const fbUser = await loginWithEmail(email, password);
       const idToken = await fbUser.getIdToken();
       setToken(idToken);
+      setPassword("");
+      setSignInOpen(false);
     } catch (err) {
       setAuthError(
         err instanceof Error ? err.message : "Could not sign in.",
       );
+    } finally {
+      setSignInBusy(false);
     }
   };
 
@@ -219,27 +210,72 @@ function App() {
     setUser(null);
   };
 
+  const isBrowseActive = route === "browse" || route.startsWith("maker/");
+  const isSentActive = route === "sent";
+  const isWorkerActive = route.startsWith("worker/");
+  const isOutcomesActive = route === "outcomes";
+
   return (
     <>
-      <header>
-        <a href="#browse">MakeWise</a>
-        <nav aria-label="Workspace">
-          <a href="#browse">Browse makers</a>
-          <a href="#sent">My enquiries</a>
-          <a href="#worker/profile">Workshop workspace</a>
-          <a href="#outcomes">Outcomes &amp; exposure</a>
-        </nav>
+      <header className="site-header">
+        <div className="header-inner">
+          <a href="#browse" className="brand-link">
+            <MakeWiseLogo size={28} />
+            <span>MakeWise</span>
+          </a>
+
+          <nav className="header-nav" aria-label="Workspace">
+            <a
+              href="#browse"
+              className="nav-link"
+              aria-current={isBrowseActive ? "page" : undefined}
+            >
+              <IconCompass size={15} />
+              Browse makers
+            </a>
+            <a
+              href="#sent"
+              className="nav-link"
+              aria-current={isSentActive ? "page" : undefined}
+            >
+              <IconInbox size={15} />
+              My enquiries
+            </a>
+            <a
+              href="#worker/profile"
+              className="nav-link"
+              aria-current={isWorkerActive ? "page" : undefined}
+            >
+              <IconHammer size={15} />
+              Workshop workspace
+            </a>
+            <a
+              href="#outcomes"
+              className="nav-link"
+              aria-current={isOutcomesActive ? "page" : undefined}
+            >
+              <IconChart size={15} />
+              Outcomes
+            </a>
+          </nav>
+
+          <HeaderAuthControls
+            user={user}
+            devAccounts={devAccounts}
+            onSelectDevToken={handleSelectDevToken}
+            onOpenSignIn={() => setSignInOpen(true)}
+            onLogout={handleLogout}
+          />
+        </div>
       </header>
+
       <main>
-        <AuthBar
-          health={health}
-          user={user}
-          devAccounts={devAccounts}
-          authError={authError}
-          onSelectDevToken={handleSelectDevToken}
-          onFirebaseLogin={handleFirebaseLogin}
-          onLogout={handleLogout}
-        />
+        {authError && (
+          <p role="alert" className="error-text">
+            {authError}
+          </p>
+        )}
+
         {route === "sample" ? (
           <SampleOrder />
         ) : route === "outcomes" ? (
@@ -249,12 +285,67 @@ function App() {
         ) : (
           <Buyer route={route} user={user} token={token} />
         )}
-        <footer className="actions-row">
-          <a href="#sample">Example production assessment</a>
-          <span>·</span>
-          <a href="#outcomes">Outcomes & exposure</a>
+
+        <footer className="site-footer">
+          <div>
+            <span className="status-dot" aria-hidden="true" />
+            {health
+              ? `${health.storage_mode === "postgres" ? "Neon PostgreSQL" : "Local memory store"} · ${
+                  health.auth_mode === "firebase" ? "Firebase Auth" : "Local dev session"
+                } · ${health.model_provider} provider`
+              : "Connecting to MakeWise API…"}
+          </div>
+          <div className="actions-row">
+            <a href="#sample">Example production assessment</a>
+            <span>·</span>
+            <a href="#outcomes">Outcomes &amp; exposure</a>
+          </div>
         </footer>
       </main>
+
+      <Modal
+        open={signInOpen}
+        title="Sign in to MakeWise"
+        subtitle="Use your buyer or workshop studio credentials"
+        size="sm"
+        onClose={() => setSignInOpen(false)}
+      >
+        <form onSubmit={handleFirebaseSubmit}>
+          <label>
+            Email
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="studio@makewise.local"
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+          </label>
+          {authError && (
+            <p role="alert" className="error-text">
+              {authError}
+            </p>
+          )}
+          <div className="actions-row">
+            <button className="primary" disabled={signInBusy}>
+              {signInBusy ? "Signing in…" : "Sign in"}
+            </button>
+            <button type="button" onClick={() => setSignInOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      </Modal>
     </>
   );
 }
