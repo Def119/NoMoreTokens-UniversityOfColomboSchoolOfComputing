@@ -55,6 +55,28 @@ class ComparisonReport(BaseModel):
     details: dict[str, list[CaseOutcome]]
 
 
+class AblationMetrics(BaseModel):
+    approach: str
+    total_cases: int
+    correct_status_count: int
+    status_accuracy: float
+    cloned_tiebreaker_top1_rate: float
+    false_feasible_safety_rate: float
+    feasible_fulfilment_rate: float
+    revisions_triggered: int
+    revisions_recovered: int
+    revision_recovery_rate: float
+    delta_status_acc: float = 0.0
+    delta_cloned_tiebreaker_rank: float = 0.0
+    delta_safety_rate: float = 0.0
+    delta_rev_recovery_rate: float = 0.0
+
+
+class AblationReport(BaseModel):
+    metrics: list[AblationMetrics]
+    details: dict[str, list[CaseOutcome]]
+
+
 def _compute_gini(counts: list[int]) -> float:
     n = len(counts)
     total = sum(counts)
@@ -219,10 +241,25 @@ def _case_to_public_makers(case: FeasibilityCase) -> list[MakerPublicOut]:
     return public_rows
 
 
-def _run_langgraph_case(case: FeasibilityCase) -> tuple[list[Candidate], Assessment, int, int, bool]:
+def _run_langgraph_case(
+    case: FeasibilityCase,
+    *,
+    max_retries: int = 1,
+    pass1_per_skill_limit: int | None = None,
+    use_indexed_alignment: bool = True,
+    assess_fn=None,
+) -> tuple[list[Candidate], Assessment, int, int, bool]:
     """Run compiled 3-agent LangGraph graph on one evaluation case."""
     public_makers = _case_to_public_makers(case)
-    run_res, _ = run_makewise_graph(case.brief, public_makers, mode="fixture")
+    run_res, _ = run_makewise_graph(
+        case.brief,
+        public_makers,
+        mode="fixture",
+        max_retries=max_retries,
+        pass1_per_skill_limit=pass1_per_skill_limit,
+        use_indexed_alignment=use_indexed_alignment,
+        assess_fn=assess_fn,
+    )
     revs = sum(1 for msg in run_res.agent_messages if msg.get("action") == "bounded_revision")
     recovered = bool(revs > 0 and run_res.assessment is not None and run_res.assessment.status == "feasible")
     assessment = run_res.assessment or Assessment(
@@ -441,9 +478,162 @@ def format_markdown_report(report: ComparisonReport) -> str:
     return "\n".join([header, *rows])
 
 
+def _naive_top1_assess_for_ablation(
+    brief: Brief,
+    candidates: list[Candidate],
+    catalogue: list[Maker],
+    **_kwargs,
+) -> Assessment:
+    """Ablation stub removing Agent 3 solver: naively accepts Agent 2 top candidate without rate/booked/split/sequential checks."""
+    if not candidates:
+        return Assessment(
+            status="infeasible",
+            plan_type=None,
+            assignments=[],
+            indicative_total_lkr=None,
+            reasons=["No candidates proposed."],
+            gaps=[],
+        )
+    by_id = {m.maker_id: m for m in catalogue}
+    top = by_id.get(candidates[0].maker_id)
+    qty = brief.quantity or 1
+    if top is None:
+        return Assessment(
+            status="infeasible",
+            plan_type=None,
+            assignments=[],
+            indicative_total_lkr=None,
+            reasons=["Top candidate missing from catalogue."],
+            gaps=[],
+        )
+    if top.available_units is not None and top.available_units < qty:
+        return Assessment(
+            status="infeasible",
+            plan_type=None,
+            assignments=[],
+            indicative_total_lkr=None,
+            reasons=[f"{top.maker_id} static capacity below {qty}."],
+            gaps=[],
+        )
+    est_total = (qty * top.unit_price_lkr) if top.unit_price_lkr is not None else None
+    return Assessment(
+        status="feasible",
+        plan_type="single",
+        assignments=[Assignment(maker_id=top.maker_id, quantity=qty)],
+        indicative_total_lkr=est_total,
+        reasons=["Naive top-1 acceptance without deterministic Agent 3 constraint solver."],
+        gaps=[],
+    )
+
+
+def run_ablation_study(cases: list[FeasibilityCase]) -> AblationReport:
+    """Run the 4 controlled Step 13 ablation modes over identical cases and compute marginal deltas."""
+    ablations = {
+        "ablation_no_agent1_alignment": lambda c: _run_langgraph_case(
+            c,
+            max_retries=1,
+            pass1_per_skill_limit=1,
+            use_indexed_alignment=False,
+        ),
+        "ablation_no_agent3_solver": lambda c: _run_langgraph_case(
+            c,
+            max_retries=0,
+            pass1_per_skill_limit=1,
+            use_indexed_alignment=True,
+            assess_fn=_naive_top1_assess_for_ablation,
+        ),
+        "ablation_no_revision_loop": lambda c: _run_langgraph_case(
+            c,
+            max_retries=0,
+            pass1_per_skill_limit=1,
+            use_indexed_alignment=True,
+        ),
+        "langgraph_3_agent_full": lambda c: _run_langgraph_case(
+            c,
+            max_retries=1,
+            pass1_per_skill_limit=1,
+            use_indexed_alignment=True,
+        ),
+    }
+
+    raw_rows: list[tuple[ApproachMetrics, float, int, list[CaseOutcome]]] = []
+    details: dict[str, list[CaseOutcome]] = {}
+    cloned_cases = [c for c in cases if c.case_id.startswith("cloned-history")]
+
+    for name, fn in ablations.items():
+        # Evaluate core metrics and also capture cloned-tiebreaker top-1 rate cleanly.
+        cloned_hits = 0
+        revs_recovered_count = 0
+
+        def _tracked_exec(case: FeasibilityCase, inner=fn) -> tuple[list[Candidate], Assessment, int, int, bool]:
+            nonlocal cloned_hits, revs_recovered_count
+            cands, assessment, revs, tokens, recovered = inner(case)
+            if recovered:
+                revs_recovered_count += 1
+            if case.case_id.startswith("cloned-history") and case.expected_assignments and cands:
+                if cands[0].maker_id == case.expected_assignments[0].maker_id:
+                    cloned_hits += 1
+            return cands, assessment, revs, tokens, recovered
+
+        m, outs = _evaluate_approach(name, cases, _tracked_exec, "fixture")
+        cloned_rate = round(cloned_hits / max(1, len(cloned_cases)), 3) if cloned_cases else 1.0
+        details[name] = outs
+        raw_rows.append((m, cloned_rate, revs_recovered_count, outs))
+
+    full_m, full_cloned, _, _ = next(row for row in raw_rows if row[0].approach == "langgraph_3_agent_full")
+    full_acc = round(full_m.correct_status_count / max(1, full_m.total_cases), 3)
+
+    ablation_metrics: list[AblationMetrics] = []
+    for m, cloned_rate, revs_rec, _ in raw_rows:
+        acc = round(m.correct_status_count / max(1, m.total_cases), 3)
+        ablation_metrics.append(
+            AblationMetrics(
+                approach=m.approach,
+                total_cases=m.total_cases,
+                correct_status_count=m.correct_status_count,
+                status_accuracy=acc,
+                cloned_tiebreaker_top1_rate=cloned_rate,
+                false_feasible_safety_rate=m.false_feasible_safety_rate,
+                feasible_fulfilment_rate=m.feasible_fulfilment_rate,
+                revisions_triggered=m.revisions_triggered,
+                revisions_recovered=revs_rec,
+                revision_recovery_rate=m.revision_recovery_rate,
+                delta_status_acc=round(acc - full_acc, 3),
+                delta_cloned_tiebreaker_rank=round(cloned_rate - full_cloned, 3),
+                delta_safety_rate=round(m.false_feasible_safety_rate - full_m.false_feasible_safety_rate, 3),
+                delta_rev_recovery_rate=round(m.revision_recovery_rate - full_m.revision_recovery_rate, 3),
+            )
+        )
+    return AblationReport(metrics=ablation_metrics, details=details)
+
+
+def format_ablation_report(report: AblationReport) -> str:
+    header = (
+        "| Ablation Mode | Status Acc | Δ Status Acc | Cloned Top-1 | Δ Cloned-Tiebreaker Rank | "
+        "Safety Rate | Δ Safety Rate | Rev Recovery | Δ Rev Recovery Rate |\n"
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+    )
+    rows = [
+        (
+            f"| `{m.approach}` | {m.correct_status_count}/{m.total_cases} ({m.status_accuracy:.3f}) | "
+            f"{m.delta_status_acc:+.3f} | {m.cloned_tiebreaker_top1_rate:.3f} | "
+            f"{m.delta_cloned_tiebreaker_rank:+.3f} | {m.false_feasible_safety_rate:.3f} | "
+            f"{m.delta_safety_rate:+.3f} | {m.revisions_recovered}/{m.revisions_triggered} ({m.revision_recovery_rate:.3f}) | "
+            f"{m.delta_rev_recovery_rate:+.3f} |"
+        )
+        for m in report.metrics
+    ]
+    return "\n".join([header, *rows])
+
+
 if __name__ == "__main__":
     from project.evaluation.frozen_snapshot import load_frozen_snapshot
+    from project.evaluation.scenarios import build_ablation_suite
 
     snap = load_frozen_snapshot()
     rep = run_four_way_evaluation(snap.cases, use_replay=True, model_mode="fixture")
+    print("=== 4-Way Evaluation (30 Frozen Cases) ===")
     print(format_markdown_report(rep))
+    ab_rep = run_ablation_study(build_ablation_suite())
+    print("\n=== Controlled Multi-Agent Ablation Study ===")
+    print(format_ablation_report(ab_rep))

@@ -227,6 +227,8 @@ def discover(
     indexed_tags: list[IndexedTag] | None = None,
     work_kinds: dict[str, str] | None = None,
     exposure_counts: dict[str, int] | None = None,
+    per_skill_limit: int | None = None,
+    use_indexed_alignment: bool = True,
 ) -> DiscoveryResult:
     """Decompose brief into OR/AND pathways, match pre-indexed tags, apply exclusions, and score history alignment."""
     meta_by_id = {e.maker_id: e for e in PILOT_CATALOGUE}
@@ -234,10 +236,15 @@ def discover(
     if work_kinds:
         effective_kinds.update(work_kinds)
 
-    active_tags = indexed_tags if indexed_tags is not None else list(_pilot_indexed_tags())
+    active_tags = (
+        indexed_tags
+        if indexed_tags is not None
+        else (list(_pilot_indexed_tags()) if use_indexed_alignment else [])
+    )
     tags_by_maker: dict[str, list[IndexedTag]] = {}
-    for tag in active_tags:
-        tags_by_maker.setdefault(tag.maker_id, []).append(tag)
+    if use_indexed_alignment:
+        for tag in active_tags:
+            tags_by_maker.setdefault(tag.maker_id, []).append(tag)
 
     exclusion_labels, blocked_terms = extract_exclusions(brief.idea)
     query_domain, query_tokens = extract_query_profile(brief.idea)
@@ -409,8 +416,8 @@ def discover(
         if meta is not None and (meta.rating is None or meta.review_count == 0):
             missing.append("confirmed reviews")
 
-        maker_tags = tags_by_maker.get(maker_id, [])
-        if not maker_tags:
+        maker_tags = tags_by_maker.get(maker_id, []) if use_indexed_alignment else []
+        if use_indexed_alignment and not maker_tags:
             maker_tags = [
                 extract_and_verify_tags(
                     f"{maker.skill}. {maker.material or ''}",
@@ -483,6 +490,17 @@ def discover(
         )
 
     scored.sort(key=lambda item: item[0])
+
+    if per_skill_limit is not None and per_skill_limit > 0 and feedback is None:
+        capped: list[tuple[tuple, Candidate, set[str]]] = []
+        counts_per_task: dict[str, int] = {}
+        for item in scored:
+            item_tasks = item[2] or {"_general"}
+            if any(counts_per_task.get(t, 0) < per_skill_limit for t in item_tasks):
+                capped.append(item)
+                for t in item_tasks:
+                    counts_per_task[t] = counts_per_task.get(t, 0) + 1
+        scored = capped
 
     # Assemble PathwaySpecs with coverage & candidate mappings
     built_pathways: list[PathwaySpec] = []

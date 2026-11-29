@@ -193,13 +193,13 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Enforce inside Agent 3 & LangGraph: if a revised or fallback pathway switches away from a firm buyer requirement (e.g., *brass → acrylic* to satisfy `DEADLINE_EXCEEDED` or `OVER_BUDGET`), **block `status="feasible"`**, force `status="needs_confirmation"`, set `requires_buyer_approval=True`, and emit an explicit substitution warning requiring buyer confirmation in `#browse`.
   - **Deliverable & Gate:** Unit & graph tests verify revising a firm `"brass"` brief under tight deadline/budget never returns silent `feasible` on `"acrylic"`, instead surfacing `needs_confirmation` + `requires_buyer_approval=True`.
 
-- [ ] **Step 13 — Controlled Multi-Agent Ablation Study Demonstrating Marginal Component Value (`project/evaluation/runner.py`, `scenarios.py`, `test_step13_ablation.py`)**
-  - [ ] Add **4 controlled ablation modes** over the expanded frozen suite (including new revision-recovery scenarios where Pass-1 greedy shortlist hits `SHORTFALL` / `OVER_BUDGET` / `DEADLINE_EXCEEDED` and Pass-2 teamwork recovers):
+- [x] **Step 13 — Controlled Multi-Agent Ablation Study Demonstrating Marginal Component Value (`project/evaluation/runner.py`, `scenarios.py`, `test_step13_ablation.py`)**
+  - [x] Add **4 controlled ablation modes** over the expanded frozen suite (including new revision-recovery scenarios where Pass-1 greedy shortlist hits `SHORTFALL` / `OVER_BUDGET` / `DEADLINE_EXCEEDED` and Pass-2 teamwork recovers):
     1. `ablation_no_agent1_alignment` (same LangGraph graph & math solver, with indexed history alignment disabled)
     2. `ablation_no_agent3_solver` (Agent 2 ranking/proposal only, naive top-1 capacity/timing acceptance)
     3. `ablation_no_revision_loop` (Agent 2 + Agent 3 with `max_retries=0`, no Pass-2 teamwork recovery)
     4. `langgraph_3_agent_full` (complete system)
-  - [ ] Report side-by-side marginal deltas (`Δ Status Acc`, `Δ Cloned-Tiebreaker Rank`, `Δ Safety Rate`, `Δ Rev Recovery Rate`) proving independently what **Agent 1**, **Agent 3**, and **the Agent 2 ↔ Agent 3 retry loop** each contribute.
+  - [x] Report side-by-side marginal deltas (`Δ Status Acc`, `Δ Cloned-Tiebreaker Rank`, `Δ Safety Rate`, `Δ Rev Recovery Rate`) proving independently what **Agent 1**, **Agent 3**, and **the Agent 2 ↔ Agent 3 retry loop** each contribute.
   - **Deliverable & Gate:** Evaluation suite prints a clean ablation table where `Rev Recovery Rate > 0` on Pass-2 recoverable cases and each removed component produces a measurable, non-zero drop on its targeted metric class.
 
 ---

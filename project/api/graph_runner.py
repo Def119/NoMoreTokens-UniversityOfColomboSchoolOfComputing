@@ -30,6 +30,9 @@ class MakeWiseGraphState(TypedDict, total=False):
     work_kinds: dict[str, str]
     exposure_counts: dict[str, int]
     mode: str
+    max_retries: int
+    pass1_per_skill_limit: int | None
+    use_indexed_alignment: bool
     discover_fn: Any
     assess_fn: Any
     recheck_fn: Any
@@ -93,12 +96,16 @@ def _invoke_discover(
     fn = state.get("discover_fn") or default_discover
     params = inspect.signature(fn).parameters
     kwargs: dict[str, Any] = {}
-    if "indexed_tags" in params and state.get("indexed_tags"):
+    if "indexed_tags" in params and "indexed_tags" in state:
         kwargs["indexed_tags"] = state["indexed_tags"]
     if "work_kinds" in params and state.get("work_kinds"):
         kwargs["work_kinds"] = state["work_kinds"]
     if "exposure_counts" in params and state.get("exposure_counts") is not None:
         kwargs["exposure_counts"] = state["exposure_counts"]
+    if "per_skill_limit" in params and feedback is None and state.get("pass1_per_skill_limit") is not None:
+        kwargs["per_skill_limit"] = state["pass1_per_skill_limit"]
+    if "use_indexed_alignment" in params and "use_indexed_alignment" in state:
+        kwargs["use_indexed_alignment"] = state["use_indexed_alignment"]
     return fn(state["brief"], state["contract_catalogue"], feedback, **kwargs)
 
 
@@ -253,10 +260,11 @@ def _should_revise(
 ) -> Literal["revise_shortlist", "recheck_splits", "finalize_trace"]:
     assessment = state.get("assessment")
     retry_count = state.get("retry_count", 0)
+    max_retries = state.get("max_retries", 1)
     if (
         assessment is not None
         and assessment.status == "infeasible"
-        and retry_count == 0
+        and retry_count < max_retries
         and (assessment.reasons or assessment.exclusions)
     ):
         return "revise_shortlist"
@@ -414,6 +422,9 @@ def run_makewise_graph(
     *,
     mode: str = "fixture",
     exposure_counts: dict[str, int] | None = None,
+    max_retries: int = 1,
+    pass1_per_skill_limit: int | None = None,
+    use_indexed_alignment: bool = True,
     discover_fn: Any = None,
     assess_fn: Any = None,
     recheck_fn: Any = None,
@@ -423,11 +434,14 @@ def run_makewise_graph(
         "brief": brief,
         "catalogue_public": catalogue_public,
         "contract_catalogue": to_contract_catalogue(catalogue_public),
-        "indexed_tags": [tag for m in catalogue_public for tag in m.indexed_tags],
+        "indexed_tags": [tag for m in catalogue_public for tag in m.indexed_tags] if use_indexed_alignment else [],
         "offerings": [off for m in catalogue_public for off in m.offerings],
         "work_kinds": {w.id: w.kind for m in catalogue_public for w in m.works},
         "exposure_counts": exposure_counts or {},
         "mode": mode,
+        "max_retries": max_retries,
+        "pass1_per_skill_limit": pass1_per_skill_limit,
+        "use_indexed_alignment": use_indexed_alignment,
         "discover_fn": discover_fn,
         "assess_fn": assess_fn,
         "recheck_fn": recheck_fn,
