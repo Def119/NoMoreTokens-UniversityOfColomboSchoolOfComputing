@@ -184,19 +184,27 @@ def _node_assess_pathways(state: MakeWiseGraphState) -> dict[str, Any]:
     discovery = state["discovery"]
     assessment = _invoke_assess(state)
 
+    is_single_and_route = (
+        not assessment.selectable_options
+        or (
+            discovery is not None
+            and len(discovery.pathways) == 1
+            and discovery.pathways[0].pathway_id == "p-primary"
+        )
+    )
     if (
         discovery is not None
         and discovery.uncovered_tasks
         and assessment.status == "feasible"
-        and not assessment.selectable_options
+        and is_single_and_route
     ):
+        uncovered_reasons = [
+            q for q in discovery.questions if q.startswith("Uncovered task ")
+        ] or [f"Uncovered skill requirement(s): {', '.join(discovery.uncovered_tasks)}."]
         assessment = assessment.model_copy(
             update={
                 "status": "infeasible",
-                "reasons": [
-                    *assessment.reasons,
-                    f"Uncovered skill requirement(s): {', '.join(discovery.uncovered_tasks)}.",
-                ],
+                "reasons": [*assessment.reasons, *uncovered_reasons],
                 "uncovered_tasks": list(discovery.uncovered_tasks),
             }
         )

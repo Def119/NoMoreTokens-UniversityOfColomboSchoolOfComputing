@@ -51,7 +51,7 @@ def test_frozen_snapshot_exists_and_matches_current_catalogue_and_cases():
     loaded = load_frozen_snapshot()
     fresh = build_frozen_snapshot()
     assert len(loaded.catalogue) == 14
-    assert len(loaded.cases) == 24
+    assert len(loaded.cases) == 30
     assert loaded.content_sha256 == _compute_digest(loaded.catalogue, loaded.cases)
     assert loaded.content_sha256 == fresh.content_sha256
 
@@ -138,11 +138,11 @@ def test_merged_build_compatible_and_rejected_plans_end_to_end():
         assert vague.questions
 
 
-def test_merged_comparison_runner_on_frozen_24_cases():
+def test_merged_comparison_runner_on_frozen_30_cases():
     snapshot = load_frozen_snapshot()
     with patch.dict("os.environ", {"MODEL_PROVIDER": "fixture"}):
         report = run_comparison(snapshot.cases, model_mode="fixture")
     two_agent = next(m for m in report.metrics if m.approach == "two_agent")
-    assert two_agent.total_cases == 24
-    assert two_agent.correct_status_count == 24
+    assert two_agent.total_cases == 30
+    assert two_agent.correct_status_count == 30
     assert two_agent.feasible_fulfilment_rate == 1.0

@@ -1,11 +1,12 @@
-"""Controlled 24-case evaluation benchmark suite for Role C."""
-from project.contracts.models import Brief, Candidate, Maker
+"""Controlled 30-case evaluation benchmark suite for Role C."""
+from project.contracts.models import Brief, Candidate, Maker, OfferingSpec
 from project.discovery.catalogue import load_pilot_catalogue, to_contract_makers
+from project.discovery.indexer import extract_and_verify_tags
 from project.feasibility.spec import ExpectedAssignment, FeasibilityCase, build_phase1_spec_cases
 
 
 def build_evaluation_suite() -> list[FeasibilityCase]:
-    """Return 24 controlled evaluation requests with expected outcomes."""
+    """Return 30 controlled evaluation requests with expected outcomes."""
     cases = list(build_phase1_spec_cases())
     pilot_makers = to_contract_makers(load_pilot_catalogue())
 
@@ -260,6 +261,159 @@ def build_evaluation_suite() -> list[FeasibilityCase]:
             expected_assignments=[],
             expected_total_lkr=None,
             requires_nonempty_gaps=True,
+        ),
+        FeasibilityCase(
+            case_id="shiny-award-multi-pathway",
+            category="single",
+            description="Custom shiny award decomposes into 1-, 2-, and 3-skill pathways and selects feasible brass medallion route.",
+            brief=Brief(idea="I want a custom made shiny award", budget_lkr=50000, deadline_days=15),
+            catalogue=pilot_makers,
+            candidates=[
+                Candidate(maker_id="ornament-brass", evidence_ids=["brass-ornament"], reason="Metal fabrication: Forged brass event ornament", missing=[]),
+            ],
+            expected_status="feasible",
+            expected_plan_type="single",
+            expected_assignments=[ExpectedAssignment(maker_id="ornament-brass", quantity=1)],
+            expected_total_lkr=1100,
+        ),
+        FeasibilityCase(
+            case_id="cloned-history-award-tiebreaker",
+            category="single",
+            description="Two cloned steel metalwork makers separated by award Project history vs structural bracket Product.",
+            brief=Brief(idea="I want a custom made shiny award trophy", material="steel", budget_lkr=20000, deadline_days=14),
+            catalogue=[
+                Maker(
+                    maker_id="clone-generic", skill="Metalwork", material="steel", evidence_id="gen-bracket-1",
+                    sample="Heavy Steel Gate Hinge", available_units=25, unit="piece", lead_days=10, unit_price_lkr=3000,
+                ),
+                Maker(
+                    maker_id="clone-award-pro", skill="Metalwork", material="steel", evidence_id="pro-award-1",
+                    sample="Corporate Excellence Metal Award Trophy", available_units=25, unit="piece", lead_days=10, unit_price_lkr=3000,
+                ),
+            ],
+            candidates=[
+                Candidate(maker_id="clone-award-pro", evidence_ids=["pro-award-1"], reason="Metal fabrication: Corporate Excellence Metal Award Trophy", missing=[]),
+            ],
+            expected_status="feasible",
+            expected_plan_type="single",
+            expected_assignments=[ExpectedAssignment(maker_id="clone-award-pro", quantity=1)],
+            expected_total_lkr=3000,
+            indexed_tags=[
+                extract_and_verify_tags(
+                    "Metalwork studio.",
+                    {"id": "pro-award-1", "maker_id": "clone-award-pro", "kind": "Project", "title": "Corporate Excellence Metal Award Trophy", "description": "Custom brushed metallic award trophy and engraved plaque."},
+                    mode="fixture",
+                ),
+                extract_and_verify_tags(
+                    "Metalwork studio.",
+                    {"id": "pro-award-2", "maker_id": "clone-award-pro", "kind": "Project", "title": "Annual Founders Medallion Plaque", "description": "Shiny commemorative metal award forged for gala night."},
+                    mode="fixture",
+                ),
+                extract_and_verify_tags(
+                    "Metalwork studio.",
+                    {"id": "gen-bracket-1", "maker_id": "clone-generic", "kind": "Product", "title": "Heavy Steel Gate Hinge", "description": "Welded steel structural bracket for gates."},
+                    mode="fixture",
+                ),
+            ],
+            work_kinds={"pro-award-1": "Project", "pro-award-2": "Project", "gen-bracket-1": "Product"},
+        ),
+        FeasibilityCase(
+            case_id="rate-100-per-day-10d-batch",
+            category="single",
+            description="Daily throughput rate offering (100 bags/day * 10 days = 1,000 bags) solves 1,000-bag order.",
+            brief=Brief(idea="1000 cotton tote bags", quantity=1000, unit="bag", material="cotton", deadline_days=10, budget_lkr=600000),
+            catalogue=[
+                Maker(
+                    maker_id="fast-sew", skill="sewing", material="cotton", evidence_id="w-fast",
+                    sample="Cotton tote batch sewing", available_units=None, unit="bag", lead_days=None, unit_price_lkr=500,
+                ),
+            ],
+            candidates=[Candidate(maker_id="fast-sew", evidence_ids=["w-fast"], reason="Sewing: Cotton tote batch sewing", missing=[])],
+            expected_status="feasible",
+            expected_plan_type="single",
+            expected_assignments=[ExpectedAssignment(maker_id="fast-sew", quantity=1000)],
+            expected_total_lkr=500000,
+            offerings=[
+                OfferingSpec(
+                    offering_id="off-fast-rate", maker_id="fast-sew", title="100 tote bags / day batch",
+                    offering_kind="rate", skill="sewing", material="cotton", unit="bag",
+                    daily_rate=100, available_units=None, lead_days_min=2, lead_days_max=12, unit_price_lkr=500,
+                ),
+            ],
+        ),
+        FeasibilityCase(
+            case_id="substrate-trap-painted-wood-shelf",
+            category="single",
+            description="Painted finish on a wooden board (paint) must not win carved wooden board joinery over wood.",
+            brief=Brief(idea="2 carved wooden boards for counter menus", quantity=2, unit="piece", deadline_days=14, budget_lkr=40000),
+            catalogue=[
+                Maker(
+                    maker_id="wood",
+                    skill="Woodwork",
+                    material="wood",
+                    evidence_id="shelf",
+                    sample="Carved timber joinery and shelving",
+                    available_units=8,
+                    unit="piece",
+                    lead_days=10,
+                    unit_price_lkr=15000,
+                ),
+                Maker(
+                    maker_id="paint",
+                    skill="Painting",
+                    material="acrylic",
+                    evidence_id="sign",
+                    sample="Painted menu board — hand lettering on a wooden board for menus",
+                    available_units=5,
+                    unit="piece",
+                    lead_days=7,
+                    unit_price_lkr=14000,
+                ),
+            ],
+            candidates=[
+                Candidate(maker_id="wood", evidence_ids=["shelf"], reason="Woodworking: Carved timber joinery", missing=[]),
+            ],
+            expected_status="feasible",
+            expected_plan_type="single",
+            expected_assignments=[ExpectedAssignment(maker_id="wood", quantity=2)],
+            expected_total_lkr=30000,
+        ),
+        FeasibilityCase(
+            case_id="exclusion-no-resin-sculpture",
+            category="infeasible",
+            description="Explicit negation 'no resin' blocks resin casting studio even on epoxy resin sculpture request.",
+            brief=Brief(idea="Custom cast epoxy resin tabletop sculpture, no resin", deadline_days=20, budget_lkr=50000),
+            catalogue=[m for m in pilot_makers if m.maker_id in {"cast", "wood"}],
+            candidates=[],
+            expected_status="infeasible",
+            expected_plan_type=None,
+            expected_assignments=[],
+            expected_total_lkr=None,
+        ),
+        FeasibilityCase(
+            case_id="rate-split-recovery-60-plus-50",
+            category="split",
+            description="Divisible 1,000 cotton bags across two daily-rate workshops (60/day + 50/day in 10d = 600 + 400).",
+            brief=Brief(idea="1000 plain cotton bags", quantity=1000, unit="bag", material="cotton", deadline_days=10, budget_lkr=600000, divisible=True),
+            catalogue=[
+                Maker(maker_id="rate-a", skill="sewing", material="cotton", evidence_id="wa", sample="Tote batch", available_units=None, unit="bag", lead_days=None, unit_price_lkr=500),
+                Maker(maker_id="rate-b", skill="sewing", material="cotton", evidence_id="wb", sample="Tote batch", available_units=None, unit="bag", lead_days=None, unit_price_lkr=550),
+            ],
+            candidates=[
+                Candidate(maker_id="rate-a", evidence_ids=["wa"], reason="Sewing: Tote batch", missing=[]),
+                Candidate(maker_id="rate-b", evidence_ids=["wb"], reason="Sewing: Tote batch", missing=[]),
+            ],
+            expected_status="feasible",
+            expected_plan_type="split",
+            expected_assignments=[
+                ExpectedAssignment(maker_id="rate-a", quantity=600),
+                ExpectedAssignment(maker_id="rate-b", quantity=400),
+            ],
+            expected_total_lkr=520000,
+            offerings=[
+                OfferingSpec(offering_id="oa", maker_id="rate-a", title="60/day", offering_kind="rate", skill="sewing", material="cotton", unit="bag", daily_rate=60, unit_price_lkr=500),
+                OfferingSpec(offering_id="ob", maker_id="rate-b", title="50/day", offering_kind="rate", skill="sewing", material="cotton", unit="bag", daily_rate=50, unit_price_lkr=550),
+            ],
         ),
     ]
     return [*cases, *extra_cases]

@@ -160,10 +160,10 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] **Outcomes `#outcomes`:** Display conversion funnel (`requests -> enquiries -> replies`), Gini exposure balance metric, and estimated vs. confirmed breakdown; clean up dead `SkillResults.tsx` / `market.ts`.
   - **Deliverable & Gate:** `tsc --noEmit && vite build` passes; end-to-end two-account browser test verifies worker offering creation → indexed discovery → pathway selection → enquiry → reply.
 
-- [ ] **Step 7 — Honest 4-Way Empirical Evaluation (`project/evaluation/`)**
-  - [ ] Expand `frozen_inputs.json` to **30 cases**, adding: *"custom shiny award"* (multi-pathway), cloned-skill portfolio-history tiebreaker, `100/day × 10d` batch rate, `"painted on wood"` substrate trap, and `"no resin"` exclusion.
-  - [ ] Add a genuine **`ner_tfidf_cosine`** baseline and a **real single-prompt Gemini (`gemini-flash-lite-latest`)** runner (with recorded replay JSON for deterministic CI).
-  - [ ] Report side-by-side metrics across all 4 approaches (`rule_baseline`, `ner_tfidf_cosine`, `single_prompt_gemini`, `langgraph_3_agent`): **False-Feasible Safety Rate**, **Qualified Top-3 Match Rate**, **Feasible Fulfilment Rate**, **Citation Precision**, **Exposure Gini Index**, **Revision Recovery Rate**, **Token Usage**, and **Latency**.
+- [x] **Step 7 — Honest 4-Way Empirical Evaluation (`project/evaluation/`)**
+  - [x] Expand `frozen_inputs.json` to **30 cases**, adding: *"custom shiny award"* (multi-pathway), cloned-skill portfolio-history tiebreaker, `100/day × 10d` batch rate, `"painted on wood"` substrate trap, and `"no resin"` exclusion.
+  - [x] Add a genuine **`ner_tfidf_cosine`** baseline and a **real single-prompt Gemini (`gemini-flash-lite-latest`)** runner (with recorded replay JSON for deterministic CI).
+  - [x] Report side-by-side metrics across all 4 approaches (`rule_baseline`, `ner_tfidf_cosine`, `single_prompt_gemini`, `langgraph_3_agent`): **False-Feasible Safety Rate**, **Qualified Top-3 Match Rate**, **Feasible Fulfilment Rate**, **Citation Precision**, **Exposure Gini Index**, **Revision Recovery Rate**, **Token Usage**, and **Latency**.
 
 ---
 

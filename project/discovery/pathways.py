@@ -126,12 +126,14 @@ def decompose_pathways(
                 continue
             if any(is_term_excluded(skill, blocked) for skill in tmpl.required_skills):
                 continue
-            if brief.material and tmpl.material and not (
-                brief.material.casefold() in tmpl.material.casefold()
-                or tmpl.material.casefold() in brief.material.casefold()
-            ):
-                # Keep multi-material combos that include the requested material skill, skip conflicting single-material options.
-                continue
+            if brief.material and tmpl.material:
+                bmat = brief.material.casefold()
+                tmat = tmpl.material.casefold()
+                broad_metal = tmat == "metal" and bmat in {"steel", "brass", "iron", "aluminum", "copper", "metal"}
+                broad_wood = tmat == "wood" and bmat in {"wood", "timber", "oak", "mahogany", "teak"}
+                if not (bmat in tmat or tmat in bmat or broad_metal or broad_wood):
+                    # Keep multi-material combos that include the requested material skill, skip conflicting single-material options.
+                    continue
             active_templates.append(tmpl)
 
         seen_skills = {t.skill.casefold() for t in filtered_tasks}

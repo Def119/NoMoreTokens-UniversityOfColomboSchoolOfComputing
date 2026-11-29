@@ -53,11 +53,10 @@ def test_complementary_craft_sequence_and_timing_checks():
     assert "paint" in cap_fail.reasons[0]
 
 
-def test_evaluation_suite_has_24_cases_and_rule_baseline_runs_cleanly():
+def test_evaluation_suite_has_30_cases_and_rule_baseline_runs_cleanly():
     suite = build_evaluation_suite()
-    assert 20 <= len(suite) <= 30
-    assert len(suite) == 24
-    assert len({c.case_id for c in suite}) == 24
+    assert len(suite) == 30
+    assert len({c.case_id for c in suite}) == 30
 
     for case in suite:
         cands, assessment, revs = run_rule_baseline(case.brief, case.catalogue)

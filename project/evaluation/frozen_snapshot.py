@@ -32,6 +32,9 @@ _STEP1_OPTIONAL_FIELDS = {
     "estimated_days_range": None,
     "selectable_options": [],
     "selected_pathway_id": None,
+    "offerings": [],
+    "indexed_tags": [],
+    "work_kinds": {},
 }
 
 
