@@ -1090,11 +1090,16 @@ class PostgresStore:
 
     @staticmethod
     def _row_to_request(row: dict) -> RequestOut:
+        parsed_result = RequestRunResult.model_validate(row["result"])
+        if row.get("agent_messages") and not parsed_result.agent_messages:
+            parsed_result = parsed_result.model_copy(
+                update={"agent_messages": list(row["agent_messages"])}
+            )
         return RequestOut(
             id=str(row["id"]),
             buyer_uid=row["buyer_uid"],
             brief=Brief.model_validate(row["brief"]),
-            result=RequestRunResult.model_validate(row["result"]),
+            result=parsed_result,
             trace=list(row["trace"]),
             decision=row["decision"],
             created_at=row["created_at"],
@@ -1120,11 +1125,16 @@ class PostgresStore:
             req_row = cur.fetchone()
             cur.execute(
                 """
-                INSERT INTO runs (request_id, result, trace)
-                VALUES (%s, %s::jsonb, %s::jsonb)
-                RETURNING result, trace, decision
+                INSERT INTO runs (request_id, result, trace, agent_messages)
+                VALUES (%s, %s::jsonb, %s::jsonb, %s::jsonb)
+                RETURNING result, trace, decision, agent_messages
                 """,
-                (req_row["id"], result.model_dump_json(), json.dumps(trace)),
+                (
+                    req_row["id"],
+                    result.model_dump_json(),
+                    json.dumps(trace),
+                    json.dumps(result.agent_messages),
+                ),
             )
             run_row = cur.fetchone()
             conn.commit()
@@ -1135,6 +1145,7 @@ class PostgresStore:
                 "result": run_row["result"],
                 "trace": run_row["trace"],
                 "decision": run_row["decision"],
+                "agent_messages": run_row.get("agent_messages", []),
                 "created_at": req_row["created_at"],
                 "updated_at": req_row["updated_at"],
             })
@@ -1148,10 +1159,10 @@ class PostgresStore:
             cur.execute(
                 """
                 SELECT r.id, r.buyer_uid, r.brief, r.created_at, r.updated_at,
-                       rn.result, rn.trace, rn.decision
+                       rn.result, rn.trace, rn.decision, rn.agent_messages
                 FROM requests r
                 JOIN LATERAL (
-                    SELECT result, trace, decision
+                    SELECT result, trace, decision, agent_messages
                     FROM runs
                     WHERE request_id = r.id
                     ORDER BY created_at DESC
@@ -1169,10 +1180,10 @@ class PostgresStore:
             cur.execute(
                 """
                 SELECT r.id, r.buyer_uid, r.brief, r.created_at, r.updated_at,
-                       rn.result, rn.trace, rn.decision
+                       rn.result, rn.trace, rn.decision, rn.agent_messages
                 FROM requests r
                 JOIN LATERAL (
-                    SELECT result, trace, decision
+                    SELECT result, trace, decision, agent_messages
                     FROM runs
                     WHERE request_id = r.id
                     ORDER BY created_at DESC
@@ -1206,11 +1217,16 @@ class PostgresStore:
             req_row = cur.fetchone()
             cur.execute(
                 """
-                INSERT INTO runs (request_id, result, trace)
-                VALUES (%s, %s::jsonb, %s::jsonb)
-                RETURNING result, trace, decision
+                INSERT INTO runs (request_id, result, trace, agent_messages)
+                VALUES (%s, %s::jsonb, %s::jsonb, %s::jsonb)
+                RETURNING result, trace, decision, agent_messages
                 """,
-                (req_uuid, result.model_dump_json(), json.dumps(trace)),
+                (
+                    req_uuid,
+                    result.model_dump_json(),
+                    json.dumps(trace),
+                    json.dumps(result.agent_messages),
+                ),
             )
             run_row = cur.fetchone()
             conn.commit()
@@ -1221,6 +1237,7 @@ class PostgresStore:
                 "result": run_row["result"],
                 "trace": run_row["trace"],
                 "decision": run_row["decision"],
+                "agent_messages": run_row.get("agent_messages", []),
                 "created_at": req_row["created_at"],
                 "updated_at": req_row["updated_at"],
             })

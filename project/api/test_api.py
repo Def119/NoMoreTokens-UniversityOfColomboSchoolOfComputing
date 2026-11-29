@@ -398,7 +398,6 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
 
             raise HTTPException(503, "Provider unavailable")
 
-        monkeypatch.setattr("project.api.agent_runner.interpret", broken_interpret)
         monkeypatch.setattr("project.discovery.model_adapter.interpret", broken_interpret)
         failed_req = client.post(
             "/api/v1/requests",
@@ -556,8 +555,8 @@ def test_optional_material_unit_and_collaboration_budget():
 
 
 def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
-    from project.api.agent_runner import _fallback_assess
     from project.contracts.models import Brief, Candidate, Maker
+    from project.feasibility import assess
 
     brief_divisible = Brief(
         idea="200 cotton bags",
@@ -592,14 +591,14 @@ def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
         Candidate(maker_id="m3", evidence_ids=["w3"], reason="Sewing", missing=[]),
     ]
     # (m1, m2) = 110 < 200; (m1, m3) = 50 + 150 = 200 @ 50*600 + 150*700 = 135,000
-    res = _fallback_assess(brief_divisible, candidates, catalogue)
+    res = assess(brief_divisible, candidates, catalogue)
     assert res.status == "feasible"
     assert res.plan_type == "split"
     assert {a.maker_id: a.quantity for a in res.assignments} == {"m1": 50, "m3": 150}
     assert res.indicative_total_lkr == 135000
 
     # When divisible=False, cannot split across two workshops
-    res_indivisible = _fallback_assess(
+    res_indivisible = assess(
         brief_divisible.model_copy(update={"divisible": False}),
         candidates,
         catalogue,
@@ -607,7 +606,7 @@ def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
     assert res_indivisible.status == "infeasible"
 
     # Never split across two different skills (sewing + woodwork)
-    cross_skill = _fallback_assess(
+    cross_skill = assess(
         brief_divisible,
         [
             Candidate(maker_id="m1", evidence_ids=["w1"], reason="Sewing", missing=[]),

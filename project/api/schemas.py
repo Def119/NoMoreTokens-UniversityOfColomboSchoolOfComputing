@@ -1,6 +1,6 @@
 """HTTP API schemas for Role A routes."""
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from project.contracts.models import Assessment, Brief, Candidate, IndexedTag, OfferingSpec, PathwaySpec
@@ -134,6 +134,7 @@ class RequestRunResult(BaseModel):
     decomposed_skills: list[str] = Field(default_factory=list)
     uncovered_tasks: list[str] = Field(default_factory=list)
     exclusions: list[str] = Field(default_factory=list)
+    agent_messages: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class RequestOut(BaseModel):

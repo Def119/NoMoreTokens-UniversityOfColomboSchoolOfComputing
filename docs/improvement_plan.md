@@ -149,9 +149,9 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Emit structured `RejectionReason` objects for Agent 2's bounded revision pass.
   - **Deliverable & Gate:** Unit tests verify `100/day × 10 days = 1,000` capacity, `est` range propagation, multi-pathway evaluation, and non-fabricated `None` unknowns.
 
-- [ ] **Step 5 — Wire LangGraph `StateGraph` Orchestrator (`project/api/graph_runner.py` & `agent_runner.py`)**
-  - [ ] Define `MakeWiseGraphState` (`TypedDict` / Pydantic) and build a compiled `langgraph.graph.StateGraph` with nodes: `decompose_and_retrieve` → `assess_pathways` → *(conditional edge `should_revise`)* → `revise_shortlist` → `recheck_splits` → `finalize_trace`.
-  - [ ] Persist typed `agent_messages`, pathway options, and live exposure metrics in Neon `runs`, and remove redundant `_fallback_*` code and string-parsing hacks (`"excluded ("`).
+- [x] **Step 5 — Wire LangGraph `StateGraph` Orchestrator (`project/api/graph_runner.py` & `agent_runner.py`)**
+  - [x] Define `MakeWiseGraphState` (`TypedDict` / Pydantic) and build a compiled `langgraph.graph.StateGraph` with nodes: `decompose_and_retrieve` → `assess_pathways` → *(conditional edge `should_revise`)* → `revise_shortlist` → `recheck_splits` → `finalize_trace`.
+  - [x] Persist typed `agent_messages`, pathway options, and live exposure metrics in Neon `runs`, and remove redundant `_fallback_*` code and string-parsing hacks (`"excluded ("`).
   - **Deliverable & Gate:** LangGraph execution trace persists cleanly in Neon and passes all API, ownership, and concurrency checks.
 
 - [ ] **Step 6 — Web UI & Maker Offering Editor (`project/web/src/`)**
