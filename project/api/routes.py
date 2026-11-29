@@ -19,6 +19,8 @@ from project.api.schemas import (
     EnquiryReplyCreate,
     MakerProfileUpdate,
     MakerPublicOut,
+    OfferingCreate,
+    OfferingUpdate,
     OutcomeSummaryOut,
     PlanPreviewOut,
     RequestCreate,
@@ -26,9 +28,10 @@ from project.api.schemas import (
     RequestRefine,
     ShowcaseWorkCreate,
     ShowcaseWorkOut,
+    ShowcaseWorkUpdate,
 )
 from project.api.store import MarketplaceStore, get_store
-from project.contracts.models import Brief
+from project.contracts.models import Brief, OfferingSpec
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -87,6 +90,49 @@ def add_my_maker_work(
     store: MarketplaceStore = Depends(get_store),
 ) -> ShowcaseWorkOut:
     return store.add_maker_work(user.maker_id, work)  # type: ignore[arg-type]
+
+
+@router.patch("/makers/me/works/{work_id}", response_model=ShowcaseWorkOut)
+def update_my_maker_work(
+    work_id: str,
+    patch: ShowcaseWorkUpdate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> ShowcaseWorkOut:
+    try:
+        return store.update_maker_work(user.maker_id, work_id, patch)  # type: ignore[arg-type]
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/makers/me/offerings", response_model=list[OfferingSpec])
+def list_my_maker_offerings(
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> list[OfferingSpec]:
+    return store.list_maker_offerings(user.maker_id)  # type: ignore[arg-type]
+
+
+@router.post("/makers/me/offerings", response_model=OfferingSpec, status_code=status.HTTP_201_CREATED)
+def create_my_maker_offering(
+    offering: OfferingCreate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> OfferingSpec:
+    return store.create_maker_offering(user.maker_id, offering)  # type: ignore[arg-type]
+
+
+@router.patch("/makers/me/offerings/{offering_id}", response_model=OfferingSpec)
+def update_my_maker_offering(
+    offering_id: str,
+    patch: OfferingUpdate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> OfferingSpec:
+    try:
+        return store.update_maker_offering(user.maker_id, offering_id, patch)  # type: ignore[arg-type]
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
 
 
 @router.get("/makers/{maker_id}", response_model=MakerPublicOut)

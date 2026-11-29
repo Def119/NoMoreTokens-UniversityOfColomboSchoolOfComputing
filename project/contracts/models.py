@@ -30,6 +30,8 @@ class IndexedTag(BaseModel):
     skills: list[str] = Field(default_factory=list)
     materials: list[str] = Field(default_factory=list)
     keywords: list[str] = Field(default_factory=list)
+    evidence_quotes: list[str] = Field(default_factory=list)
+    source_hash: str = ""
 
 
 class PathwaySpec(BaseModel):

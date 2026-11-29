@@ -1,5 +1,6 @@
 """Orchestrator bridging Role A's API to Role B (discover) and Role C (assess)."""
 import importlib
+import inspect
 from typing import cast
 
 from project.api.schemas import MakerPublicOut, RequestRunResult
@@ -425,14 +426,22 @@ def run_request_pipeline(
     """Run Discovery -> Feasibility with at most one bounded revision retry."""
     trace: list[str] = []
     contract_catalogue = to_contract_catalogue(catalogue_public)
+    indexed_tags = [tag for m in catalogue_public for tag in m.indexed_tags]
     discover_fn = _load_discover()
     assess_fn = _load_assess()
 
+    def _call_discover(feedback_msg: str | None) -> DiscoveryResult:
+        if discover_fn is None:
+            return _fallback_discover(brief, catalogue_public, feedback_msg)
+        params = inspect.signature(discover_fn).parameters
+        if "indexed_tags" in params and indexed_tags:
+            return discover_fn(brief, contract_catalogue, feedback_msg, indexed_tags=indexed_tags)  # type: ignore[call-arg]
+        return discover_fn(brief, contract_catalogue, feedback_msg)
+
+    discovery = _call_discover(None)
     if discover_fn is not None:
-        discovery = discover_fn(brief, contract_catalogue, None)
-        trace.append("Discovery evaluated the brief using project.discovery.discover.")
+        trace.append("Discovery evaluated the brief using indexed portfolio tags.")
     else:
-        discovery = _fallback_discover(brief, catalogue_public, None)
         trace.append("Discovery evaluated the brief using skills interpretation and showcase evidence.")
 
     verified_candidates = _sanitize_candidates(discovery.candidates, catalogue_public, trace)
@@ -479,11 +488,7 @@ def run_request_pipeline(
     if assessment.status == "infeasible" and assessment.reasons:
         feedback = "; ".join(assessment.reasons)
         trace.append(f"Bounded revision requested from discovery: {feedback}")
-        revised = (
-            discover_fn(brief, contract_catalogue, feedback)
-            if discover_fn is not None
-            else _fallback_discover(brief, catalogue_public, feedback)
-        )
+        revised = _call_discover(feedback)
         revised_candidates = _sanitize_candidates(revised.candidates, catalogue_public, trace)
         if revised_candidates:
             discovery = revised

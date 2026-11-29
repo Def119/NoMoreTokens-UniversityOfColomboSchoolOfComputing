@@ -130,10 +130,10 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Add backward-compatible contract extensions (`OfferingSpec`, `PathwaySpec`, `RejectionReason`, `score_breakdown`, `is_estimated`) in [models.py](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/contracts/models.py).
   - **Deliverable & Gate:** `migrate.py --seed --smoke` passes on Neon; all 55 existing tests remain green.
 
-- [ ] **Step 2 — Build Agent 1: Write-Time Catalogue Indexer (`project/discovery/indexer.py`)**
-  - [ ] Implement `extract_and_verify_tags(maker_text, work)` supporting both `MODEL_PROVIDER=gemini` (`gemini-flash-lite-latest`) and offline `fixture` extraction, validating every `evidence_quote` as a literal substring of the source text.
-  - [ ] Wire indexing into `PostgresStore` & `MemoryStore` on `PATCH /api/v1/makers/me`, `POST /api/v1/makers/me/works`, and new `POST/PATCH /api/v1/makers/me/offerings` (`source_hash` check invalidates stale tags automatically).
-  - [ ] Backfill indexed tags during `migrate.py --seed`.
+- [x] **Step 2 — Build Agent 1: Write-Time Catalogue Indexer (`project/discovery/indexer.py`)**
+  - [x] Implement `extract_and_verify_tags(maker_text, work)` supporting both `MODEL_PROVIDER=gemini` (`gemini-flash-lite-latest`) and offline `fixture` extraction, validating every `evidence_quote` as a literal substring of the source text.
+  - [x] Wire indexing into `PostgresStore` & `MemoryStore` on `PATCH /api/v1/makers/me`, `POST /api/v1/makers/me/works`, and new `POST/PATCH /api/v1/makers/me/offerings` (`source_hash` check invalidates stale tags automatically).
+  - [x] Backfill indexed tags during `migrate.py --seed`.
   - **Deliverable & Gate:** Unit tests prove editing a work invalidates old tags, new tags appear immediately in search, hallucinated quotes are rejected, and query-time discovery reads indexed tags rather than full raw portfolio text.
 
 - [ ] **Step 3 — Upgrade Agent 2: Multi-Pathway Decomposition & History Alignment (`project/discovery/`)**

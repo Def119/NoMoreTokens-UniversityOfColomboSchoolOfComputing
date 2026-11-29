@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
-from project.contracts.models import Assessment, Brief, Candidate
+from project.contracts.models import Assessment, Brief, Candidate, IndexedTag, OfferingSpec
 
 
 Role = Literal["buyer", "maker"]
@@ -43,6 +43,40 @@ class ShowcaseWorkCreate(BaseModel):
     description: str = Field(min_length=1, max_length=2000)
 
 
+class ShowcaseWorkUpdate(BaseModel):
+    kind: WorkKind | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=160)
+    description: str | None = Field(default=None, min_length=1, max_length=2000)
+
+
+class OfferingCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    offering_kind: Literal["rate", "custom_est"]
+    skill: str = Field(min_length=1, max_length=80)
+    material: str | None = Field(default=None, max_length=80)
+    unit: str = Field(default="piece", min_length=1, max_length=40)
+    daily_rate: int | None = Field(default=None, gt=0)
+    available_units: int | None = Field(default=None, ge=0)
+    lead_days_min: int | None = Field(default=None, ge=0)
+    lead_days_max: int | None = Field(default=None, ge=0)
+    unit_price_lkr: int | None = Field(default=None, ge=0)
+    est_note: str | None = Field(default=None, max_length=500)
+
+
+class OfferingUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=160)
+    offering_kind: Literal["rate", "custom_est"] | None = None
+    skill: str | None = Field(default=None, min_length=1, max_length=80)
+    material: str | None = Field(default=None, max_length=80)
+    unit: str | None = Field(default=None, min_length=1, max_length=40)
+    daily_rate: int | None = Field(default=None, gt=0)
+    available_units: int | None = Field(default=None, ge=0)
+    lead_days_min: int | None = Field(default=None, ge=0)
+    lead_days_max: int | None = Field(default=None, ge=0)
+    unit_price_lkr: int | None = Field(default=None, ge=0)
+    est_note: str | None = Field(default=None, max_length=500)
+
+
 class MakerCapabilities(BaseModel):
     skill: str = ""
     material: str | None = None
@@ -61,6 +95,8 @@ class MakerPublicOut(BaseModel):
     bio: str
     capabilities: MakerCapabilities = Field(default_factory=MakerCapabilities)
     works: list[ShowcaseWorkOut] = Field(default_factory=list)
+    offerings: list[OfferingSpec] = Field(default_factory=list)
+    indexed_tags: list[IndexedTag] = Field(default_factory=list)
 
 
 class MakerProfileUpdate(BaseModel):

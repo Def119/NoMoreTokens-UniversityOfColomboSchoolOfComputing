@@ -1,10 +1,12 @@
 """Discovery and Evidence Agent implementation for Role B."""
+from functools import lru_cache
 import re
 
 from pydantic import BaseModel, Field
 
-from project.contracts.models import Assignment, Brief, Candidate, DiscoveryResult, Maker
-from project.discovery.catalogue import CatalogueEntry, PILOT_CATALOGUE, index_tags
+from project.contracts.models import Assignment, Brief, Candidate, DiscoveryResult, IndexedTag, Maker
+from project.discovery.catalogue import CatalogueEntry, PILOT_CATALOGUE
+from project.discovery.indexer import extract_and_verify_tags
 from project.discovery.model_adapter import interpret_brief
 from project.discovery.skills import RULES, interpret
 
@@ -143,22 +145,45 @@ def _score_candidate(
     )
 
 
+@lru_cache(maxsize=1)
+def _pilot_indexed_tags() -> tuple[IndexedTag, ...]:
+    """Pre-indexed tags for the static pilot catalogue (offline deterministic fixture)."""
+    tags: list[IndexedTag] = []
+    for entry in PILOT_CATALOGUE:
+        maker_text = f"{entry.craft}. {entry.bio}"
+        for work in entry.works:
+            tags.append(
+                extract_and_verify_tags(
+                    maker_text,
+                    work,
+                    maker_id=entry.maker_id,
+                    mode="fixture",
+                )
+            )
+    return tuple(tags)
+
+
 def discover(
     brief: Brief,
     catalogue: list[Maker],
     feedback: str | None = None,
+    *,
+    indexed_tags: list[IndexedTag] | None = None,
 ) -> DiscoveryResult:
-    """Interpret brief, enforce mandatory filters, rank eligible makers, and cite evidence."""
+    """Interpret brief, match pre-indexed tags (no raw portfolio prompt), filter, and cite evidence."""
     meta_by_id = {e.maker_id: e for e in PILOT_CATALOGUE}
-    tag_index = index_tags(PILOT_CATALOGUE)
-    sources, owners = _build_sources(catalogue, meta_by_id)
+    active_tags = indexed_tags if indexed_tags is not None else list(_pilot_indexed_tags())
+    tags_by_maker: dict[str, list[IndexedTag]] = {}
+    for tag in active_tags:
+        tags_by_maker.setdefault(tag.maker_id, []).append(tag)
 
     query_parts = [brief.idea]
     if brief.material:
         query_parts.append(brief.material)
     if brief.unit:
         query_parts.append(brief.unit)
-    interp, _ = interpret_brief(" ".join(query_parts), sources)
+    # Query-time call decomposes only the buyer's brief; maker evidence comes from indexed tags.
+    interp, _ = interpret_brief(" ".join(query_parts), [])
 
     questions: list[str] = []
     if interp.question:
@@ -175,51 +200,42 @@ def discover(
     if len(interp.tasks) >= 2 and brief.budget_lkr is None and brief.deadline_days is None and brief.quantity is None:
         questions.append("Could you share approximate dimensions, target budget (LKR), or preferred timeline?")
 
-    # Collect raw evidence per maker across interpreted tasks + pre-indexed tags
+    # Match interpreted tasks against indexed tags from portfolio_skill_tags.
     evidence_by_maker: dict[str, dict] = {}
     for task in interp.tasks:
-        for tag in interp.tags:
-            if not _skill_matches_task(tag.skill, task.skill) or not 0 <= tag.source < len(sources):
-                continue
-            maker_id, work_id, title = owners[tag.source]
-            bucket = evidence_by_maker.setdefault(
-                maker_id,
-                {"evidence_ids": [], "reasons": [], "tasks": set()},
-            )
-            if work_id and work_id not in bucket["evidence_ids"]:
-                bucket["evidence_ids"].append(work_id)
-            bucket["tasks"].add(task.skill)
-            piece = f"{task.skill}: {title}"
-            if piece not in bucket["reasons"]:
-                bucket["reasons"].append(piece)
-
-        # Also check indexed works for matching skill when catalogue entries match via pilot index
         for maker in catalogue:
-            indexed_works = tag_index.get(maker.maker_id, {})
-            for work_key, work_skills in indexed_works.items():
-                if work_key == "_profile":
+            maker_tags = tags_by_maker.get(maker.maker_id, [])
+            for tag in maker_tags:
+                if not any(_skill_matches_task(s, task.skill) for s in tag.skills):
                     continue
-                if any(_skill_matches_task(s, task.skill) for s in work_skills):
-                    bucket = evidence_by_maker.setdefault(
-                        maker.maker_id,
-                        {"evidence_ids": [], "reasons": [], "tasks": set()},
-                    )
-                    if work_key not in bucket["evidence_ids"]:
-                        bucket["evidence_ids"].append(work_key)
-                    bucket["tasks"].add(task.skill)
-                    meta = meta_by_id.get(maker.maker_id)
-                    work_title = (
-                        next((w.title for w in meta.works if w.id == work_key), work_key)
-                        if meta
-                        else maker.sample
-                    )
-                    piece = f"{task.skill}: {work_title}"
-                    if piece not in bucket["reasons"]:
-                        bucket["reasons"].append(piece)
+                bucket = evidence_by_maker.setdefault(
+                    maker.maker_id,
+                    {"evidence_ids": [], "reasons": [], "tasks": set(), "titles": []},
+                )
+                work_key = tag.item_id
+                if work_key and work_key != "_profile" and work_key not in bucket["evidence_ids"]:
+                    bucket["evidence_ids"].append(work_key)
+                bucket["tasks"].add(task.skill)
+                meta = meta_by_id.get(maker.maker_id)
+                work_title = (
+                    next((w.title for w in meta.works if w.id == work_key), "")
+                    if meta is not None
+                    else ""
+                )
+                label = (
+                    work_title
+                    or (tag.evidence_quotes[0] if tag.evidence_quotes else "")
+                    or maker.sample
+                )
+                if label and label not in bucket["titles"]:
+                    bucket["titles"].append(label)
+                piece = f"{task.skill}: {label}"
+                if piece not in bucket["reasons"]:
+                    bucket["reasons"].append(piece)
 
-        # Fallback: direct skill/sample match for synthetic test makers outside PILOT_CATALOGUE
+        # Fallback: direct skill/sample match only for unindexed synthetic makers outside the tag store.
         for maker in catalogue:
-            if maker.maker_id in evidence_by_maker:
+            if maker.maker_id in tags_by_maker:
                 continue
             skill_hit = _skill_matches_task(maker.skill, task.skill)
             sample_hit = any(
@@ -228,11 +244,18 @@ def discover(
                 if _skill_matches_task(skill, task.skill)
             )
             if skill_hit or sample_hit:
-                evidence_by_maker[maker.maker_id] = {
-                    "evidence_ids": [maker.evidence_id],
-                    "reasons": [f"{task.skill}: {maker.sample}"],
-                    "tasks": {task.skill},
-                }
+                bucket = evidence_by_maker.setdefault(
+                    maker.maker_id,
+                    {"evidence_ids": [], "reasons": [], "tasks": set(), "titles": []},
+                )
+                if maker.evidence_id and maker.evidence_id not in bucket["evidence_ids"]:
+                    bucket["evidence_ids"].append(maker.evidence_id)
+                bucket["tasks"].add(task.skill)
+                if maker.sample and maker.sample not in bucket["titles"]:
+                    bucket["titles"].append(maker.sample)
+                piece = f"{task.skill}: {maker.sample}"
+                if piece not in bucket["reasons"]:
+                    bucket["reasons"].append(piece)
 
     # Enforce mandatory filters before scoring
     maker_by_id = {m.maker_id: m for m in catalogue}
@@ -297,10 +320,11 @@ def discover(
         if feedback:
             reason_text = f"{reason_text} (rechecked for: {feedback})"
 
+        indexed_item_ids = {t.item_id for t in tags_by_maker.get(maker_id, []) if t.item_id != "_profile"}
         valid_ids = (
-            {maker.evidence_id, *(w.id for w in meta.works)}
+            {maker.evidence_id, *indexed_item_ids, *(w.id for w in meta.works)}
             if meta is not None
-            else {maker.evidence_id}
+            else {maker.evidence_id, *indexed_item_ids}
         )
         verified_evidence_ids = [eid for eid in info["evidence_ids"] if eid in valid_ids]
         if not verified_evidence_ids:
@@ -314,6 +338,7 @@ def discover(
                     evidence_ids=verified_evidence_ids,
                     reason=reason_text,
                     missing=missing,
+                    matched_evidence_titles=list(info.get("titles", [])),
                 ),
             )
         )

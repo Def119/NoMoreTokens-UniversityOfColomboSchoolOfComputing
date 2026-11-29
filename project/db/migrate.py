@@ -79,6 +79,17 @@ def main() -> None:
         if args.seed:
             print("Seeding public catalogue...")
             run_sql_file(conn, DB_DIR / "seed_catalogue.sql")
+            print("Backfilling portfolio_skill_tags...")
+            from project.api.store import PostgresStore
+
+            pg = PostgresStore(dsn)
+            with pg._connect() as pg_conn:
+                with pg_conn.cursor() as cur:
+                    cur.execute("SELECT id FROM makers ORDER BY id")
+                    maker_ids = [row["id"] for row in cur.fetchall()]
+                for maker_id in maker_ids:
+                    pg._reindex_maker_works_pg(pg_conn, maker_id, mode="fixture")
+                pg_conn.commit()
 
         if args.buyer_uid:
             with conn.cursor() as cur:

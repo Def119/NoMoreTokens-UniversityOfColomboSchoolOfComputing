@@ -18,14 +18,18 @@ from project.api.schemas import (
     MakerExposureOut,
     MakerProfileUpdate,
     MakerPublicOut,
+    OfferingCreate,
+    OfferingUpdate,
     OutcomeSummaryOut,
     RequestOut,
     RequestRunResult,
     Role,
     ShowcaseWorkCreate,
     ShowcaseWorkOut,
+    ShowcaseWorkUpdate,
 )
 from project.contracts.models import Brief, IndexedTag, OfferingSpec
+from project.discovery.indexer import reindex_work_if_stale
 
 
 class MarketplaceStore(Protocol):
@@ -34,6 +38,10 @@ class MarketplaceStore(Protocol):
     def get_maker(self, maker_id: str) -> MakerPublicOut | None: ...
     def update_maker_profile(self, maker_id: str, patch: MakerProfileUpdate) -> MakerPublicOut: ...
     def add_maker_work(self, maker_id: str, work: ShowcaseWorkCreate) -> ShowcaseWorkOut: ...
+    def update_maker_work(self, maker_id: str, work_id: str, patch: ShowcaseWorkUpdate) -> ShowcaseWorkOut: ...
+    def list_maker_offerings(self, maker_id: str) -> list[OfferingSpec]: ...
+    def create_maker_offering(self, maker_id: str, payload: OfferingCreate) -> OfferingSpec: ...
+    def update_maker_offering(self, maker_id: str, offering_id: str, patch: OfferingUpdate) -> OfferingSpec: ...
     def create_request(
         self,
         buyer_uid: str,
@@ -366,24 +374,42 @@ def _seed_offerings() -> dict[str, OfferingSpec]:
     return {s.offering_id: s for s in specs}
 
 
+def _maker_context_text(maker: MakerPublicOut, offerings: list[OfferingSpec] | None = None) -> str:
+    parts = [f"{maker.craft}. {maker.services} {maker.bio}".strip()]
+    for off in offerings or []:
+        parts.append(f"{off.title} ({off.skill} {off.material or ''})".strip())
+    return " | ".join(p for p in parts if p)
+
+
 def _filter_makers(makers: list[MakerPublicOut], query: str, work_kind: str) -> list[MakerPublicOut]:
     needle = query.strip().lower()
     kind_norm = work_kind.strip().lower()
     filtered: list[MakerPublicOut] = []
     for maker in makers:
-        matching_works = [
-            w for w in maker.works
-            if (kind_norm in ("", "all") or w.kind.lower() == kind_norm)
-            and (
-                not needle
-                or needle in " ".join([
-                    maker.display_name, maker.craft, maker.locality,
-                    maker.services, maker.bio, w.title, w.description,
-                ]).lower()
+        tags_by_item = {t.item_id: t for t in maker.indexed_tags}
+        matching_works = []
+        for w in maker.works:
+            if kind_norm not in ("", "all") and w.kind.lower() != kind_norm:
+                continue
+            tag = tags_by_item.get(w.id)
+            tag_text = (
+                " ".join([tag.domain, *tag.skills, *tag.materials, *tag.keywords])
+                if tag is not None
+                else ""
             )
-        ]
+            haystack = " ".join([
+                maker.display_name, maker.craft, maker.locality,
+                maker.services, maker.bio, w.title, w.description, tag_text,
+            ]).lower()
+            if not needle or needle in haystack:
+                matching_works.append(w)
+
+        all_tag_text = " ".join(
+            " ".join([t.domain, *t.skills, *t.materials, *t.keywords])
+            for t in maker.indexed_tags
+        )
         maker_matches_text = not needle or needle in " ".join([
-            maker.display_name, maker.craft, maker.locality, maker.services, maker.bio,
+            maker.display_name, maker.craft, maker.locality, maker.services, maker.bio, all_tag_text,
         ]).lower()
         if matching_works:
             filtered.append(maker.model_copy(update={"works": matching_works}))
@@ -407,14 +433,48 @@ class MemoryStore:
     requests: dict[str, RequestOut] = field(default_factory=dict)
     enquiries: dict[str, tuple[EnquiryOut, str]] = field(default_factory=dict)
 
+    def __post_init__(self) -> None:
+        if not self.portfolio_tags:
+            for maker_id in list(self.makers.keys()):
+                self._reindex_maker_works(maker_id, mode="fixture")
+
+    def _hydrate_maker(self, maker: MakerPublicOut) -> MakerPublicOut:
+        maker_offerings = [o for o in self.offerings.values() if o.maker_id == maker.id]
+        work_ids = {w.id for w in maker.works}
+        maker_tags = [
+            t for t in self.portfolio_tags.values()
+            if t.maker_id == maker.id and t.item_id in work_ids
+        ]
+        return maker.model_copy(update={"offerings": maker_offerings, "indexed_tags": maker_tags})
+
+    def _reindex_maker_works(self, maker_id: str, mode: str | None = None) -> None:
+        maker = self.makers.get(maker_id)
+        if maker is None:
+            return
+        maker_offerings = [o for o in self.offerings.values() if o.maker_id == maker_id]
+        context = _maker_context_text(maker, maker_offerings)
+        active_mode = mode if mode is not None else get_settings().model_provider
+        for work in maker.works:
+            existing = self.portfolio_tags.get(work.id)
+            tag, _ = reindex_work_if_stale(
+                context,
+                work,
+                maker_id=maker_id,
+                existing_tag=existing,
+                mode=active_mode,
+            )
+            self.portfolio_tags[work.id] = tag
+
     def get_account(self, uid: str) -> tuple[Role, str | None] | None:
         return self.accounts.get(uid)
 
     def list_makers(self, query: str = "", work_kind: str = "All") -> list[MakerPublicOut]:
-        return _filter_makers(list(self.makers.values()), query, work_kind)
+        hydrated = [self._hydrate_maker(m) for m in self.makers.values()]
+        return _filter_makers(hydrated, query, work_kind)
 
     def get_maker(self, maker_id: str) -> MakerPublicOut | None:
-        return self.makers.get(maker_id)
+        maker = self.makers.get(maker_id)
+        return self._hydrate_maker(maker) if maker is not None else None
 
     def update_maker_profile(self, maker_id: str, patch: MakerProfileUpdate) -> MakerPublicOut:
         maker = self.makers[maker_id]
@@ -426,7 +486,8 @@ class MemoryStore:
             "bio": patch.bio if patch.bio is not None and patch.bio.strip() else maker.bio,
         })
         self.makers[maker_id] = updated
-        return updated
+        self._reindex_maker_works(maker_id)
+        return self._hydrate_maker(updated)
 
     def add_maker_work(self, maker_id: str, work: ShowcaseWorkCreate) -> ShowcaseWorkOut:
         maker = self.makers[maker_id]
@@ -438,7 +499,69 @@ class MemoryStore:
             description=work.description.strip(),
         )
         self.makers[maker_id] = maker.model_copy(update={"works": [*maker.works, created]})
+        self._reindex_maker_works(maker_id)
         return created
+
+    def update_maker_work(self, maker_id: str, work_id: str, patch: ShowcaseWorkUpdate) -> ShowcaseWorkOut:
+        maker = self.makers[maker_id]
+        updated_work: ShowcaseWorkOut | None = None
+        new_works: list[ShowcaseWorkOut] = []
+        for w in maker.works:
+            if w.id == work_id:
+                updated_work = w.model_copy(update={
+                    "kind": patch.kind if patch.kind is not None else w.kind,
+                    "title": patch.title.strip() if patch.title is not None else w.title,
+                    "description": patch.description.strip() if patch.description is not None else w.description,
+                })
+                new_works.append(updated_work)
+            else:
+                new_works.append(w)
+        if updated_work is None:
+            raise ValueError("Showcase work not found.")
+        self.makers[maker_id] = maker.model_copy(update={"works": new_works})
+        self._reindex_maker_works(maker_id)
+        return updated_work
+
+    def list_maker_offerings(self, maker_id: str) -> list[OfferingSpec]:
+        return [o for o in self.offerings.values() if o.maker_id == maker_id]
+
+    def create_maker_offering(self, maker_id: str, payload: OfferingCreate) -> OfferingSpec:
+        offering = OfferingSpec(
+            offering_id=f"off-{uuid.uuid4().hex[:10]}",
+            maker_id=maker_id,
+            title=payload.title.strip(),
+            offering_kind=payload.offering_kind,
+            skill=payload.skill.strip(),
+            material=payload.material.strip() if payload.material else None,
+            unit=payload.unit.strip(),
+            daily_rate=payload.daily_rate,
+            available_units=payload.available_units,
+            lead_days_min=payload.lead_days_min,
+            lead_days_max=payload.lead_days_max,
+            unit_price_lkr=payload.unit_price_lkr,
+            est_note=payload.est_note.strip() if payload.est_note else None,
+        )
+        self.offerings[offering.offering_id] = offering
+        self._reindex_maker_works(maker_id)
+        return offering
+
+    def update_maker_offering(self, maker_id: str, offering_id: str, patch: OfferingUpdate) -> OfferingSpec:
+        existing = self.offerings.get(offering_id)
+        if existing is None or existing.maker_id != maker_id:
+            raise ValueError("Offering not found.")
+        updates: dict = {}
+        for field_name in (
+            "title", "offering_kind", "skill", "material", "unit",
+            "daily_rate", "available_units", "lead_days_min", "lead_days_max",
+            "unit_price_lkr", "est_note",
+        ):
+            val = getattr(patch, field_name)
+            if val is not None:
+                updates[field_name] = val.strip() if isinstance(val, str) else val
+        updated = existing.model_copy(update=updates)
+        self.offerings[offering_id] = updated
+        self._reindex_maker_works(maker_id)
+        return updated
 
     def create_request(
         self,
@@ -689,6 +812,35 @@ class PostgresStore:
                     )
                 )
 
+            cur.execute(
+                """
+                SELECT offering_id, maker_id, title, offering_kind, skill, material, unit,
+                       daily_rate, available_units, lead_days_min, lead_days_max,
+                       unit_price_lkr, est_note
+                FROM maker_offerings
+                WHERE maker_id = ANY(%s)
+                ORDER BY created_at ASC, offering_id ASC
+                """,
+                (maker_ids,),
+            )
+            offerings_by_maker: dict[str, list[OfferingSpec]] = {mid: [] for mid in maker_ids}
+            for o in cur.fetchall():
+                offerings_by_maker[o["maker_id"]].append(OfferingSpec(**o))
+
+            cur.execute(
+                """
+                SELECT maker_id, item_id, domain, skills, materials, keywords,
+                       evidence_quotes, source_hash
+                FROM portfolio_skill_tags
+                WHERE maker_id = ANY(%s)
+                ORDER BY item_id ASC
+                """,
+                (maker_ids,),
+            )
+            tags_by_maker: dict[str, list[IndexedTag]] = {mid: [] for mid in maker_ids}
+            for t in cur.fetchall():
+                tags_by_maker[t["maker_id"]].append(IndexedTag(**t))
+
             return [
                 MakerPublicOut(
                     id=r["id"],
@@ -699,9 +851,59 @@ class PostgresStore:
                     bio=r["bio"] or "",
                     capabilities=MakerCapabilities.model_validate(r["capabilities"] or {}),
                     works=works_by_maker.get(r["id"], []),
+                    offerings=offerings_by_maker.get(r["id"], []),
+                    indexed_tags=tags_by_maker.get(r["id"], []),
                 )
                 for r in maker_rows
             ]
+
+    def _reindex_maker_works_pg(self, conn: psycopg.Connection, maker_id: str, mode: str | None = None) -> None:
+        loaded = self._load_makers(conn, maker_id=maker_id)
+        if not loaded:
+            return
+        maker = loaded[0]
+        existing_by_item = {t.item_id: t for t in maker.indexed_tags}
+        context = _maker_context_text(maker, maker.offerings)
+        active_mode = mode if mode is not None else get_settings().model_provider
+        with conn.cursor() as cur:
+            for work in maker.works:
+                tag, changed = reindex_work_if_stale(
+                    context,
+                    work,
+                    maker_id=maker_id,
+                    existing_tag=existing_by_item.get(work.id),
+                    mode=active_mode,
+                )
+                if not changed:
+                    continue
+                cur.execute(
+                    """
+                    INSERT INTO portfolio_skill_tags (
+                        item_id, maker_id, domain, skills, materials, keywords,
+                        evidence_quotes, source_hash, updated_at
+                    )
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, now())
+                    ON CONFLICT (item_id) DO UPDATE SET
+                        maker_id = EXCLUDED.maker_id,
+                        domain = EXCLUDED.domain,
+                        skills = EXCLUDED.skills,
+                        materials = EXCLUDED.materials,
+                        keywords = EXCLUDED.keywords,
+                        evidence_quotes = EXCLUDED.evidence_quotes,
+                        source_hash = EXCLUDED.source_hash,
+                        updated_at = now()
+                    """,
+                    (
+                        tag.item_id,
+                        tag.maker_id,
+                        tag.domain,
+                        tag.skills,
+                        tag.materials,
+                        tag.keywords,
+                        tag.evidence_quotes,
+                        tag.source_hash,
+                    ),
+                )
 
     def list_makers(self, query: str = "", work_kind: str = "All") -> list[MakerPublicOut]:
         with self._connect() as conn:
@@ -734,6 +936,7 @@ class PostgresStore:
                     maker_id,
                 ),
             )
+            self._reindex_maker_works_pg(conn, maker_id)
             conn.commit()
             return self._load_makers(conn, maker_id=maker_id)[0]
 
@@ -749,8 +952,132 @@ class PostgresStore:
                 (work_id, maker_id, work.kind, work.title.strip(), work.description.strip()),
             )
             row = cur.fetchone()
+            self._reindex_maker_works_pg(conn, maker_id)
             conn.commit()
             return ShowcaseWorkOut(**row)
+
+    def update_maker_work(self, maker_id: str, work_id: str, patch: ShowcaseWorkUpdate) -> ShowcaseWorkOut:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE portfolio_items
+                SET kind = COALESCE(%s, kind),
+                    title = COALESCE(NULLIF(%s, ''), title),
+                    description = COALESCE(NULLIF(%s, ''), description)
+                WHERE id = %s AND maker_id = %s
+                RETURNING id, maker_id, kind, title, description
+                """,
+                (
+                    patch.kind,
+                    patch.title.strip() if patch.title is not None else None,
+                    patch.description.strip() if patch.description is not None else None,
+                    work_id,
+                    maker_id,
+                ),
+            )
+            row = cur.fetchone()
+            if not row:
+                conn.rollback()
+                raise ValueError("Showcase work not found.")
+            self._reindex_maker_works_pg(conn, maker_id)
+            conn.commit()
+            return ShowcaseWorkOut(**row)
+
+    def list_maker_offerings(self, maker_id: str) -> list[OfferingSpec]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT offering_id, maker_id, title, offering_kind, skill, material, unit,
+                       daily_rate, available_units, lead_days_min, lead_days_max,
+                       unit_price_lkr, est_note
+                FROM maker_offerings
+                WHERE maker_id = %s
+                ORDER BY created_at ASC, offering_id ASC
+                """,
+                (maker_id,),
+            )
+            return [OfferingSpec(**row) for row in cur.fetchall()]
+
+    def create_maker_offering(self, maker_id: str, payload: OfferingCreate) -> OfferingSpec:
+        offering_id = f"off-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                INSERT INTO maker_offerings (
+                    offering_id, maker_id, title, offering_kind, skill, material, unit,
+                    daily_rate, available_units, lead_days_min, lead_days_max,
+                    unit_price_lkr, est_note
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING offering_id, maker_id, title, offering_kind, skill, material, unit,
+                          daily_rate, available_units, lead_days_min, lead_days_max,
+                          unit_price_lkr, est_note
+                """,
+                (
+                    offering_id,
+                    maker_id,
+                    payload.title.strip(),
+                    payload.offering_kind,
+                    payload.skill.strip(),
+                    payload.material.strip() if payload.material else None,
+                    payload.unit.strip(),
+                    payload.daily_rate,
+                    payload.available_units,
+                    payload.lead_days_min,
+                    payload.lead_days_max,
+                    payload.unit_price_lkr,
+                    payload.est_note.strip() if payload.est_note else None,
+                ),
+            )
+            row = cur.fetchone()
+            self._reindex_maker_works_pg(conn, maker_id)
+            conn.commit()
+            return OfferingSpec(**row)
+
+    def update_maker_offering(self, maker_id: str, offering_id: str, patch: OfferingUpdate) -> OfferingSpec:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                UPDATE maker_offerings
+                SET title = COALESCE(NULLIF(%s, ''), title),
+                    offering_kind = COALESCE(%s, offering_kind),
+                    skill = COALESCE(NULLIF(%s, ''), skill),
+                    material = COALESCE(%s, material),
+                    unit = COALESCE(NULLIF(%s, ''), unit),
+                    daily_rate = COALESCE(%s, daily_rate),
+                    available_units = COALESCE(%s, available_units),
+                    lead_days_min = COALESCE(%s, lead_days_min),
+                    lead_days_max = COALESCE(%s, lead_days_max),
+                    unit_price_lkr = COALESCE(%s, unit_price_lkr),
+                    est_note = COALESCE(%s, est_note)
+                WHERE offering_id = %s AND maker_id = %s
+                RETURNING offering_id, maker_id, title, offering_kind, skill, material, unit,
+                          daily_rate, available_units, lead_days_min, lead_days_max,
+                          unit_price_lkr, est_note
+                """,
+                (
+                    patch.title.strip() if patch.title is not None else None,
+                    patch.offering_kind,
+                    patch.skill.strip() if patch.skill is not None else None,
+                    patch.material.strip() if patch.material is not None else None,
+                    patch.unit.strip() if patch.unit is not None else None,
+                    patch.daily_rate,
+                    patch.available_units,
+                    patch.lead_days_min,
+                    patch.lead_days_max,
+                    patch.unit_price_lkr,
+                    patch.est_note.strip() if patch.est_note is not None else None,
+                    offering_id,
+                    maker_id,
+                ),
+            )
+            row = cur.fetchone()
+            if not row:
+                conn.rollback()
+                raise ValueError("Offering not found.")
+            self._reindex_maker_works_pg(conn, maker_id)
+            conn.commit()
+            return OfferingSpec(**row)
 
     @staticmethod
     def _row_to_request(row: dict) -> RequestOut:
