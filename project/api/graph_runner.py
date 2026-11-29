@@ -1,6 +1,7 @@
 """Compiled LangGraph 3-Agent orchestrator for MakeWise (Discovery <-> Feasibility)."""
 from __future__ import annotations
 
+from datetime import date
 import inspect
 from typing import Any, Literal, TypedDict
 
@@ -9,6 +10,7 @@ from langgraph.graph import END, START, StateGraph
 from project.api.schemas import MakerPublicOut, RequestRunResult
 from project.contracts.models import (
     Assessment,
+    BookingSpec,
     Brief,
     Candidate,
     DiscoveryResult,
@@ -27,6 +29,8 @@ class MakeWiseGraphState(TypedDict, total=False):
     contract_catalogue: list[Maker]
     indexed_tags: list[IndexedTag]
     offerings: list[OfferingSpec]
+    bookings: list[BookingSpec]
+    reference_date: date | None
     work_kinds: dict[str, str]
     exposure_counts: dict[str, int]
     mode: str
@@ -118,6 +122,10 @@ def _invoke_assess(state: MakeWiseGraphState) -> Assessment:
         kwargs["offerings"] = state["offerings"]
     if "pathways" in params and discovery is not None and discovery.pathways:
         kwargs["pathways"] = discovery.pathways
+    if "bookings" in params and state.get("bookings"):
+        kwargs["bookings"] = state["bookings"]
+    if "reference_date" in params and state.get("reference_date") is not None:
+        kwargs["reference_date"] = state["reference_date"]
     return fn(state["brief"], state["verified_candidates"], state["contract_catalogue"], **kwargs)
 
 
@@ -422,6 +430,8 @@ def run_makewise_graph(
     *,
     mode: str = "fixture",
     exposure_counts: dict[str, int] | None = None,
+    bookings: list[BookingSpec] | None = None,
+    reference_date: date | None = None,
     max_retries: int = 1,
     pass1_per_skill_limit: int | None = None,
     use_indexed_alignment: bool = True,
@@ -436,6 +446,8 @@ def run_makewise_graph(
         "contract_catalogue": to_contract_catalogue(catalogue_public),
         "indexed_tags": [tag for m in catalogue_public for tag in m.indexed_tags] if use_indexed_alignment else [],
         "offerings": [off for m in catalogue_public for off in m.offerings],
+        "bookings": list(bookings or []),
+        "reference_date": reference_date,
         "work_kinds": {w.id: w.kind for m in catalogue_public for w in m.works},
         "exposure_counts": exposure_counts or {},
         "mode": mode,

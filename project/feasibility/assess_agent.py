@@ -5,12 +5,14 @@ and bespoke custom estimated (est) min-max day ranges across multi-pathway plans
 """
 from __future__ import annotations
 
+from datetime import date, timedelta
 import math
 from pydantic import BaseModel
 
 from project.contracts.models import (
     Assessment,
     Assignment,
+    BookingSpec,
     Brief,
     Candidate,
     Maker,
@@ -84,10 +86,51 @@ class _ResolvedCapability(BaseModel):
     slot_gap: str | None = None
 
 
+_ACTIVE_BOOKING_STATUSES = {"accepted", "in_progress", "blocked"}
+
+
+def _compute_booking_overlap(
+    bookings: list[BookingSpec],
+    offering_id: str | None,
+    horizon_days: int | None,
+    reference_date: date | None = None,
+) -> tuple[int, int]:
+    """Count unique occupied calendar days and reserved units overlapping [today, today + horizon - 1]."""
+    if not bookings:
+        return (0, 0)
+    if horizon_days is not None and horizon_days <= 0:
+        return (0, 0)
+
+    today = reference_date or date.today()
+    span = horizon_days if horizon_days is not None else 30
+    window_start = today
+    window_end = today + timedelta(days=max(1, span) - 1)
+
+    occupied_days: set[date] = set()
+    reserved_units = 0
+    for b in bookings:
+        if b.status not in _ACTIVE_BOOKING_STATUSES:
+            continue
+        if b.offering_id is not None and offering_id is not None and b.offering_id != offering_id:
+            continue
+        if b.end_date < window_start or b.start_date > window_end:
+            continue
+        overlap_start = max(b.start_date, window_start)
+        overlap_end = min(b.end_date, window_end)
+        cursor = overlap_start
+        while cursor <= overlap_end:
+            occupied_days.add(cursor)
+            cursor += timedelta(days=1)
+        reserved_units += b.reserved_units or 0
+    return (len(occupied_days), reserved_units)
+
+
 def _pick_offering(
     maker: Maker,
     brief: Brief,
     offerings: list[OfferingSpec],
+    maker_bookings: list[BookingSpec] | None = None,
+    reference_date: date | None = None,
 ) -> OfferingSpec | None:
     if not offerings:
         return None
@@ -99,18 +142,28 @@ def _pick_offering(
         if brief.material and off.material and not _material_compatible(brief.material, off.material):
             continue
         exact_mat = 0 if (brief.material and off.material and _norm(brief.material) == _norm(off.material)) else 1
+        horizon = brief.deadline_days if brief.deadline_days is not None else (off.lead_days_max or off.lead_days_min or maker.lead_days or 14)
+        overlap_days, overlap_units = _compute_booking_overlap(
+            maker_bookings or [],
+            off.offering_id,
+            horizon,
+            reference_date=reference_date,
+        )
         # Estimate rough capacity/deadline fit to prefer capable offerings when a maker lists multiple.
         if off.offering_kind == "rate" and off.daily_rate is not None and brief.deadline_days is not None:
-            open_days = max(0, brief.deadline_days - (off.booked_days or 0))
-            est_cap = max(0, off.daily_rate * open_days - (off.booked_units or 0))
+            open_days_with_bookings = max(0, brief.deadline_days - (off.booked_days or 0) - overlap_days)
+            open_days_manual = max(0, brief.deadline_days - (off.booked_days or 0))
+            cap_by_days = max(0, off.daily_rate * open_days_with_bookings - (off.booked_units or 0))
+            cap_by_units = max(0, off.daily_rate * open_days_manual - (off.booked_units or 0) - overlap_units)
+            est_cap = min(cap_by_days, cap_by_units)
             if off.available_units is not None:
-                est_cap = min(max(0, off.available_units - (off.booked_units or 0)), est_cap)
+                est_cap = min(max(0, off.available_units - (off.booked_units or 0) - overlap_units), est_cap)
         elif off.available_units is not None:
-            est_cap = max(0, off.available_units - (off.booked_units or 0))
+            est_cap = max(0, off.available_units - (off.booked_units or 0) - overlap_units)
         else:
             est_cap = qty
         cap_miss = 0 if est_cap >= qty else 1
-        lead_check = (off.lead_days_min or 0) + (off.booked_days or 0)
+        lead_check = (off.lead_days_min or 0) + (off.booked_days or 0) + overlap_days
         lead_miss = 0 if (brief.deadline_days is None or lead_check <= brief.deadline_days) else 1
         budget_miss = (
             0
@@ -129,16 +182,34 @@ def _resolve_capability(
     maker: Maker,
     brief: Brief,
     offerings_by_maker: dict[str, list[OfferingSpec]],
+    bookings_by_maker: dict[str, list[BookingSpec]] | None = None,
+    reference_date: date | None = None,
 ) -> _ResolvedCapability:
-    """Resolve effective batch capacity and lead-time range from rate or custom_est offerings."""
+    """Resolve effective batch capacity and lead-time range from rate, custom_est offerings, and active bookings."""
     qty = brief.quantity or 1
-    off = _pick_offering(maker, brief, offerings_by_maker.get(maker.maker_id, []))
+    maker_bookings = (bookings_by_maker or {}).get(maker.maker_id, [])
+    off = _pick_offering(
+        maker,
+        brief,
+        offerings_by_maker.get(maker.maker_id, []),
+        maker_bookings=maker_bookings,
+        reference_date=reference_date,
+    )
     if off is None:
+        horizon = brief.deadline_days if brief.deadline_days is not None else (maker.lead_days or 14)
+        overlap_days, overlap_units = _compute_booking_overlap(
+            maker_bookings,
+            None,
+            horizon,
+            reference_date=reference_date,
+        )
+        eff_cap = max(0, maker.available_units - overlap_units) if maker.available_units is not None else None
+        eff_lead = (maker.lead_days + overlap_days) if maker.lead_days is not None else None
         return _ResolvedCapability(
-            available_units=maker.available_units,
-            lead_days=maker.lead_days,
-            lead_days_min=maker.lead_days,
-            lead_days_max=maker.lead_days,
+            available_units=eff_cap,
+            lead_days=eff_lead,
+            lead_days_min=eff_lead,
+            lead_days_max=eff_lead,
             unit_price_lkr=maker.unit_price_lkr,
             is_estimated=False,
         )
@@ -148,31 +219,47 @@ def _resolve_capability(
     booked_units = off.booked_units or 0
 
     if off.offering_kind == "rate" and off.daily_rate is not None:
+        needed_days = max(1, math.ceil(qty / off.daily_rate))
+        horizon = (
+            brief.deadline_days
+            if brief.deadline_days is not None
+            else (off.lead_days_max or off.lead_days_min or maker.lead_days or (needed_days + booked_days))
+        )
+        overlap_days, overlap_units = _compute_booking_overlap(
+            maker_bookings,
+            off.offering_id,
+            horizon,
+            reference_date=reference_date,
+        )
         if brief.deadline_days is not None:
-            open_days = max(0, brief.deadline_days - booked_days)
-            rate_cap = max(0, off.daily_rate * open_days - booked_units)
+            open_days_with_bookings = max(0, brief.deadline_days - booked_days - overlap_days)
+            open_days_manual = max(0, brief.deadline_days - booked_days)
+            cap_by_days = max(0, off.daily_rate * open_days_with_bookings - booked_units)
+            cap_by_units = max(0, off.daily_rate * open_days_manual - booked_units - overlap_units)
+            rate_cap = min(cap_by_days, cap_by_units)
             if off.available_units is not None:
-                eff_cap = min(max(0, off.available_units - booked_units), rate_cap)
+                eff_cap = min(max(0, off.available_units - booked_units - overlap_units), rate_cap)
             else:
                 eff_cap = rate_cap
         elif off.available_units is not None:
-            eff_cap = max(0, off.available_units - booked_units)
+            eff_cap = max(0, off.available_units - booked_units - overlap_units)
         else:
-            needed_days = max(1, math.ceil(qty / off.daily_rate))
-            horizon = off.lead_days_max or off.lead_days_min or maker.lead_days or (needed_days + booked_days)
-            open_days = max(0, horizon - booked_days)
-            eff_cap = max(0, off.daily_rate * open_days - booked_units)
+            open_days_with_bookings = max(0, horizon - booked_days - overlap_days)
+            open_days_manual = max(0, horizon - booked_days)
+            cap_by_days = max(0, off.daily_rate * open_days_with_bookings - booked_units)
+            cap_by_units = max(0, off.daily_rate * open_days_manual - booked_units - overlap_units)
+            eff_cap = min(cap_by_days, cap_by_units)
 
         lead_min = off.lead_days_min if off.lead_days_min is not None else 1
         prod_days = max(lead_min, math.ceil(min(qty, eff_cap) / off.daily_rate)) if eff_cap > 0 else lead_min
-        actual_days = booked_days + prod_days
+        actual_days = booked_days + overlap_days + prod_days
         unconfirmed_slots = (not off.capacity_confirmed) and (off.available_units is None)
         slot_gap = (
             f"{maker.maker_id}: open capacity slots on rate offering '{off.title}' require booking confirmation."
             if unconfirmed_slots
             else None
         )
-        max_days = max(actual_days, off.lead_days_max or actual_days) if unconfirmed_slots else actual_days
+        max_days = max(actual_days, (off.lead_days_max or actual_days) + overlap_days) if unconfirmed_slots else actual_days
         return _ResolvedCapability(
             available_units=eff_cap,
             lead_days=actual_days,
@@ -186,16 +273,23 @@ def _resolve_capability(
         )
 
     # custom_est offering: propagate uncertainty range rather than single exact lead day
+    est_horizon = brief.deadline_days if brief.deadline_days is not None else (off.lead_days_max or off.lead_days_min or maker.lead_days or 14)
+    overlap_days, overlap_units = _compute_booking_overlap(
+        maker_bookings,
+        off.offering_id,
+        est_horizon,
+        reference_date=reference_date,
+    )
     raw_est_cap = off.available_units if off.available_units is not None else maker.available_units
-    est_cap = max(0, raw_est_cap - booked_units) if raw_est_cap is not None else None
+    est_cap = max(0, raw_est_cap - booked_units - overlap_units) if raw_est_cap is not None else None
     est_min_raw = off.lead_days_min if off.lead_days_min is not None else maker.lead_days
     est_max_raw = (
         off.lead_days_max
         if off.lead_days_max is not None
         else (est_min_raw if est_min_raw is not None else maker.lead_days)
     )
-    est_min = (est_min_raw + booked_days) if est_min_raw is not None else None
-    est_max = (est_max_raw + booked_days) if est_max_raw is not None else None
+    est_min = (est_min_raw + booked_days + overlap_days) if est_min_raw is not None else None
+    est_max = (est_max_raw + booked_days + overlap_days) if est_max_raw is not None else None
     slot_gap = (
         f"{maker.maker_id}: open capacity slots on '{off.title}' require booking confirmation."
         if (not off.capacity_confirmed) and est_cap is None
@@ -219,6 +313,8 @@ def _assess_collaboration(
     candidates: list[Candidate],
     by_id: dict[str, Maker],
     offerings_by_maker: dict[str, list[OfferingSpec]],
+    bookings_by_maker: dict[str, list[BookingSpec]] | None = None,
+    reference_date: date | None = None,
 ) -> Assessment:
     """Assess complementary multi-craft plans with availability, sequence, and timing checks."""
     qty = brief.quantity or 1
@@ -227,7 +323,13 @@ def _assess_collaboration(
         maker = by_id.get(cand.maker_id)
         if maker is None:
             continue
-        cap = _resolve_capability(maker, brief, offerings_by_maker)
+        cap = _resolve_capability(
+            maker,
+            brief,
+            offerings_by_maker,
+            bookings_by_maker=bookings_by_maker,
+            reference_date=reference_date,
+        )
         task_names = [
             part.split(":", 1)[0].strip()
             for part in cand.reason.split(";")
@@ -446,6 +548,8 @@ def _assess_single_pool(
     candidates: list[Candidate],
     catalogue: list[Maker],
     offerings_by_maker: dict[str, list[OfferingSpec]],
+    bookings_by_maker: dict[str, list[BookingSpec]] | None = None,
+    reference_date: date | None = None,
 ) -> Assessment:
     """Assess one candidate pool (supporting rate capacity, custom_est ranges, splits, and collaboration)."""
     if not candidates:
@@ -472,7 +576,14 @@ def _assess_single_pool(
 
     distinct_skills = {_norm(m.skill) for m in selected}
     if len(distinct_skills) >= 2 and not brief.divisible and (brief.quantity is None or brief.quantity <= 10):
-        return _assess_collaboration(brief, candidates, by_id, offerings_by_maker)
+        return _assess_collaboration(
+            brief,
+            candidates,
+            by_id,
+            offerings_by_maker,
+            bookings_by_maker=bookings_by_maker,
+            reference_date=reference_date,
+        )
 
     qty = brief.quantity or 1
     eligible: list[tuple[Maker, _ResolvedCapability]] = []
@@ -483,7 +594,14 @@ def _assess_single_pool(
 
     for maker in selected:
         maker_offs = offerings_by_maker.get(maker.maker_id, [])
-        matching_off = _pick_offering(maker, brief, maker_offs)
+        maker_bookings = (bookings_by_maker or {}).get(maker.maker_id, [])
+        matching_off = _pick_offering(
+            maker,
+            brief,
+            maker_offs,
+            maker_bookings=maker_bookings,
+            reference_date=reference_date,
+        )
         offered_material = (
             matching_off.material
             if matching_off is not None and matching_off.material and _material_compatible(brief.material, matching_off.material)
@@ -505,7 +623,13 @@ def _assess_single_pool(
             exclusions.append(RejectionReason(maker_id=maker.maker_id, code="UNIT_MISMATCH", reason=msg))
             continue
 
-        cap = _resolve_capability(maker, brief, offerings_by_maker)
+        cap = _resolve_capability(
+            maker,
+            brief,
+            offerings_by_maker,
+            bookings_by_maker=bookings_by_maker,
+            reference_date=reference_date,
+        )
         missing_fields: list[str] = []
         if cap.available_units is None:
             missing_fields.append("available capacity")
@@ -725,9 +849,9 @@ def _assess_single_pool(
         )
 
     if brief.divisible and any(
-        _resolve_capability(m, brief, offerings_by_maker).available_units is None
-        or _resolve_capability(m, brief, offerings_by_maker).unit_price_lkr is None
-        or _resolve_capability(m, brief, offerings_by_maker).lead_days is None
+        _resolve_capability(m, brief, offerings_by_maker, bookings_by_maker=bookings_by_maker, reference_date=reference_date).available_units is None
+        or _resolve_capability(m, brief, offerings_by_maker, bookings_by_maker=bookings_by_maker, reference_date=reference_date).unit_price_lkr is None
+        or _resolve_capability(m, brief, offerings_by_maker, bookings_by_maker=bookings_by_maker, reference_date=reference_date).lead_days is None
         for m in selected
     ):
         return Assessment(
@@ -835,11 +959,16 @@ def assess(
     *,
     offerings: list[OfferingSpec] | None = None,
     pathways: list[PathwaySpec] | None = None,
+    bookings: list[BookingSpec] | None = None,
+    reference_date: date | None = None,
 ) -> Assessment:
-    """Deterministically evaluate capacity (fixed/rate/est), lead ranges, splits, and multiple pathways."""
+    """Deterministically evaluate capacity (fixed/rate/est), booked date ranges, lead ranges, splits, and pathways."""
     offerings_by_maker: dict[str, list[OfferingSpec]] = {}
     for off in offerings or []:
         offerings_by_maker.setdefault(off.maker_id, []).append(off)
+    bookings_by_maker: dict[str, list[BookingSpec]] = {}
+    for bk in bookings or []:
+        bookings_by_maker.setdefault(bk.maker_id, []).append(bk)
 
     if not pathways or len(pathways) <= 1:
         single_pw = pathways[0] if pathways and len(pathways) == 1 else None
@@ -851,7 +980,14 @@ def assess(
             and (brief.material is None or bool(single_pw.substitutions))
             else brief
         )
-        single_res = _assess_single_pool(eval_brief, candidates, catalogue, offerings_by_maker)
+        single_res = _assess_single_pool(
+            eval_brief,
+            candidates,
+            catalogue,
+            offerings_by_maker,
+            bookings_by_maker=bookings_by_maker,
+            reference_date=reference_date,
+        )
         single_res = apply_firm_material_guard(
             brief,
             single_res,
@@ -917,7 +1053,14 @@ def assess(
                 selected_pathway_id=pw.pathway_id,
             )
         else:
-            pw_assess = _assess_single_pool(pw_brief, pw_cands, catalogue, offerings_by_maker)
+            pw_assess = _assess_single_pool(
+                pw_brief,
+                pw_cands,
+                catalogue,
+                offerings_by_maker,
+                bookings_by_maker=bookings_by_maker,
+                reference_date=reference_date,
+            )
             if pw.uncovered_skills:
                 missing_note = f"Uncovered route skill(s): {', '.join(pw.uncovered_skills)}."
                 pw_assess = pw_assess.model_copy(
@@ -983,9 +1126,19 @@ def assess_with_revision(
     *,
     offerings: list[OfferingSpec] | None = None,
     pathways: list[PathwaySpec] | None = None,
+    bookings: list[BookingSpec] | None = None,
+    reference_date: date | None = None,
 ) -> FeasibilityOutcome:
     """Assess candidates/pathways and return an explicit revision reason alongside final status."""
-    result = assess(brief, candidates, catalogue, offerings=offerings, pathways=pathways)
+    result = assess(
+        brief,
+        candidates,
+        catalogue,
+        offerings=offerings,
+        pathways=pathways,
+        bookings=bookings,
+        reference_date=reference_date,
+    )
     return FeasibilityOutcome(
         assessment=result,
         revision_reason=_derive_revision_reason(brief, result),

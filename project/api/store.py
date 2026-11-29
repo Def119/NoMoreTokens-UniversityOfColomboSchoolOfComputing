@@ -10,7 +10,9 @@ from psycopg.rows import dict_row
 
 from project.api.config import get_settings
 from project.api.schemas import (
+    BookingUpdate,
     DecisionType,
+    EnquiryAcceptCreate,
     EnquiryCreate,
     EnquiryOut,
     EnquiryReplyCreate,
@@ -28,7 +30,7 @@ from project.api.schemas import (
     ShowcaseWorkOut,
     ShowcaseWorkUpdate,
 )
-from project.contracts.models import Brief, IndexedTag, OfferingSpec
+from project.contracts.models import BookingCreate, BookingSpec, Brief, IndexedTag, OfferingSpec
 from project.discovery.indexer import reindex_work_if_stale
 
 
@@ -64,6 +66,11 @@ class MarketplaceStore(Protocol):
     def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]: ...
     def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None: ...
     def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut: ...
+    def list_active_bookings(self, maker_id: str | None = None) -> list[BookingSpec]: ...
+    def list_bookings_for_maker(self, maker_id: str) -> list[BookingSpec]: ...
+    def create_maker_booking(self, maker_id: str, payload: BookingCreate) -> BookingSpec: ...
+    def update_maker_booking(self, maker_id: str, booking_id: str, patch: BookingUpdate) -> BookingSpec: ...
+    def accept_enquiry(self, enquiry_id: str, buyer_uid: str, payload: EnquiryAcceptCreate) -> BookingSpec: ...
     def get_outcome_summary(self) -> OutcomeSummaryOut: ...
     def get_exposure_counts(self) -> dict[str, int]: ...
 
@@ -433,6 +440,7 @@ class MemoryStore:
     portfolio_tags: dict[str, IndexedTag] = field(default_factory=dict)
     requests: dict[str, RequestOut] = field(default_factory=dict)
     enquiries: dict[str, tuple[EnquiryOut, str]] = field(default_factory=dict)
+    bookings: dict[str, BookingSpec] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.portfolio_tags:
@@ -654,16 +662,35 @@ class MemoryStore:
         self.enquiries[enquiry_id] = (item, buyer_uid)
         return item
 
+    def _hydrate_enquiry(self, enquiry: EnquiryOut) -> EnquiryOut:
+        active_booking = next(
+            (
+                b
+                for b in sorted(
+                    self.bookings.values(),
+                    key=lambda item: item.created_at or datetime.min.replace(tzinfo=timezone.utc),
+                    reverse=True,
+                )
+                if b.enquiry_id == enquiry.id and b.status != "cancelled"
+            ),
+            None,
+        )
+        return enquiry.model_copy(update={"booking": active_booking})
+
     def list_enquiries_for_buyer(self, buyer_uid: str) -> list[EnquiryOut]:
-        items = [e for e, owner in self.enquiries.values() if owner == buyer_uid]
+        items = [self._hydrate_enquiry(e) for e, owner in self.enquiries.values() if owner == buyer_uid]
         return sorted(items, key=lambda e: e.created_at, reverse=True)
 
     def list_enquiries_for_maker(self, maker_id: str) -> list[EnquiryOut]:
-        items = [e for e, _ in self.enquiries.values() if e.maker_id == maker_id]
+        items = [self._hydrate_enquiry(e) for e, _ in self.enquiries.values() if e.maker_id == maker_id]
         return sorted(items, key=lambda e: e.created_at, reverse=True)
 
     def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None:
-        return self.enquiries.get(enquiry_id)
+        found = self.enquiries.get(enquiry_id)
+        if not found:
+            return None
+        enq, owner = found
+        return self._hydrate_enquiry(enq), owner
 
     def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut:
         existing, owner = self.enquiries[enquiry_id]
@@ -678,7 +705,90 @@ class MemoryStore:
             "replied_at": datetime.now(timezone.utc),
         })
         self.enquiries[enquiry_id] = (updated, owner)
+        return self._hydrate_enquiry(updated)
+
+    def list_active_bookings(self, maker_id: str | None = None) -> list[BookingSpec]:
+        active_statuses = {"accepted", "in_progress", "blocked"}
+        rows = [
+            b
+            for b in self.bookings.values()
+            if b.status in active_statuses and (maker_id is None or b.maker_id == maker_id)
+        ]
+        return sorted(rows, key=lambda b: (b.start_date, b.booking_id))
+
+    def list_bookings_for_maker(self, maker_id: str) -> list[BookingSpec]:
+        rows = [b for b in self.bookings.values() if b.maker_id == maker_id]
+        return sorted(rows, key=lambda b: (b.start_date, b.booking_id))
+
+    def create_maker_booking(self, maker_id: str, payload: BookingCreate) -> BookingSpec:
+        if payload.offering_id:
+            off = self.offerings.get(payload.offering_id)
+            if off is None or off.maker_id != maker_id:
+                raise ValueError("Referenced offering does not belong to this workshop.")
+        booking = BookingSpec(
+            booking_id=f"bk-{uuid.uuid4().hex[:10]}",
+            maker_id=maker_id,
+            offering_id=payload.offering_id,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            reserved_units=payload.reserved_units,
+            status=payload.status,
+            notes=payload.notes.strip(),
+            created_at=datetime.now(timezone.utc),
+        )
+        self.bookings[booking.booking_id] = booking
+        return booking
+
+    def update_maker_booking(self, maker_id: str, booking_id: str, patch: BookingUpdate) -> BookingSpec:
+        existing = self.bookings.get(booking_id)
+        if existing is None or existing.maker_id != maker_id:
+            raise LookupError("Booking not found.")
+        next_start = patch.start_date if patch.start_date is not None else existing.start_date
+        next_end = patch.end_date if patch.end_date is not None else existing.end_date
+        if next_end < next_start:
+            raise ValueError("end_date must be on or after start_date.")
+        updated = existing.model_copy(update={
+            "start_date": next_start,
+            "end_date": next_end,
+            "reserved_units": patch.reserved_units if patch.reserved_units is not None else existing.reserved_units,
+            "status": patch.status if patch.status is not None else existing.status,
+            "notes": patch.notes.strip() if patch.notes is not None else existing.notes,
+        })
+        self.bookings[booking_id] = updated
         return updated
+
+    def accept_enquiry(self, enquiry_id: str, buyer_uid: str, payload: EnquiryAcceptCreate) -> BookingSpec:
+        found = self.enquiries.get(enquiry_id)
+        if not found:
+            raise LookupError("Enquiry not found.")
+        enquiry, owner = found
+        if owner != buyer_uid:
+            raise PermissionError("Only the buyer who sent this enquiry can accept it.")
+        if enquiry.status != "replied":
+            raise RuntimeError("Only replied enquiries can be accepted.")
+        if any(b.enquiry_id == enquiry_id and b.status != "cancelled" for b in self.bookings.values()):
+            raise RuntimeError("This enquiry already has an active project booking.")
+        if payload.offering_id:
+            off = self.offerings.get(payload.offering_id)
+            if off is None or off.maker_id != enquiry.maker_id:
+                raise ValueError("Referenced offering does not belong to recipient maker.")
+
+        booking = BookingSpec(
+            booking_id=f"bk-{uuid.uuid4().hex[:10]}",
+            maker_id=enquiry.maker_id,
+            offering_id=payload.offering_id,
+            request_id=enquiry.request_id,
+            enquiry_id=enquiry.id,
+            buyer_uid=buyer_uid,
+            start_date=payload.start_date,
+            end_date=payload.end_date,
+            reserved_units=payload.reserved_units,
+            status="accepted",
+            notes=payload.notes.strip(),
+            created_at=datetime.now(timezone.utc),
+        )
+        self.bookings[booking.booking_id] = booking
+        return booking
 
     def get_outcome_summary(self) -> OutcomeSummaryOut:
         runs = [(r.result, r.decision) for r in self.requests.values()]
@@ -1288,7 +1398,40 @@ class PostgresStore:
         return self.get_request(request_id)  # type: ignore[return-value]
 
     @staticmethod
+    def _row_to_booking(row: dict) -> BookingSpec:
+        return BookingSpec(
+            booking_id=row["booking_id"],
+            maker_id=row["maker_id"],
+            offering_id=row["offering_id"],
+            request_id=str(row["request_id"]) if row.get("request_id") else None,
+            enquiry_id=str(row["enquiry_id"]) if row.get("enquiry_id") else None,
+            buyer_uid=row.get("buyer_uid"),
+            start_date=row["start_date"],
+            end_date=row["end_date"],
+            reserved_units=row["reserved_units"],
+            status=row["status"],
+            notes=row.get("notes") or "",
+            created_at=row.get("created_at"),
+        )
+
+    @staticmethod
     def _row_to_enquiry(row: dict) -> EnquiryOut:
+        booking = None
+        if row.get("bk_booking_id"):
+            booking = BookingSpec(
+                booking_id=row["bk_booking_id"],
+                maker_id=row["maker_id"],
+                offering_id=row.get("bk_offering_id"),
+                request_id=str(row["request_id"]) if row.get("request_id") else None,
+                enquiry_id=str(row["id"]),
+                buyer_uid=row.get("buyer_uid"),
+                start_date=row["bk_start_date"],
+                end_date=row["bk_end_date"],
+                reserved_units=row.get("bk_reserved_units") or 0,
+                status=row["bk_status"],
+                notes=row.get("bk_notes") or "",
+                created_at=row.get("bk_created_at"),
+            )
         return EnquiryOut(
             id=str(row["id"]),
             maker_id=row["maker_id"],
@@ -1306,6 +1449,7 @@ class PostgresStore:
             timing=row["timing"] or "",
             created_at=row["created_at"],
             replied_at=row["replied_at"],
+            booking=booking,
         )
 
     def create_enquiry(self, buyer_uid: str, payload: EnquiryCreate) -> EnquiryOut:
@@ -1346,10 +1490,21 @@ class PostgresStore:
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
                 f"""
-                SELECT e.*, m.display_name AS maker_name, p.title AS work_title
+                SELECT e.*, m.display_name AS maker_name, p.title AS work_title,
+                       bk.booking_id AS bk_booking_id, bk.offering_id AS bk_offering_id,
+                       bk.start_date AS bk_start_date, bk.end_date AS bk_end_date,
+                       bk.reserved_units AS bk_reserved_units, bk.status AS bk_status,
+                       bk.notes AS bk_notes, bk.created_at AS bk_created_at
                 FROM enquiries e
                 JOIN makers m ON m.id = e.maker_id
                 LEFT JOIN portfolio_items p ON p.id = e.work_id
+                LEFT JOIN LATERAL (
+                    SELECT booking_id, offering_id, start_date, end_date, reserved_units, status, notes, created_at
+                    FROM project_bookings
+                    WHERE enquiry_id = e.id AND status <> 'cancelled'
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) bk ON true
                 WHERE {where_sql}
                 ORDER BY e.created_at DESC
                 """,
@@ -1371,10 +1526,21 @@ class PostgresStore:
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
                 """
-                SELECT e.*, m.display_name AS maker_name, p.title AS work_title
+                SELECT e.*, m.display_name AS maker_name, p.title AS work_title,
+                       bk.booking_id AS bk_booking_id, bk.offering_id AS bk_offering_id,
+                       bk.start_date AS bk_start_date, bk.end_date AS bk_end_date,
+                       bk.reserved_units AS bk_reserved_units, bk.status AS bk_status,
+                       bk.notes AS bk_notes, bk.created_at AS bk_created_at
                 FROM enquiries e
                 JOIN makers m ON m.id = e.maker_id
                 LEFT JOIN portfolio_items p ON p.id = e.work_id
+                LEFT JOIN LATERAL (
+                    SELECT booking_id, offering_id, start_date, end_date, reserved_units, status, notes, created_at
+                    FROM project_bookings
+                    WHERE enquiry_id = e.id AND status <> 'cancelled'
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) bk ON true
                 WHERE e.id = %s
                 """,
                 (enq_uuid,),
@@ -1413,6 +1579,182 @@ class PostgresStore:
                 raise ValueError("Enquiry has already been replied to or does not exist.")
             conn.commit()
         return self.get_enquiry(enquiry_id)[0]  # type: ignore[index]
+
+    def list_active_bookings(self, maker_id: str | None = None) -> list[BookingSpec]:
+        with self._connect() as conn, conn.cursor() as cur:
+            if maker_id:
+                cur.execute(
+                    """
+                    SELECT booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                           start_date, end_date, reserved_units, status, notes, created_at
+                    FROM project_bookings
+                    WHERE maker_id = %s AND status IN ('accepted', 'in_progress', 'blocked')
+                    ORDER BY start_date ASC, created_at ASC
+                    """,
+                    (maker_id,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                           start_date, end_date, reserved_units, status, notes, created_at
+                    FROM project_bookings
+                    WHERE status IN ('accepted', 'in_progress', 'blocked')
+                    ORDER BY start_date ASC, created_at ASC
+                    """
+                )
+            return [self._row_to_booking(row) for row in cur.fetchall()]
+
+    def list_bookings_for_maker(self, maker_id: str) -> list[BookingSpec]:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                       start_date, end_date, reserved_units, status, notes, created_at
+                FROM project_bookings
+                WHERE maker_id = %s
+                ORDER BY start_date ASC, created_at ASC
+                """,
+                (maker_id,),
+            )
+            return [self._row_to_booking(row) for row in cur.fetchall()]
+
+    def create_maker_booking(self, maker_id: str, payload: BookingCreate) -> BookingSpec:
+        booking_id = f"bk-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn, conn.cursor() as cur:
+            if payload.offering_id:
+                cur.execute(
+                    "SELECT offering_id FROM maker_offerings WHERE offering_id = %s AND maker_id = %s",
+                    (payload.offering_id, maker_id),
+                )
+                if not cur.fetchone():
+                    raise ValueError("Referenced offering does not belong to this workshop.")
+            cur.execute(
+                """
+                INSERT INTO project_bookings (
+                    booking_id, maker_id, offering_id, start_date, end_date,
+                    reserved_units, status, notes
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                RETURNING booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                          start_date, end_date, reserved_units, status, notes, created_at
+                """,
+                (
+                    booking_id,
+                    maker_id,
+                    payload.offering_id,
+                    payload.start_date,
+                    payload.end_date,
+                    payload.reserved_units,
+                    payload.status,
+                    payload.notes.strip(),
+                ),
+            )
+            row = cur.fetchone()
+            conn.commit()
+            return self._row_to_booking(row)
+
+    def update_maker_booking(self, maker_id: str, booking_id: str, patch: BookingUpdate) -> BookingSpec:
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                       start_date, end_date, reserved_units, status, notes, created_at
+                FROM project_bookings
+                WHERE booking_id = %s AND maker_id = %s
+                """,
+                (booking_id, maker_id),
+            )
+            existing = cur.fetchone()
+            if not existing:
+                raise LookupError("Booking not found.")
+            next_start = patch.start_date if patch.start_date is not None else existing["start_date"]
+            next_end = patch.end_date if patch.end_date is not None else existing["end_date"]
+            if next_end < next_start:
+                raise ValueError("end_date must be on or after start_date.")
+            cur.execute(
+                """
+                UPDATE project_bookings
+                SET start_date = %s,
+                    end_date = %s,
+                    reserved_units = COALESCE(%s, reserved_units),
+                    status = COALESCE(%s, status),
+                    notes = COALESCE(%s, notes)
+                WHERE booking_id = %s AND maker_id = %s
+                RETURNING booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                          start_date, end_date, reserved_units, status, notes, created_at
+                """,
+                (
+                    next_start,
+                    next_end,
+                    patch.reserved_units,
+                    patch.status,
+                    patch.notes.strip() if patch.notes is not None else None,
+                    booking_id,
+                    maker_id,
+                ),
+            )
+            row = cur.fetchone()
+            conn.commit()
+            return self._row_to_booking(row)
+
+    def accept_enquiry(self, enquiry_id: str, buyer_uid: str, payload: EnquiryAcceptCreate) -> BookingSpec:
+        try:
+            enq_uuid = uuid.UUID(enquiry_id)
+        except ValueError as exc:
+            raise LookupError("Enquiry not found.") from exc
+        booking_id = f"bk-{uuid.uuid4().hex[:10]}"
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, buyer_uid, maker_id, request_id, status FROM enquiries WHERE id = %s",
+                (enq_uuid,),
+            )
+            enq = cur.fetchone()
+            if not enq:
+                raise LookupError("Enquiry not found.")
+            if enq["buyer_uid"] != buyer_uid:
+                raise PermissionError("Only the buyer who sent this enquiry can accept it.")
+            if enq["status"] != "replied":
+                raise RuntimeError("Only replied enquiries can be accepted.")
+            cur.execute(
+                "SELECT booking_id FROM project_bookings WHERE enquiry_id = %s AND status <> 'cancelled' LIMIT 1",
+                (enq_uuid,),
+            )
+            if cur.fetchone():
+                raise RuntimeError("This enquiry already has an active project booking.")
+            if payload.offering_id:
+                cur.execute(
+                    "SELECT offering_id FROM maker_offerings WHERE offering_id = %s AND maker_id = %s",
+                    (payload.offering_id, enq["maker_id"]),
+                )
+                if not cur.fetchone():
+                    raise ValueError("Referenced offering does not belong to recipient maker.")
+            cur.execute(
+                """
+                INSERT INTO project_bookings (
+                    booking_id, maker_id, offering_id, request_id, enquiry_id,
+                    buyer_uid, start_date, end_date, reserved_units, status, notes
+                )
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'accepted', %s)
+                RETURNING booking_id, maker_id, offering_id, request_id, enquiry_id, buyer_uid,
+                          start_date, end_date, reserved_units, status, notes, created_at
+                """,
+                (
+                    booking_id,
+                    enq["maker_id"],
+                    payload.offering_id,
+                    enq["request_id"],
+                    enq_uuid,
+                    buyer_uid,
+                    payload.start_date,
+                    payload.end_date,
+                    payload.reserved_units,
+                    payload.notes.strip(),
+                ),
+            )
+            row = cur.fetchone()
+            conn.commit()
+            return self._row_to_booking(row)
 
     def get_outcome_summary(self) -> OutcomeSummaryOut:
         makers = self.list_makers()

@@ -1,6 +1,50 @@
 """Shared domain types. Missing measurements are represented by None."""
+from datetime import date, datetime
 from typing import Any, Literal, Protocol
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
+
+
+BookingStatus = Literal["accepted", "in_progress", "completed", "cancelled", "blocked"]
+
+
+class BookingSpec(BaseModel):
+    """A date-range reservation or manual studio block for a workshop."""
+
+    booking_id: str
+    maker_id: str
+    offering_id: str | None = None
+    request_id: str | None = None
+    enquiry_id: str | None = None
+    buyer_uid: str | None = None
+    start_date: date
+    end_date: date
+    reserved_units: int = Field(default=0, ge=0)
+    status: BookingStatus = "accepted"
+    notes: str = ""
+    created_at: datetime | None = None
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> "BookingSpec":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date.")
+        return self
+
+
+class BookingCreate(BaseModel):
+    """Payload for a maker creating a manual block or booking."""
+
+    offering_id: str | None = None
+    start_date: date
+    end_date: date
+    reserved_units: int = Field(default=0, ge=0)
+    status: Literal["accepted", "in_progress", "blocked"] = "blocked"
+    notes: str = Field(default="", max_length=1000)
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> "BookingCreate":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date.")
+        return self
 
 
 class OfferingSpec(BaseModel):

@@ -125,11 +125,14 @@ def main() -> None:
                 offering_count = cur.fetchone()[0]
                 cur.execute("SELECT count(*) FROM portfolio_skill_tags")
                 tag_count = cur.fetchone()[0]
+                cur.execute("SELECT count(*) FROM project_bookings")
+                booking_count = cur.fetchone()[0]
                 cur.execute("SELECT count(*) FROM accounts")
                 account_count = cur.fetchone()[0]
             print(
                 f"Smoke OK: makers={maker_count}, portfolio_items={work_count}, "
-                f"maker_offerings={offering_count}, portfolio_skill_tags={tag_count}, accounts={account_count}"
+                f"maker_offerings={offering_count}, portfolio_skill_tags={tag_count}, "
+                f"project_bookings={booking_count}, accounts={account_count}"
             )
 
 

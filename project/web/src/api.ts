@@ -4,6 +4,44 @@ export type WorkKind = "Product" | "Project";
 export type EnquiryKind = "Information" | "Quotation";
 export type DecisionType = "quote_requested" | "approved";
 export type OfferingKind = "rate" | "custom_est";
+export type BookingStatus =
+  | "accepted"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "blocked";
+
+export type BookingSpec = {
+  booking_id: string;
+  maker_id: string;
+  offering_id: string | null;
+  request_id: string | null;
+  enquiry_id: string | null;
+  buyer_uid: string | null;
+  start_date: string;
+  end_date: string;
+  reserved_units: number;
+  status: BookingStatus;
+  notes: string;
+  created_at: string | null;
+};
+
+export type PublicCalendarSlot = {
+  booking_id: string;
+  maker_id: string;
+  offering_id: string | null;
+  start_date: string;
+  end_date: string;
+  reserved_units: number;
+  status: "accepted" | "in_progress" | "blocked";
+  label: string;
+};
+
+export type MakerCalendarOut = {
+  maker_id: string;
+  display_name: string;
+  bookings: PublicCalendarSlot[];
+};
 
 export type OfferingSpec = {
   offering_id: string;
@@ -207,6 +245,7 @@ export type EnquiryRecord = {
   timing: string;
   created_at: string;
   replied_at: string | null;
+  booking?: BookingSpec | null;
 };
 
 export type HealthInfo = {
@@ -476,6 +515,70 @@ export function replyToEnquiry(
   return requestJson<EnquiryRecord>(
     `/api/v1/enquiries/${encodeURIComponent(enquiryId)}/reply`,
     { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function acceptEnquiry(
+  token: string,
+  enquiryId: string,
+  payload: {
+    start_date: string;
+    end_date: string;
+    offering_id?: string | null;
+    reserved_units?: number;
+    notes?: string;
+  },
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    `/api/v1/enquiries/${encodeURIComponent(enquiryId)}/accept`,
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function fetchMakerCalendar(makerId: string): Promise<MakerCalendarOut> {
+  return requestJson<MakerCalendarOut>(
+    `/api/v1/makers/${encodeURIComponent(makerId)}/calendar`,
+  );
+}
+
+export function listMyBookings(token: string): Promise<BookingSpec[]> {
+  return requestJson<BookingSpec[]>("/api/v1/makers/me/bookings", {}, token);
+}
+
+export function createMyBooking(
+  token: string,
+  payload: {
+    offering_id?: string | null;
+    start_date: string;
+    end_date: string;
+    reserved_units?: number;
+    status?: "accepted" | "in_progress" | "blocked";
+    notes?: string;
+  },
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    "/api/v1/makers/me/bookings",
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function updateMyBooking(
+  token: string,
+  bookingId: string,
+  patch: Partial<{
+    start_date: string;
+    end_date: string;
+    reserved_units: number;
+    status: BookingStatus;
+    notes: string;
+  }>,
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    `/api/v1/makers/me/bookings/${encodeURIComponent(bookingId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
     token,
   );
 }

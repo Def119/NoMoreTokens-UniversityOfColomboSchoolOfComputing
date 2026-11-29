@@ -1,9 +1,19 @@
 """HTTP API schemas for Role A routes."""
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any, Literal
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
-from project.contracts.models import Assessment, Brief, Candidate, IndexedTag, OfferingSpec, PathwaySpec
+from project.contracts.models import (
+    Assessment,
+    BookingCreate,
+    BookingSpec,
+    BookingStatus,
+    Brief,
+    Candidate,
+    IndexedTag,
+    OfferingSpec,
+    PathwaySpec,
+)
 
 
 Role = Literal["buyer", "maker"]
@@ -211,6 +221,46 @@ class EnquiryOut(BaseModel):
     timing: str = ""
     created_at: datetime
     replied_at: datetime | None = None
+    booking: BookingSpec | None = None
+
+
+class EnquiryAcceptCreate(BaseModel):
+    start_date: date
+    end_date: date
+    offering_id: str | None = None
+    reserved_units: int = Field(default=0, ge=0)
+    notes: str = Field(default="", max_length=1000)
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> "EnquiryAcceptCreate":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date.")
+        return self
+
+
+class BookingUpdate(BaseModel):
+    start_date: date | None = None
+    end_date: date | None = None
+    reserved_units: int | None = Field(default=None, ge=0)
+    status: BookingStatus | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class PublicCalendarSlot(BaseModel):
+    booking_id: str
+    maker_id: str
+    offering_id: str | None = None
+    start_date: date
+    end_date: date
+    reserved_units: int = 0
+    status: Literal["accepted", "in_progress", "blocked"]
+    label: str
+
+
+class MakerCalendarOut(BaseModel):
+    maker_id: str
+    display_name: str
+    bookings: list[PublicCalendarSlot] = Field(default_factory=list)
 
 
 class MakerExposureOut(BaseModel):
