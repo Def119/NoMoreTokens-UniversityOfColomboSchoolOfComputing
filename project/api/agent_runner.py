@@ -56,6 +56,15 @@ def _load_assess() -> Assess | None:
         return None
 
 
+def _load_split_recheck():
+    try:
+        mod = importlib.import_module("project.discovery")
+        fn = getattr(mod, "recheck_split", None)
+        return fn if callable(fn) else None
+    except ImportError:
+        return None
+
+
 def _material_matches(brief_material: str | None, maker_material: str | None) -> bool:
     if not brief_material or not maker_material:
         return True
@@ -416,6 +425,26 @@ def run_request_pipeline(
 
     verified_candidates = _sanitize_candidates(discovery.candidates, catalogue_public, trace)
     if not verified_candidates:
+        constraint_rejected = any("excluded (" in q for q in discovery.questions)
+        if constraint_rejected:
+            trace.append("All skill-matched workshops were excluded by mandatory constraints.")
+            assessment = Assessment(
+                status="infeasible",
+                plan_type=None,
+                assignments=[],
+                indicative_total_lkr=None,
+                reasons=[q for q in discovery.questions if "excluded (" in q],
+                gaps=[],
+            )
+            return (
+                RequestRunResult(
+                    questions=[],
+                    candidates=[],
+                    assessment=assessment,
+                    mode=mode,
+                ),
+                trace,
+            )
         trace.append("Discovery requested clarifying details before proposing candidates.")
         return (
             RequestRunResult(
@@ -452,6 +481,24 @@ def run_request_pipeline(
                 else _fallback_assess(brief, verified_candidates, contract_catalogue)
             )
             trace.append(f"Final feasibility check after revision: status={assessment.status}.")
+
+    recheck_fn = _load_split_recheck()
+    if recheck_fn is not None and assessment.plan_type == "split" and assessment.assignments:
+        recheck = recheck_fn(brief, assessment.assignments, contract_catalogue, verified_candidates)
+        if recheck.approved:
+            trace.append(f"Discovery rechecked split quality and cost: {' '.join(recheck.reasons)}")
+            if recheck.warnings:
+                assessment = assessment.model_copy(update={"gaps": [*assessment.gaps, *recheck.warnings]})
+        else:
+            trace.append(f"Discovery split recheck flagged issues: {' '.join(recheck.reasons)}")
+            if assessment.status == "feasible":
+                new_status = "needs_confirmation" if recheck.combined_cost_lkr is None else "infeasible"
+                assessment = assessment.model_copy(
+                    update={
+                        "status": new_status,
+                        "reasons": [*assessment.reasons, *recheck.reasons],
+                    }
+                )
 
     return (
         RequestRunResult(
