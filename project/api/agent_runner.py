@@ -428,6 +428,7 @@ def run_request_pipeline(
     trace: list[str] = []
     contract_catalogue = to_contract_catalogue(catalogue_public)
     indexed_tags = [tag for m in catalogue_public for tag in m.indexed_tags]
+    all_offerings = [off for m in catalogue_public for off in m.offerings]
     work_kinds = {w.id: w.kind for m in catalogue_public for w in m.works}
     discover_fn = _load_discover()
     assess_fn = _load_assess()
@@ -444,6 +445,17 @@ def run_request_pipeline(
         if "exposure_counts" in params and exposure_counts is not None:
             kwargs["exposure_counts"] = exposure_counts
         return discover_fn(brief, contract_catalogue, feedback_msg, **kwargs)  # type: ignore[call-arg]
+
+    def _call_assess(cands: list[Candidate], disc: DiscoveryResult) -> Assessment:
+        if assess_fn is None:
+            return _fallback_assess(brief, cands, contract_catalogue)
+        params = inspect.signature(assess_fn).parameters
+        kwargs: dict = {}
+        if "offerings" in params and all_offerings:
+            kwargs["offerings"] = all_offerings
+        if "pathways" in params and disc.pathways:
+            kwargs["pathways"] = disc.pathways
+        return assess_fn(brief, cands, contract_catalogue, **kwargs)  # type: ignore[call-arg]
 
     discovery = _call_discover(None)
     if discover_fn is not None:
@@ -492,10 +504,7 @@ def run_request_pipeline(
             trace,
         )
 
-    if assess_fn is not None:
-        assessment = assess_fn(brief, verified_candidates, contract_catalogue)
-    else:
-        assessment = _fallback_assess(brief, verified_candidates, contract_catalogue)
+    assessment = _call_assess(verified_candidates, discovery)
     assessment = _apply_uncovered_exclusions(assessment, discovery.questions)
     trace.append(f"Feasibility returned status={assessment.status} ({assessment.plan_type or 'unassigned'}).")
 
@@ -508,11 +517,7 @@ def run_request_pipeline(
         if revised_candidates:
             discovery = revised
             verified_candidates = revised_candidates
-            assessment = (
-                assess_fn(brief, verified_candidates, contract_catalogue)
-                if assess_fn is not None
-                else _fallback_assess(brief, verified_candidates, contract_catalogue)
-            )
+            assessment = _call_assess(verified_candidates, discovery)
             assessment = _apply_uncovered_exclusions(assessment, discovery.questions)
             trace.append(f"Final feasibility check after revision: status={assessment.status}.")
 

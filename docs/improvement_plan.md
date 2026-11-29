@@ -143,10 +143,10 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Implement real `feedback`-reactive revision rules (`SHORTFALL`, `DEADLINE_EXCEEDED`, `OVER_BUDGET`).
   - **Deliverable & Gate:** Cloned-worker test passes (worker with aligned award history outranks generic metalworker); *"custom made shiny award"* returns selectable 1-, 2-, and 3-skill pathways; `"no resin"` exclusions hold.
 
-- [ ] **Step 4 — Upgrade Agent 3: Rate & `est` Capacity Solver (`project/feasibility/`)**
-  - [ ] Support `capacity_mode == "rate"` (`effective_capacity = units_per_day * deadline_days`, e.g., `100/day * 10d = 1,000`) and `capacity_mode == "custom_est"` (`lead_days_min`–`lead_days_max` ranges, setting `is_estimated=True` and reporting explicit uncertainty).
-  - [ ] Evaluate every candidate `PathwaySpec` independently so the buyer receives **multiple valid options** (e.g., *Path A: Single Acrylic Workshop — 5d est*, *Path B: Metal + Acrylic Combo — 10–14d est*) plus clear rejection reasons for infeasible options.
-  - [ ] Emit structured `RejectionReason` objects for Agent 2's bounded revision pass.
+- [x] **Step 4 — Upgrade Agent 3: Rate & `est` Capacity Solver (`project/feasibility/`)**
+  - [x] Support `capacity_mode == "rate"` (`effective_capacity = units_per_day * deadline_days`, e.g., `100/day * 10d = 1,000`) and `capacity_mode == "custom_est"` (`lead_days_min`–`lead_days_max` ranges, setting `is_estimated=True` and reporting explicit uncertainty).
+  - [x] Evaluate every candidate `PathwaySpec` independently so the buyer receives **multiple valid options** (e.g., *Path A: Single Acrylic Workshop — 5d est*, *Path B: Metal + Acrylic Combo — 10–14d est*) plus clear rejection reasons for infeasible options.
+  - [x] Emit structured `RejectionReason` objects for Agent 2's bounded revision pass.
   - **Deliverable & Gate:** Unit tests verify `100/day × 10 days = 1,000` capacity, `est` range propagation, multi-pathway evaluation, and non-fabricated `None` unknowns.
 
 - [ ] **Step 5 — Wire LangGraph `StateGraph` Orchestrator (`project/api/graph_runner.py` & `agent_runner.py`)**
