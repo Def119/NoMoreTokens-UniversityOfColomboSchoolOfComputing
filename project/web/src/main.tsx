@@ -15,10 +15,6 @@ import {
   subscribeAuth,
 } from "./firebase";
 import {
-  IconChart,
-  IconCompass,
-  IconHammer,
-  IconInbox,
   IconLogOut,
   IconUser,
   MakeWiseLogo,
@@ -217,11 +213,15 @@ function App() {
 
   return (
     <>
+      <div className="announcement-bar">
+        Colombo Artisan Collective · Verified Workshops · Direct Custom Fabrication &amp; Live Scheduling
+      </div>
+
       <header className="site-header">
         <div className="header-inner">
           <a href="#browse" className="brand-link">
-            <MakeWiseLogo size={28} />
-            <span>MakeWise</span>
+            <MakeWiseLogo size={26} />
+            <span className="brand-wordmark">MAKEWISE</span>
           </a>
 
           <nav className="header-nav" aria-label="Workspace">
@@ -230,31 +230,27 @@ function App() {
               className="nav-link"
               aria-current={isBrowseActive ? "page" : undefined}
             >
-              <IconCompass size={15} />
-              Browse makers
+              Explore Studios
             </a>
             <a
               href="#sent"
               className="nav-link"
               aria-current={isSentActive ? "page" : undefined}
             >
-              <IconInbox size={15} />
-              My enquiries
+              My Enquiries
             </a>
             <a
               href="#worker/profile"
               className="nav-link"
               aria-current={isWorkerActive ? "page" : undefined}
             >
-              <IconHammer size={15} />
-              Workshop workspace
+              Workshop Portal
             </a>
             <a
               href="#outcomes"
               className="nav-link"
               aria-current={isOutcomesActive ? "page" : undefined}
             >
-              <IconChart size={15} />
               Outcomes
             </a>
           </nav>
@@ -269,7 +265,7 @@ function App() {
         </div>
       </header>
 
-      <main>
+      <main className={route === "browse" ? "main-storefront" : undefined}>
         {authError && (
           <p role="alert" className="error-text">
             {authError}
@@ -287,15 +283,19 @@ function App() {
         )}
 
         <footer className="site-footer">
-          <div>
+          <div className="footer-brand-note">
             <span className="status-dot" aria-hidden="true" />
-            {health
-              ? `${health.storage_mode === "postgres" ? "Neon PostgreSQL" : "Local memory store"} · ${
-                  health.auth_mode === "firebase" ? "Firebase Auth" : "Local dev session"
-                } · ${health.model_provider} provider`
-              : "Connecting to MakeWise API…"}
+            <span>
+              {health
+                ? `${health.storage_mode === "postgres" ? "Neon PostgreSQL" : "Local memory store"} · ${
+                    health.auth_mode === "firebase" ? "Firebase Auth" : "Local dev session"
+                  } · ${health.model_provider} provider`
+                : "Connecting to MakeWise API…"}
+            </span>
           </div>
-          <div className="actions-row">
+          <div className="actions-row footer-links">
+            <a href="#browse">Workshop catalogue</a>
+            <span>·</span>
             <a href="#sample">Example production assessment</a>
             <span>·</span>
             <a href="#outcomes">Outcomes &amp; exposure</a>

@@ -19,7 +19,7 @@ function baseProps(size: number, props: SVGProps<SVGSVGElement>): SVGProps<SVGSV
   };
 }
 
-export function MakeWiseLogo({ size = 28, ...props }: IconProps) {
+export function MakeWiseLogo({ size = 26, ...props }: IconProps) {
   return (
     <svg
       width={size}
@@ -29,15 +29,15 @@ export function MakeWiseLogo({ size = 28, ...props }: IconProps) {
       aria-hidden="true"
       {...props}
     >
-      <rect width="32" height="32" rx="8" fill="#C2592B" />
+      <rect width="32" height="32" rx="6" fill="#130D0B" />
       <path
-        d="M8.5 22V10L16 16.5L23.5 10V22"
-        stroke="#FAF7F2"
-        strokeWidth="2.4"
+        d="M8.5 22.5V10.5L16 17L23.5 10.5V22.5"
+        stroke="#FAFAF8"
+        strokeWidth="2.1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="16" cy="22" r="1.8" fill="#FDE68A" />
+      <circle cx="16" cy="22.5" r="1.7" fill="#C2592B" />
     </svg>
   );
 }

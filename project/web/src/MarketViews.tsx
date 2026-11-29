@@ -47,7 +47,6 @@ import {
   type CalendarBookingItem,
 } from "./BookingCalendar";
 import {
-  craftAccent,
   IconAlert,
   IconArrowRight,
   IconCalendar,
@@ -66,6 +65,7 @@ import {
   IconSparkles,
 } from "./Icons";
 import { Modal, SlideDrawer, StepIndicator } from "./UiPrimitives";
+import { getMakerMedia, getWorkMedia, HERO_MEDIA } from "./workshopMedia";
 
 const money = (value: number) => "LKR " + value.toLocaleString("en-US");
 
@@ -78,12 +78,14 @@ function values(e: FormEvent<HTMLFormElement>) {
 function WorkList({
   works,
   indexedTags = [],
+  makerCraft = "",
   editable = false,
   onEditWork,
   onEnquireWork,
 }: {
   works: ShowcaseWork[];
   indexedTags?: IndexedTag[];
+  makerCraft?: string;
   editable?: boolean;
   onEditWork?: (work: ShowcaseWork) => void;
   onEnquireWork?: (work: ShowcaseWork) => void;
@@ -92,46 +94,52 @@ function WorkList({
     <div className="works">
       {works.map((w) => {
         const tag = indexedTags.find((t) => t.item_id === w.id);
+        const media = getWorkMedia(w.id, w.maker_id, makerCraft, w.title);
         return (
-          <article key={w.id}>
-            <div className="candidate-top">
-              <span className="pill pill-tag">
-                {w.kind} · <span className="mono">{w.id}</span>
-              </span>
-              <div className="actions-row">
-                {editable && onEditWork && (
-                  <button type="button" onClick={() => onEditWork(w)}>
-                    <IconEdit />
-                    Edit
-                  </button>
-                )}
-                {!editable && onEnquireWork && (
-                  <button type="button" onClick={() => onEnquireWork(w)}>
-                    Enquire
-                    <IconArrowRight size={14} />
-                  </button>
-                )}
-              </div>
+          <article key={w.id} className="work-card">
+            <div className="work-card-media">
+              <img src={media.image} alt={media.alt} />
             </div>
-            <h3 style={{ marginTop: 10 }}>{w.title}</h3>
-            <p className="muted-text">{w.description}</p>
-            {tag && (
-              <div className="tag-row" aria-label="Extracted portfolio skill tags">
-                {tag.domain && tag.domain !== "general" && (
-                  <span className="pill pill-tag">domain:{tag.domain}</span>
-                )}
-                {tag.skills.map((s) => (
-                  <span key={`sk-${s}`} className="pill pill-tag">
-                    {s}
-                  </span>
-                ))}
-                {tag.materials.map((m) => (
-                  <span key={`mat-${m}`} className="pill pill-tag">
-                    mat:{m}
-                  </span>
-                ))}
+            <div className="work-card-body">
+              <div className="candidate-top">
+                <span className="pill pill-tag">
+                  {w.kind} · <span className="mono">{w.id}</span>
+                </span>
+                <div className="actions-row">
+                  {editable && onEditWork && (
+                    <button type="button" onClick={() => onEditWork(w)}>
+                      <IconEdit />
+                      Edit
+                    </button>
+                  )}
+                  {!editable && onEnquireWork && (
+                    <button type="button" onClick={() => onEnquireWork(w)}>
+                      Enquire
+                      <IconArrowRight size={14} />
+                    </button>
+                  )}
+                </div>
               </div>
-            )}
+              <h3 style={{ marginTop: 10 }}>{w.title}</h3>
+              <p className="muted-text">{w.description}</p>
+              {tag && (
+                <div className="tag-row" aria-label="Extracted portfolio skill tags">
+                  {tag.domain && tag.domain !== "general" && (
+                    <span className="pill pill-tag">domain:{tag.domain}</span>
+                  )}
+                  {tag.skills.map((s) => (
+                    <span key={`sk-${s}`} className="pill pill-tag">
+                      {s}
+                    </span>
+                  ))}
+                  {tag.materials.map((m) => (
+                    <span key={`mat-${m}`} className="pill pill-tag">
+                      mat:{m}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
           </article>
         );
       })}
@@ -782,6 +790,7 @@ export function Buyer({
   const [makersError, setMakersError] = useState("");
   const [search, setSearch] = useState("");
   const [kind, setKind] = useState("All");
+  const [craftFilter, setCraftFilter] = useState("All");
 
   const [idea, setIdea] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -927,6 +936,25 @@ export function Buyer({
     if (!strictMaterial) chips.push("Material flexible");
     return chips;
   }, [quantity, unit, material, deadlineDays, budgetLkr, divisible, parallelStages, strictMaterial]);
+
+  const craftCategories = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const m of makers) {
+      if (!m.craft) continue;
+      counts.set(m.craft, (counts.get(m.craft) ?? 0) + 1);
+    }
+    const entries = Array.from(counts.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0]),
+    );
+    return [{ name: "All", count: makers.length }, ...entries.map(([name, count]) => ({ name, count }))];
+  }, [makers]);
+
+  const filteredMakers = useMemo(() => {
+    if (craftFilter === "All") return makers;
+    return makers.filter(
+      (m) => m.craft.toLowerCase() === craftFilter.toLowerCase(),
+    );
+  }, [makers, craftFilter]);
 
   const currentBriefPayload = (overrideIdea?: string): BriefInput => ({
     idea: (overrideIdea ?? idea).trim(),
@@ -1267,7 +1295,11 @@ export function Buyer({
     }
     if (!detailMaker) return <p role="status">Loading workshop…</p>;
 
-    const accent = craftAccent(detailMaker.craft, detailMaker.display_name);
+    const studioMedia = getMakerMedia(
+      detailMaker.id,
+      detailMaker.craft,
+      detailMaker.display_name,
+    );
 
     const openEnquiryModal = (presetKind: EnquiryKind, workId = "") => {
       setEnquiryError("");
@@ -1287,28 +1319,59 @@ export function Buyer({
           ]}
           activeIndex={2}
         />
-        <p style={{ marginBottom: 10 }}>
-          <a href="#browse">← Back to maker catalogue</a>
-        </p>
 
-        <section className="studio-hero">
-          <div className="panel-head">
-            <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-              <div className={`studio-avatar ${accent.toneClass}`}>
-                {accent.initials}
+        <section className="studio-hero studio-hero-editorial">
+          <div className="studio-hero-media">
+            <img src={studioMedia.cover} alt={studioMedia.alt} />
+            <span className="studio-media-pill">{detailMaker.craft}</span>
+          </div>
+
+          <div className="studio-hero-content">
+            <a href="#browse" className="back-link">
+              ← Back to maker catalogue
+            </a>
+
+            <div className="maker-meta" style={{ marginTop: 12 }}>
+              <span className="pill pill-tag">{detailMaker.craft}</span>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                <IconMapPin size={13} />
+                {detailMaker.locality}
+              </span>
+            </div>
+
+            <h1 className="studio-display-title">{detailMaker.display_name}</h1>
+            <p className="studio-lead-bio">{detailMaker.bio}</p>
+
+            {detailMaker.services && (
+              <p className="muted-text" style={{ margin: "0 0 14px" }}>
+                <b>Capabilities:</b> {detailMaker.services}
+              </p>
+            )}
+
+            <div className="studio-stats-strip">
+              <div className="studio-stat-item">
+                <span className="mono">{detailMaker.works.length}</span>
+                <small>Showcase {detailMaker.works.length === 1 ? "piece" : "pieces"}</small>
               </div>
-              <div>
-                <div className="maker-meta">
-                  <span className="pill pill-tag">{detailMaker.craft}</span>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                    <IconMapPin size={13} />
-                    {detailMaker.locality}
-                  </span>
-                </div>
-                <h1 style={{ margin: "4px 0 0" }}>{detailMaker.display_name}</h1>
+              <div className="studio-stat-item">
+                <span className="mono">{detailMaker.offerings?.length ?? 0}</span>
+                <small>Structured offerings</small>
+              </div>
+              <div className="studio-stat-item">
+                <span className="mono">
+                  {detailMaker.capabilities.unit_price_lkr != null
+                    ? money(detailMaker.capabilities.unit_price_lkr)
+                    : "Custom"}
+                </span>
+                <small>
+                  {detailMaker.capabilities.unit_price_lkr != null
+                    ? `Base / ${detailMaker.capabilities.unit}`
+                    : "On enquiry"}
+                </small>
               </div>
             </div>
-            <div className="actions-row">
+
+            <div className="actions-row" style={{ marginTop: 18 }}>
               <button
                 type="button"
                 className="primary"
@@ -1325,12 +1388,6 @@ export function Buyer({
               </button>
             </div>
           </div>
-          <p style={{ marginTop: 14 }}>{detailMaker.bio}</p>
-          {detailMaker.services && (
-            <p className="muted-text" style={{ marginBottom: 0 }}>
-              <b>Capabilities:</b> {detailMaker.services}
-            </p>
-          )}
         </section>
 
         <div className="studio-bento-grid">
@@ -1364,6 +1421,7 @@ export function Buyer({
           <WorkList
             works={detailMaker.works}
             indexedTags={detailMaker.indexed_tags ?? []}
+            makerCraft={detailMaker.craft}
             onEnquireWork={(work) => openEnquiryModal("Quotation", work.id)}
           />
         </section>
@@ -1466,161 +1524,175 @@ export function Buyer({
 
   return (
     <>
-      <StepIndicator
-        steps={[
-          "Describe idea",
-          "Compare pathways",
-          "Contact workshop",
-          "Schedule dates",
-        ]}
-        activeIndex={activeRequest ? 1 : 0}
-      />
+      <section className="hero-editorial">
+        <img
+          className="hero-bg-img"
+          src={HERO_MEDIA.image}
+          alt={HERO_MEDIA.alt}
+        />
+        <div className="hero-scrim" aria-hidden="true" />
 
-      <section className="hero-studio">
-        <div className="hero-head">
-          <div>
-            <span className="eyebrow">
-              <IconSparkles size={13} />
-              Colombo Craft &amp; Fabrication Directory
-            </span>
-            <h1 style={{ margin: "2px 0 6px" }}>
-              Turn a rough idea into verified workshop routes
-            </h1>
-            <p className="hero-sub">
-              Describe what you want made. MakeWise decomposes materials and skills,
-              checks live studio capacity, and connects you directly with local artisans.
-            </p>
+        <div className="hero-inner">
+          <div className="hero-head">
+            <div>
+              <span className="hero-eyebrow">
+                <IconSparkles size={13} />
+                Colombo Craft Atelier · Direct Fabrication
+              </span>
+              <h1 className="hero-display-title">
+                Bespoke objects, <em>crafted</em> by local hands.
+              </h1>
+              <p className="hero-sub">
+                Describe what you want made. MakeWise decomposes materials and
+                skills, checks live studio capacity, and routes your brief
+                directly to verified Colombo workshops.
+              </p>
+            </div>
+            {(!user || user.role !== "buyer") && (
+              <span className="hero-preview-badge">
+                Preview mode · Sign in as buyer to save plans
+              </span>
+            )}
           </div>
-          {(!user || user.role !== "buyer") && (
-            <small className="muted-text">
-              Preview mode · Sign in as a <b>buyer</b> to save plans
-            </small>
-          )}
-        </div>
 
-        <form onSubmit={handleIdeaSubmit}>
-          <div className="composer-shell">
-            <div className="composer-row">
-              <div className="composer-input-wrap">
-                <IconSparkles size={17} />
-                <input
-                  aria-label="Describe your requirement"
-                  value={idea}
-                  onChange={(e) => setIdea(e.target.value)}
-                  placeholder="Describe what you want made (e.g. a painted wooden display for my café wall)…"
-                  required
-                />
-              </div>
-              <div className="actions-row composer-actions">
-                <button
-                  type="button"
-                  onClick={() => setConstraintsModalOpen(true)}
-                >
-                  <IconSliders size={15} />
-                  Constraints
-                  {activeConstraintChips.length > 0
-                    ? ` (${activeConstraintChips.length})`
-                    : ""}
-                </button>
-                <button className="primary" disabled={requestBusy}>
-                  {requestBusy ? "Evaluating…" : "Explore possible makers"}
-                  <IconArrowRight size={15} />
-                </button>
+          <form onSubmit={handleIdeaSubmit}>
+            <div className="composer-shell">
+              <div className="composer-row">
+                <div className="composer-input-wrap">
+                  <IconSparkles size={17} />
+                  <input
+                    aria-label="Describe your requirement"
+                    value={idea}
+                    onChange={(e) => setIdea(e.target.value)}
+                    placeholder="Describe what you want made (e.g. a painted wooden display for my café wall)…"
+                    required
+                  />
+                </div>
+                <div className="actions-row composer-actions">
+                  <button
+                    type="button"
+                    onClick={() => setConstraintsModalOpen(true)}
+                  >
+                    <IconSliders size={15} />
+                    Constraints
+                    {activeConstraintChips.length > 0
+                      ? ` (${activeConstraintChips.length})`
+                      : ""}
+                  </button>
+                  <button className="primary" disabled={requestBusy}>
+                    {requestBusy ? "Evaluating…" : "Explore possible makers"}
+                    <IconArrowRight size={15} />
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        </form>
+          </form>
 
-        <div className="chip-row" style={{ marginTop: 14 }}>
-          <small className="muted-text">Try a scenario:</small>
-          <button
-            type="button"
-            className="chip-btn"
-            onClick={() => {
-              setIdea("I want a painted wooden display for my café wall");
-              setQuantity("");
-              setUnit("");
-              setMaterial("");
-              setDeadlineDays("");
-              setBudgetLkr("");
-              setDivisible(false);
-              setParallelStages(false);
-              setStrictMaterial(true);
-            }}
-          >
-            Café wall commission
-          </button>
-          <button
-            type="button"
-            className="chip-btn"
-            onClick={() => {
-              setIdea("200 plain cotton bags");
-              setQuantity("200");
-              setUnit("bag");
-              setMaterial("cotton");
-              setDeadlineDays("14");
-              setBudgetLkr("140000");
-              setDivisible(true);
-              setParallelStages(false);
-              setStrictMaterial(true);
-            }}
-          >
-            200 bags · 14d (split)
-          </button>
-          <button
-            type="button"
-            className="chip-btn"
-            onClick={() => {
-              setIdea("I want a custom made shiny award, no resin");
-              setQuantity("");
-              setUnit("");
-              setMaterial("");
-              setDeadlineDays("15");
-              setBudgetLkr("50000");
-              setDivisible(false);
-              setParallelStages(false);
-              setStrictMaterial(true);
-            }}
-          >
-            Custom shiny award (pathways)
-          </button>
-          <button
-            type="button"
-            className="chip-btn"
-            onClick={() => {
-              setIdea("200 plain cotton bags");
-              setQuantity("200");
-              setUnit("bag");
-              setMaterial("cotton");
-              setDeadlineDays("2");
-              setBudgetLkr("140000");
-              setDivisible(true);
-              setParallelStages(false);
-              setStrictMaterial(true);
-            }}
-          >
-            200 bags · 2d (infeasible)
-          </button>
+          <div className="chip-row hero-scenarios">
+            <small className="hero-chip-label">Try a scenario:</small>
+            <button
+              type="button"
+              className="chip-btn hero-chip-btn"
+              onClick={() => {
+                setIdea("I want a painted wooden display for my café wall");
+                setQuantity("");
+                setUnit("");
+                setMaterial("");
+                setDeadlineDays("");
+                setBudgetLkr("");
+                setDivisible(false);
+                setParallelStages(false);
+                setStrictMaterial(true);
+              }}
+            >
+              Café wall commission
+            </button>
+            <button
+              type="button"
+              className="chip-btn hero-chip-btn"
+              onClick={() => {
+                setIdea("200 plain cotton bags");
+                setQuantity("200");
+                setUnit("bag");
+                setMaterial("cotton");
+                setDeadlineDays("14");
+                setBudgetLkr("140000");
+                setDivisible(true);
+                setParallelStages(false);
+                setStrictMaterial(true);
+              }}
+            >
+              200 bags · 14d (split)
+            </button>
+            <button
+              type="button"
+              className="chip-btn hero-chip-btn"
+              onClick={() => {
+                setIdea("I want a custom made shiny award, no resin");
+                setQuantity("");
+                setUnit("");
+                setMaterial("");
+                setDeadlineDays("15");
+                setBudgetLkr("50000");
+                setDivisible(false);
+                setParallelStages(false);
+                setStrictMaterial(true);
+              }}
+            >
+              Custom shiny award (pathways)
+            </button>
+            <button
+              type="button"
+              className="chip-btn hero-chip-btn"
+              onClick={() => {
+                setIdea("200 plain cotton bags");
+                setQuantity("200");
+                setUnit("bag");
+                setMaterial("cotton");
+                setDeadlineDays("2");
+                setBudgetLkr("140000");
+                setDivisible(true);
+                setParallelStages(false);
+                setStrictMaterial(true);
+              }}
+            >
+              200 bags · 2d (infeasible)
+            </button>
+          </div>
+
+          {activeConstraintChips.length > 0 && (
+            <div className="chip-row" style={{ marginTop: 10 }}>
+              <small className="hero-chip-label">Active constraints:</small>
+              {activeConstraintChips.map((chip) => (
+                <span key={chip} className="constraint-chip hero-constraint-chip">
+                  {chip}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
+      </section>
 
-        {activeConstraintChips.length > 0 && (
-          <div className="chip-row" style={{ marginTop: 10 }}>
-            <small className="muted-text">Active constraints:</small>
-            {activeConstraintChips.map((chip) => (
-              <span key={chip} className="constraint-chip">
-                {chip}
-              </span>
-            ))}
-          </div>
-        )}
+      <div className="step-strip">
+        <StepIndicator
+          steps={[
+            "Describe idea",
+            "Compare pathways",
+            "Contact workshop",
+            "Schedule dates",
+          ]}
+          activeIndex={activeRequest ? 1 : 0}
+        />
+      </div>
 
-        {requestError && (
-          <p role="alert" className="error-text" style={{ marginTop: 12 }}>
-            {requestError}
-          </p>
-        )}
+      {requestError && (
+        <p role="alert" className="error-text" style={{ marginTop: 12 }}>
+          {requestError}
+        </p>
+      )}
 
-        {activeRequest && (
+      {activeRequest && (
+        <section className="assessment-section">
           <RequestAssessmentPanel
             key={
               activeRequest.id ??
@@ -1634,14 +1706,14 @@ export function Buyer({
             onOpenRefineModal={() => setConstraintsModalOpen(true)}
             onSelectMaker={() => {}}
           />
-        )}
-      </section>
+        </section>
+      )}
 
       <div className="catalogue-toolbar">
         <div>
           <span className="eyebrow">Verified Studios</span>
-          <h2 style={{ margin: 0 }}>
-            Local workshops ({makers.length})
+          <h2 className="catalogue-heading">
+            Curated Colombo workshops ({filteredMakers.length})
           </h2>
         </div>
 
@@ -1672,23 +1744,51 @@ export function Buyer({
         </div>
       </div>
 
+      {craftCategories.length > 1 && (
+        <div className="craft-tabs" role="tablist" aria-label="Filter by craft discipline">
+          {craftCategories.map((cat) => (
+            <button
+              key={cat.name}
+              type="button"
+              role="tab"
+              aria-selected={craftFilter === cat.name}
+              className={`craft-tab ${craftFilter === cat.name ? "is-active" : ""}`}
+              onClick={() => setCraftFilter(cat.name)}
+            >
+              <span>{cat.name}</span>
+              <span className="craft-tab-count">{cat.count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {makersError && (
         <p role="alert" className="error-text">
           {makersError}
         </p>
       )}
       {makersLoading && <p role="status">Loading workshops…</p>}
-      {!makersLoading && !makersError && makers.length === 0 && (
+      {!makersLoading && !makersError && filteredMakers.length === 0 && (
         <section>
           <p className="muted-text">
-            No matching workshops or work items. Try clearing your search or switching work type.
+            No matching workshops or work items. Try clearing your search,
+            choosing another craft discipline, or switching work type.
           </p>
+          {craftFilter !== "All" && (
+            <button
+              type="button"
+              onClick={() => setCraftFilter("All")}
+              style={{ marginTop: 8 }}
+            >
+              Show all crafts
+            </button>
+          )}
         </section>
       )}
 
       <div className="catalogue-grid">
-        {makers.map((m) => {
-          const accent = craftAccent(m.craft, m.display_name);
+        {filteredMakers.map((m) => {
+          const media = getMakerMedia(m.id, m.craft, m.display_name);
           const primaryOffering = m.offerings?.[0];
           const priceLabel =
             primaryOffering?.unit_price_lkr != null
@@ -1698,28 +1798,41 @@ export function Buyer({
                 : "Quote on enquiry";
 
           return (
-            <article key={m.id} className={`maker-card ${accent.toneClass}`}>
-              <div>
-                <div className="maker-card-head">
-                  <div className={`studio-avatar ${accent.toneClass}`}>
-                    {accent.initials}
-                  </div>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="maker-meta">
-                      <span className="pill pill-tag">{m.craft}</span>
-                      <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
-                        <IconMapPin size={12} />
-                        {m.locality}
-                      </span>
-                    </div>
-                    <h3 className="maker-card-title">
-                      <a href={"#maker/" + m.id}>{m.display_name}</a>
-                    </h3>
-                  </div>
+            <article key={m.id} className="maker-card">
+              <a
+                href={"#maker/" + m.id}
+                className="maker-card-media"
+                aria-label={`Open ${m.display_name}`}
+              >
+                <img
+                  className="maker-img-primary"
+                  src={media.cover}
+                  alt={media.alt}
+                />
+                <img
+                  className="maker-img-hover"
+                  src={media.hover}
+                  alt=""
+                  aria-hidden="true"
+                />
+                <span className="card-craft-badge">{m.craft}</span>
+              </a>
+
+              <div className="maker-card-body">
+                <div className="maker-card-meta-row">
+                  <span className="maker-locality">
+                    <IconMapPin size={12} />
+                    {m.locality}
+                  </span>
+                  <span className="mono maker-price">{priceLabel}</span>
                 </div>
-                <p className="muted-text" style={{ marginTop: 10, marginBottom: 10 }}>
-                  {m.bio}
-                </p>
+
+                <h3 className="maker-card-title">
+                  <a href={"#maker/" + m.id}>{m.display_name}</a>
+                </h3>
+
+                <p className="maker-card-bio">{m.bio}</p>
+
                 {m.works.length > 0 && (
                   <ul className="maker-works-preview">
                     {m.works.slice(0, 3).map((w) => (
@@ -1729,15 +1842,16 @@ export function Buyer({
                     ))}
                   </ul>
                 )}
-              </div>
 
-              <div className="maker-card-foot">
-                <span className="mono" style={{ fontWeight: 600, color: "var(--ink)" }}>
-                  {priceLabel}
-                </span>
-                <a href={"#maker/" + m.id}>
-                  View studio &amp; calendar →
-                </a>
+                <div className="maker-card-foot">
+                  <span className="muted-text" style={{ fontSize: 12.5 }}>
+                    {m.works.length} showcase{" "}
+                    {m.works.length === 1 ? "piece" : "pieces"}
+                  </span>
+                  <a href={"#maker/" + m.id} className="studio-link">
+                    View studio <IconArrowRight size={14} />
+                  </a>
+                </div>
               </div>
             </article>
           );
@@ -2118,6 +2232,7 @@ export function Worker({
               <WorkList
                 works={maker.works}
                 indexedTags={maker.indexed_tags ?? []}
+                makerCraft={maker.craft}
                 editable
                 onEditWork={(work) => {
                   setError("");
