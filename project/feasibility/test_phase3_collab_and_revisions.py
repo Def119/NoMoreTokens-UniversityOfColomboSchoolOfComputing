@@ -28,8 +28,17 @@ def test_complementary_craft_sequence_and_timing_checks():
         Candidate(maker_id="wood", evidence_ids=["shelf"], reason="Woodworking: Café wall shelving", missing=[]),
         Candidate(maker_id="cast", evidence_ids=["inlay"], reason="Resin casting: Translucent river inlay", missing=[]),
     ]
-    ok = assess(
+    # 10 + 10 + 14 = 34d sequential exceeds 14d deadline -> must fail DEADLINE_EXCEEDED
+    too_short = assess(
         Brief(idea="Steel wood and resin sculpture", deadline_days=14, budget_lkr=60000),
+        cands,
+        makers,
+    )
+    assert too_short.status == "infeasible"
+    assert any(e.code == "DEADLINE_EXCEEDED" for e in too_short.exclusions)
+
+    ok = assess(
+        Brief(idea="Steel wood and resin sculpture", deadline_days=35, budget_lkr=60000),
         cands,
         makers,
     )
@@ -53,11 +62,10 @@ def test_complementary_craft_sequence_and_timing_checks():
     assert "paint" in cap_fail.reasons[0]
 
 
-def test_evaluation_suite_has_24_cases_and_rule_baseline_runs_cleanly():
+def test_evaluation_suite_has_30_cases_and_rule_baseline_runs_cleanly():
     suite = build_evaluation_suite()
-    assert 20 <= len(suite) <= 30
-    assert len(suite) == 24
-    assert len({c.case_id for c in suite}) == 24
+    assert len(suite) == 30
+    assert len({c.case_id for c in suite}) == 30
 
     for case in suite:
         cands, assessment, revs = run_rule_baseline(case.brief, case.catalogue)

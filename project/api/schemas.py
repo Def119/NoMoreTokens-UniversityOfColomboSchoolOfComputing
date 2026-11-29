@@ -1,9 +1,19 @@
 """HTTP API schemas for Role A routes."""
-from datetime import datetime
-from typing import Literal
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+from datetime import date, datetime
+from typing import Any, Literal
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, model_validator
 
-from project.contracts.models import Assessment, Brief, Candidate
+from project.contracts.models import (
+    Assessment,
+    BookingCreate,
+    BookingSpec,
+    BookingStatus,
+    Brief,
+    Candidate,
+    IndexedTag,
+    OfferingSpec,
+    PathwaySpec,
+)
 
 
 Role = Literal["buyer", "maker"]
@@ -43,6 +53,46 @@ class ShowcaseWorkCreate(BaseModel):
     description: str = Field(min_length=1, max_length=2000)
 
 
+class ShowcaseWorkUpdate(BaseModel):
+    kind: WorkKind | None = None
+    title: str | None = Field(default=None, min_length=1, max_length=160)
+    description: str | None = Field(default=None, min_length=1, max_length=2000)
+
+
+class OfferingCreate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+    offering_kind: Literal["rate", "custom_est"]
+    skill: str = Field(min_length=1, max_length=80)
+    material: str | None = Field(default=None, max_length=80)
+    unit: str = Field(default="piece", min_length=1, max_length=40)
+    daily_rate: int | None = Field(default=None, gt=0)
+    available_units: int | None = Field(default=None, ge=0)
+    booked_days: int = Field(default=0, ge=0)
+    booked_units: int = Field(default=0, ge=0)
+    capacity_confirmed: bool = True
+    lead_days_min: int | None = Field(default=None, ge=0)
+    lead_days_max: int | None = Field(default=None, ge=0)
+    unit_price_lkr: int | None = Field(default=None, ge=0)
+    est_note: str | None = Field(default=None, max_length=500)
+
+
+class OfferingUpdate(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=160)
+    offering_kind: Literal["rate", "custom_est"] | None = None
+    skill: str | None = Field(default=None, min_length=1, max_length=80)
+    material: str | None = Field(default=None, max_length=80)
+    unit: str | None = Field(default=None, min_length=1, max_length=40)
+    daily_rate: int | None = Field(default=None, gt=0)
+    available_units: int | None = Field(default=None, ge=0)
+    booked_days: int | None = Field(default=None, ge=0)
+    booked_units: int | None = Field(default=None, ge=0)
+    capacity_confirmed: bool | None = None
+    lead_days_min: int | None = Field(default=None, ge=0)
+    lead_days_max: int | None = Field(default=None, ge=0)
+    unit_price_lkr: int | None = Field(default=None, ge=0)
+    est_note: str | None = Field(default=None, max_length=500)
+
+
 class MakerCapabilities(BaseModel):
     skill: str = ""
     material: str | None = None
@@ -61,6 +111,8 @@ class MakerPublicOut(BaseModel):
     bio: str
     capabilities: MakerCapabilities = Field(default_factory=MakerCapabilities)
     works: list[ShowcaseWorkOut] = Field(default_factory=list)
+    offerings: list[OfferingSpec] = Field(default_factory=list)
+    indexed_tags: list[IndexedTag] = Field(default_factory=list)
 
 
 class MakerProfileUpdate(BaseModel):
@@ -94,6 +146,11 @@ class RequestRunResult(BaseModel):
     candidates: list[Candidate] = Field(default_factory=list)
     assessment: Assessment | None = None
     mode: str = "fixture"
+    pathways: list[PathwaySpec] = Field(default_factory=list)
+    decomposed_skills: list[str] = Field(default_factory=list)
+    uncovered_tasks: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
+    agent_messages: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class RequestOut(BaseModel):
@@ -164,6 +221,46 @@ class EnquiryOut(BaseModel):
     timing: str = ""
     created_at: datetime
     replied_at: datetime | None = None
+    booking: BookingSpec | None = None
+
+
+class EnquiryAcceptCreate(BaseModel):
+    start_date: date
+    end_date: date
+    offering_id: str | None = None
+    reserved_units: int = Field(default=0, ge=0)
+    notes: str = Field(default="", max_length=1000)
+
+    @model_validator(mode="after")
+    def _validate_dates(self) -> "EnquiryAcceptCreate":
+        if self.end_date < self.start_date:
+            raise ValueError("end_date must be on or after start_date.")
+        return self
+
+
+class BookingUpdate(BaseModel):
+    start_date: date | None = None
+    end_date: date | None = None
+    reserved_units: int | None = Field(default=None, ge=0)
+    status: BookingStatus | None = None
+    notes: str | None = Field(default=None, max_length=1000)
+
+
+class PublicCalendarSlot(BaseModel):
+    booking_id: str
+    maker_id: str
+    offering_id: str | None = None
+    start_date: date
+    end_date: date
+    reserved_units: int = 0
+    status: Literal["accepted", "in_progress", "blocked"]
+    label: str
+
+
+class MakerCalendarOut(BaseModel):
+    maker_id: str
+    display_name: str
+    bookings: list[PublicCalendarSlot] = Field(default_factory=list)
 
 
 class MakerExposureOut(BaseModel):
@@ -185,4 +282,6 @@ class OutcomeSummaryOut(BaseModel):
     simulated_approved: int = 0
     enquiries_sent: int = 0
     enquiries_replied: int = 0
+    estimated_count: int = 0
+    confirmed_count: int = 0
     maker_exposure: list[MakerExposureOut] = Field(default_factory=list)

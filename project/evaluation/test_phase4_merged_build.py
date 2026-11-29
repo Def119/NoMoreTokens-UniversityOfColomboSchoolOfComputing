@@ -51,7 +51,7 @@ def test_frozen_snapshot_exists_and_matches_current_catalogue_and_cases():
     loaded = load_frozen_snapshot()
     fresh = build_frozen_snapshot()
     assert len(loaded.catalogue) == 14
-    assert len(loaded.cases) == 24
+    assert len(loaded.cases) == 30
     assert loaded.content_sha256 == _compute_digest(loaded.catalogue, loaded.cases)
     assert loaded.content_sha256 == fresh.content_sha256
 
@@ -82,8 +82,16 @@ def test_merged_build_compatible_and_rejected_plans_end_to_end():
         assert split_res.assessment.indicative_total_lkr == 132400
         assert any("rechecked split quality and cost" in line.lower() for line in split_trace)
 
-        collab_res, _ = run_request_pipeline(
+        collab_too_tight, _ = run_request_pipeline(
             Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=14, budget_lkr=60000),
+            public_catalogue,
+        )
+        assert collab_too_tight.assessment is not None
+        assert collab_too_tight.assessment.status == "infeasible"
+        assert any(e.code == "DEADLINE_EXCEEDED" for e in collab_too_tight.assessment.exclusions)
+
+        collab_res, _ = run_request_pipeline(
+            Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=35, budget_lkr=60000),
             public_catalogue,
         )
         assert collab_res.assessment is not None
@@ -138,11 +146,11 @@ def test_merged_build_compatible_and_rejected_plans_end_to_end():
         assert vague.questions
 
 
-def test_merged_comparison_runner_on_frozen_24_cases():
+def test_merged_comparison_runner_on_frozen_30_cases():
     snapshot = load_frozen_snapshot()
     with patch.dict("os.environ", {"MODEL_PROVIDER": "fixture"}):
         report = run_comparison(snapshot.cases, model_mode="fixture")
     two_agent = next(m for m in report.metrics if m.approach == "two_agent")
-    assert two_agent.total_cases == 24
-    assert two_agent.correct_status_count == 24
+    assert two_agent.total_cases == 30
+    assert two_agent.correct_status_count == 30
     assert two_agent.feasible_fulfilment_rate == 1.0

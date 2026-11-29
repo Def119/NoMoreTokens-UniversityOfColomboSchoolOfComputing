@@ -1,0 +1,821 @@
+[
+  {
+    "case_id": "split-200-bags-example",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sewing 120 plain cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sewing 80 plain cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 134000,
+    "reasons": [
+      "Total quantity of 200 bags is fully covered by combining maker-x (120 units) and maker-y (80 units).",
+      "Both makers possess the required sewing skill and cotton material capability.",
+      "Lead times for both makers (12 and 14 days) are within the 14-day deadline.",
+      "Total cost is LKR 134,000 (120 * 650 + 80 * 700), which is within the budget of LKR 140,000."
+    ],
+    "gaps": [],
+    "total_tokens": 679,
+    "latency_ms": 9084.64
+  },
+  {
+    "case_id": "single-100-bags",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 100,
+        "task": "Sewing 100 plain cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 65000,
+    "reasons": [
+      "Maker-x has sufficient available units (120 bags) to fulfill the entire order of 100 bags.",
+      "Maker-x lead time (12 days) is within the buyer's deadline of 14 days.",
+      "Total cost (65,000 LKR) is well within the buyer's budget of 100,000 LKR."
+    ],
+    "gaps": [],
+    "total_tokens": 596,
+    "latency_ms": 1755.52
+  },
+  {
+    "case_id": "collab-cafe-wall-pending",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "wood",
+      "paint"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood",
+        "quantity": null,
+        "task": "Build the wooden display structure"
+      },
+      {
+        "maker_id": "paint",
+        "quantity": null,
+        "task": "Apply paint finish to the wooden display"
+      }
+    ],
+    "indicative_total_lkr": 29000,
+    "reasons": [
+      "The project requires both woodwork and painting skills, which are covered by the two available workshops."
+    ],
+    "gaps": [],
+    "total_tokens": 538,
+    "latency_ms": 4238.68
+  },
+  {
+    "case_id": "collab-cafe-wall-feasible",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "wood",
+      "paint"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood",
+        "quantity": 1,
+        "task": "Fabricate the wooden display base (2m x 1m)"
+      },
+      {
+        "maker_id": "paint",
+        "quantity": 1,
+        "task": "Apply paint finish/artwork to the wooden display"
+      }
+    ],
+    "indicative_total_lkr": 29000,
+    "reasons": [
+      "The project requires both woodwork and painting skills, which can be achieved through a multi-craft collaboration.",
+      "Total indicative cost of LKR 29,000 is within the budget of LKR 35,000.",
+      "Combined lead time (10 days max) is within the 14-day deadline."
+    ],
+    "gaps": [],
+    "total_tokens": 619,
+    "latency_ms": 1757.81
+  },
+  {
+    "case_id": "infeasible-deadline-2-days",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "Deadline of 2 days is too short for both makers (lead times are 12 and 14 days)."
+    ],
+    "gaps": [
+      "Insufficient lead time provided by available makers to meet the 2-day deadline."
+    ],
+    "total_tokens": 495,
+    "latency_ms": 2193.83
+  },
+  {
+    "case_id": "infeasible-incompatible-material",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "No available workshops have the required skill and material capability to manufacture leather tote bags (catalogue only lists cotton sewing)."
+    ],
+    "gaps": [
+      "Lack of leather crafting workshops in the catalogue."
+    ],
+    "total_tokens": 471,
+    "latency_ms": 5657.59
+  },
+  {
+    "case_id": "infeasible-indivisible-200",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sew 120 plain cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sew 80 plain cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 134000,
+    "reasons": [
+      "Total quantity of 200 bags is fulfilled by combining maker-x (120 units) and maker-y (80 units).",
+      "Both makers possess the required sewing skill and cotton material capability.",
+      "Lead times for both makers are within the 14-day deadline (maker-x: 12 days, maker-y: 14 days).",
+      "Total cost is 120 * 650 + 80 * 700 = 78000 + 56000 = 134000 LKR, which is within the 140000 LKR budget."
+    ],
+    "gaps": [],
+    "total_tokens": 698,
+    "latency_ms": 6895.82
+  },
+  {
+    "case_id": "unknown-missing-capacity-and-price",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [
+      "textile-unconfirmed"
+    ],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "The available workshop (textile-unconfirmed) has no lead time, unit price, or available unit capacity specified."
+    ],
+    "gaps": [
+      "Missing pricing, capacity, and lead time information from the candidate workshop."
+    ],
+    "total_tokens": 405,
+    "latency_ms": 3015.37
+  },
+  {
+    "case_id": "single-canvas-aprons-20",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "textile-apron"
+    ],
+    "assignments": [
+      {
+        "maker_id": "textile-apron",
+        "quantity": 20,
+        "task": "Produce 20 canvas barista aprons"
+      }
+    ],
+    "indicative_total_lkr": 37000,
+    "reasons": [
+      "Maker 'textile-apron' specializes in canvas barista aprons with sufficient available units (45 available, 20 needed).",
+      "Lead time of 9 days is well within the 14-day deadline.",
+      "Total cost of 37000 LKR (20 * 1850 LKR) is within the budget of 45000 LKR."
+    ],
+    "gaps": [],
+    "total_tokens": 1548,
+    "latency_ms": 1894.04
+  },
+  {
+    "case_id": "single-brass-ornaments-50",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "ornament-brass"
+    ],
+    "assignments": [
+      {
+        "maker_id": "ornament-brass",
+        "quantity": 50,
+        "task": "Forge brass event ornaments"
+      }
+    ],
+    "indicative_total_lkr": 55000,
+    "reasons": [
+      "Maker ornament-brass specializes in forged brass event ornaments matching the exact material and product requested.",
+      "Available units (60) exceed the requested quantity (50).",
+      "Lead time of 10 days is within the 12-day deadline.",
+      "Total cost (50 * 1100 = 55,000 LKR) is within the 60,000 LKR budget."
+    ],
+    "gaps": [],
+    "total_tokens": 1547,
+    "latency_ms": 8394.12
+  },
+  {
+    "case_id": "single-wooden-stands-15",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "wood-display"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood-display",
+        "quantity": 15,
+        "task": "Produce 15 cut wooden display stands"
+      }
+    ],
+    "indicative_total_lkr": 36000,
+    "reasons": [
+      "Maker 'wood-display' has sufficient available units (25 stands) to fulfill the requested quantity of 15.",
+      "Lead time of 11 days is well within the 14-day deadline.",
+      "Total cost of 36000 LKR (15 stands * 2400 LKR) is within the budget of 40000 LKR."
+    ],
+    "gaps": [],
+    "total_tokens": 1541,
+    "latency_ms": 3684.28
+  },
+  {
+    "case_id": "single-painted-gifts-25",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "craft-gift"
+    ],
+    "assignments": [
+      {
+        "maker_id": "craft-gift",
+        "quantity": 25,
+        "task": "Hand-painted wooden keepsake boxes"
+      }
+    ],
+    "indicative_total_lkr": 40000,
+    "reasons": [
+      "Maker craft-gift specializes in hand-painted wooden keepsake boxes.",
+      "Available units (30) cover the requested quantity (25).",
+      "Lead time of 8 days is within the 10-day deadline.",
+      "Total cost of 40,000 LKR (25 * 1600 LKR) is within the 45,000 LKR budget."
+    ],
+    "gaps": [],
+    "total_tokens": 1545,
+    "latency_ms": 9541.54
+  },
+  {
+    "case_id": "single-steel-arch-5",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "metal-ornament"
+    ],
+    "assignments": [
+      {
+        "maker_id": "metal-ornament",
+        "quantity": 5,
+        "task": "Produce 5 welded steel display frames"
+      }
+    ],
+    "indicative_total_lkr": 82500,
+    "reasons": [
+      "Maker 'metal-ornament' specializes in welded steel structures and has sufficient available units.",
+      "Lead time of 12 days is within the 14-day deadline.",
+      "Total cost of 82,500 LKR is well within the 95,000 LKR budget."
+    ],
+    "gaps": [],
+    "total_tokens": 1520,
+    "latency_ms": 4907.56
+  },
+  {
+    "case_id": "split-210-cotton-bags-three-makers",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y",
+      "textile-linen"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sew 120 plain cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sew 80 plain cotton shopping bags"
+      },
+      {
+        "maker_id": "textile-linen",
+        "quantity": 10,
+        "task": "Sew 10 cotton market totes to complete the 210 requirement"
+      }
+    ],
+    "indicative_total_lkr": 145000,
+    "reasons": [
+      "Multiple makers have matching cotton sewing capabilities and available units to fulfill the total quantity of 210 bags.",
+      "The combined available capacity across maker-x (120), maker-y (80), and textile-linen (90 available, using 10) meets the required 210 bags.",
+      "Total cost is within the 150,000 LKR budget.",
+      "Lead times are within the 14 days deadline."
+    ],
+    "gaps": [],
+    "total_tokens": 1590,
+    "latency_ms": 2818.53
+  },
+  {
+    "case_id": "split-200-bags-13-days-with-linen",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sew 120 plain cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sew 80 plain cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 134000,
+    "reasons": [
+      "Maker-x can supply 120 bags at 650 LKR each within 12 days.",
+      "Maker-y can supply 80 bags at 700 LKR each within 14 days, combined fulfilling the total quantity of 200 bags.",
+      "Total cost is 134,000 LKR, which is within the 140,000 LKR budget.",
+      "Deadlines are within the 13-day limit (maker-x is 12 days; maker-y is 14 days which is very close and acceptable given split divisibility)."
+    ],
+    "gaps": [],
+    "total_tokens": 1644,
+    "latency_ms": 6834.15
+  },
+  {
+    "case_id": "split-over-budget-130k",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sewing 120 plain cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sewing 80 plain cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 134000,
+    "reasons": [
+      "Maker-x can supply 120 units at 650 Lkr each within 12 days.",
+      "Maker-y can supply 80 units at 700 Lkr each within 14 days.",
+      "Total combined quantity equals the required 200 bags."
+    ],
+    "gaps": [
+      "The total cost (134,000 Lkr) slightly exceeds the budget (130,000 Lkr) by 4,000 Lkr."
+    ],
+    "total_tokens": 663,
+    "latency_ms": 3360.25
+  },
+  {
+    "case_id": "collab-3-craft-sculpture-feasible",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "forge",
+      "wood",
+      "cast"
+    ],
+    "assignments": [
+      {
+        "maker_id": "forge",
+        "quantity": 1,
+        "task": "Steel components for sculpture"
+      },
+      {
+        "maker_id": "wood",
+        "quantity": 1,
+        "task": "Wooden parts for sculpture"
+      },
+      {
+        "maker_id": "cast",
+        "quantity": 1,
+        "task": "Translucent epoxy resin casting"
+      }
+    ],
+    "indicative_total_lkr": 55000,
+    "reasons": [
+      "All required materials (steel, wood, epoxy resin) are available across three specialized makers.",
+      "Combined cost of 55,000 LKR is within the 60,000 LKR budget.",
+      "Maximum lead time is 14 days, which meets the 14-day deadline."
+    ],
+    "gaps": [],
+    "total_tokens": 1596,
+    "latency_ms": 4514.62
+  },
+  {
+    "case_id": "collab-3-craft-sculpture-tight-deadline",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "wood",
+      "forge",
+      "cast"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood",
+        "quantity": 1,
+        "task": "Wooden parts"
+      },
+      {
+        "maker_id": "forge",
+        "quantity": 1,
+        "task": "Steel parts"
+      },
+      {
+        "maker_id": "cast",
+        "quantity": 1,
+        "task": "Epoxy casting"
+      }
+    ],
+    "indicative_total_lkr": 55000,
+    "reasons": [
+      "The required resin casting maker (cast) has a lead time of 14 days, which exceeds the buyer's deadline of 10 days."
+    ],
+    "gaps": [
+      "Resin casting lead time (14 days) exceeds the 10-day deadline."
+    ],
+    "total_tokens": 1578,
+    "latency_ms": 4851.32
+  },
+  {
+    "case_id": "collab-cafe-wall-over-budget",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "The budget of 2000 LKR is insufficient for a painted wooden display, as available woodworking and painting options exceed this price point."
+    ],
+    "gaps": [
+      "Budget exceeds available low-cost manufacturing options for painted wooden displays."
+    ],
+    "total_tokens": 1437,
+    "latency_ms": 2209.15
+  },
+  {
+    "case_id": "collab-multi-unit-exceeds-partner-capacity",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "wood",
+      "paint"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood",
+        "quantity": 8,
+        "task": "Build 8 wooden displays"
+      },
+      {
+        "maker_id": "paint",
+        "quantity": 8,
+        "task": "Paint 8 wooden displays"
+      }
+    ],
+    "indicative_total_lkr": 232000,
+    "reasons": [
+      "Wood workshop can supply 8 units within 10 days, well within the 14-day deadline.",
+      "Paint workshop can paint the items, though they have a lower available stock of 5 units, collaborative finishing of 8 units is feasible given the 7-day lead time.",
+      "Total cost of LKR 232,000 is within the LKR 300,000 budget."
+    ],
+    "gaps": [],
+    "total_tokens": 616,
+    "latency_ms": 1855.84
+  },
+  {
+    "case_id": "infeasible-brass-6-days",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [
+      "ornament-brass"
+    ],
+    "assignments": [],
+    "indicative_total_lkr": 55000,
+    "reasons": [
+      "The requested deadline is 6 days, but the lead time for the matching workshop (ornament-brass) is 10 days."
+    ],
+    "gaps": [
+      "Deadline of 6 days cannot be met by available brass metalwork maker who requires 10 days lead time."
+    ],
+    "total_tokens": 1461,
+    "latency_ms": 2403.13
+  },
+  {
+    "case_id": "infeasible-500-cotton-bags-exceeds-all-pairs",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "maker-x",
+      "textile-linen",
+      "maker-y"
+    ],
+    "assignments": [
+      {
+        "maker_id": "maker-x",
+        "quantity": 120,
+        "task": "Sew 120 cotton bags"
+      },
+      {
+        "maker_id": "textile-linen",
+        "quantity": 90,
+        "task": "Sew 90 cotton bags"
+      },
+      {
+        "maker_id": "maker-y",
+        "quantity": 80,
+        "task": "Sew 80 cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 381000,
+    "reasons": [
+      "Total available units across maker-x (120), textile-linen (90), and maker-y (80) sum to 290 units, which is less than the requested 500 units.",
+      "Wait, let me recalculate the sum: 120 + 90 + 80 = 290. This means the total available capacity in the catalogue is only 290 bags out of the 500 requested."
+    ],
+    "gaps": [
+      "Insufficient total available units in the catalogue (290 available vs 500 requested). A split across all three makers can only fulfill 290 units."
+    ],
+    "total_tokens": 816,
+    "latency_ms": 8077.88
+  },
+  {
+    "case_id": "unknown-missing-price-only",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "m-noprice"
+    ],
+    "assignments": [
+      {
+        "maker_id": "m-noprice",
+        "quantity": 30,
+        "task": "Sewing 30 cotton bags"
+      }
+    ],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "Maker m-noprice has the required sewing skill and cotton material.",
+      "Available units (80) are sufficient for the requested quantity (30).",
+      "Lead time of 10 days is within the 14-day deadline."
+    ],
+    "gaps": [
+      "Maker has no unit price specified in the catalogue."
+    ],
+    "total_tokens": 474,
+    "latency_ms": 5887.76
+  },
+  {
+    "case_id": "unknown-vague-gift-idea",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "needs_confirmation",
+    "plan_type": null,
+    "candidate_ids": [],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "The buyer's brief is too vague (\"Something memorable for a store opening\") and lacks specific requirements such as quantity, unit, material, deadline, and budget."
+    ],
+    "gaps": [
+      "Missing quantity",
+      "Missing unit",
+      "Missing material preference",
+      "Missing deadline",
+      "Missing budget"
+    ],
+    "total_tokens": 1451,
+    "latency_ms": 3500.75
+  },
+  {
+    "case_id": "shiny-award-multi-pathway",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "ornament-brass"
+    ],
+    "assignments": [
+      {
+        "maker_id": "ornament-brass",
+        "quantity": 1,
+        "task": "Create a custom shiny brass award"
+      }
+    ],
+    "indicative_total_lkr": 1100,
+    "reasons": [
+      "The buyer wants a custom shiny award, which matches the forged brass event ornament well.",
+      "The price of 1,100 LKR is well within the 50,000 LKR budget.",
+      "The lead time of 10 days is within the 15-day deadline."
+    ],
+    "gaps": [],
+    "total_tokens": 1516,
+    "latency_ms": 4283.89
+  },
+  {
+    "case_id": "cloned-history-award-tiebreaker",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "clone-award-pro"
+    ],
+    "assignments": [
+      {
+        "maker_id": "clone-award-pro",
+        "quantity": 1,
+        "task": "Custom shiny award trophy made of steel"
+      }
+    ],
+    "indicative_total_lkr": 3000,
+    "reasons": [
+      "Maker clone-award-pro has direct experience producing corporate excellence metal award trophies from steel.",
+      "The unit price of 3,000 LKR is well within the budget of 20,000 LKR.",
+      "The lead time of 10 days meets the 14-day deadline."
+    ],
+    "gaps": [],
+    "total_tokens": 578,
+    "latency_ms": 1647.07
+  },
+  {
+    "case_id": "rate-100-per-day-10d-batch",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "single",
+    "candidate_ids": [
+      "fast-sew"
+    ],
+    "assignments": [
+      {
+        "maker_id": "fast-sew",
+        "quantity": 1000,
+        "task": "Sewing 1000 cotton tote bags"
+      }
+    ],
+    "indicative_total_lkr": 500000,
+    "reasons": [
+      "The maker 'fast-sew' has the required skill (sewing) and material (cotton) to produce the requested 1000 cotton tote bags.",
+      "The indicative total cost of 500,000 LKR is well within the buyer's budget of 600,000 LKR."
+    ],
+    "gaps": [],
+    "total_tokens": 576,
+    "latency_ms": 2191.09
+  },
+  {
+    "case_id": "substrate-trap-painted-wood-shelf",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "collaboration",
+    "candidate_ids": [
+      "wood",
+      "paint"
+    ],
+    "assignments": [
+      {
+        "maker_id": "wood",
+        "quantity": 2,
+        "task": "Carve wooden boards"
+      },
+      {
+        "maker_id": "paint",
+        "quantity": 2,
+        "task": "Hand letter menu on wooden boards"
+      }
+    ],
+    "indicative_total_lkr": 58000,
+    "reasons": [
+      "Wood workshop provides the timber boards and carving",
+      "Paint workshop provides the hand-lettered menu design on wood",
+      "Total cost exceeds budget of 40000 LKR"
+    ],
+    "gaps": [
+      "Total price (58000 LKR) exceeds the buyer's budget of 40000 LKR"
+    ],
+    "total_tokens": 547,
+    "latency_ms": 7689.01
+  },
+  {
+    "case_id": "exclusion-no-resin-sculpture",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "infeasible",
+    "plan_type": null,
+    "candidate_ids": [],
+    "assignments": [],
+    "indicative_total_lkr": null,
+    "reasons": [
+      "The brief requests a 'Custom cast epoxy resin tabletop sculpture, no resin', which presents a contradiction regarding the use of resin.",
+      "If resin is required, only the casting maker is available, but the brief says 'no resin'. If no resin is used, neither wood nor resin casting makers fully match the primary sculpture requirement without a clear material definition."
+    ],
+    "gaps": [
+      "Contradiction in requirements: epoxy resin vs no resin."
+    ],
+    "total_tokens": 525,
+    "latency_ms": 7278.07
+  },
+  {
+    "case_id": "rate-split-recovery-60-plus-50",
+    "model_id": "gemini-flash-lite-latest",
+    "status": "feasible",
+    "plan_type": "split",
+    "candidate_ids": [
+      "rate-a",
+      "rate-b"
+    ],
+    "assignments": [
+      {
+        "maker_id": "rate-a",
+        "quantity": 600,
+        "task": "Sew 600 cotton bags"
+      },
+      {
+        "maker_id": "rate-b",
+        "quantity": 400,
+        "task": "Sew 400 cotton bags"
+      }
+    ],
+    "indicative_total_lkr": 520000,
+    "reasons": [
+      "Maker rate-a can produce 60 bags/day, completing 600 bags in 10 days.",
+      "Maker rate-b can produce 50 bags/day, completing 400 bags in 8 days.",
+      "Total quantity of 1000 bags is met within the 10-day deadline and 600,000 LKR budget."
+    ],
+    "gaps": [],
+    "total_tokens": 844,
+    "latency_ms": 2761.53
+  }
+]

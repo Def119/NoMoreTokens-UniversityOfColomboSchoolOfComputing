@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 
 from dotenv import load_dotenv
 
-from project.discovery.skills import Interpretation, Tag, Task, interpret
+from project.discovery.skills import Interpretation, Tag, Task, interpret, verify_skill_entailment
 
 load_dotenv()
 
@@ -111,9 +111,12 @@ def validate_interpretation(raw: Interpretation, sources: list[str]) -> Interpre
         source_text = sources[tag.source]
         if quote not in source_text and quote.casefold() not in source_text.casefold():
             continue
-        if valid_skills and tag.skill.strip().casefold() not in valid_skills:
+        skill_name = tag.skill.strip()
+        if valid_skills and skill_name.casefold() not in valid_skills:
             continue
-        clean_tags.append(Tag(source=tag.source, skill=tag.skill.strip(), quote=quote))
+        if not verify_skill_entailment(skill_name, quote, context_text=source_text):
+            continue
+        clean_tags.append(Tag(source=tag.source, skill=skill_name, quote=quote))
     return Interpretation(
         tasks=clean_tasks,
         tags=clean_tags,

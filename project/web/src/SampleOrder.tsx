@@ -14,18 +14,24 @@ function Plan({ data }: { data: Sample }) {
   const { brief, assessment } = data;
   return (
     <>
-      <p className="label">Synthetic sample order</p>
+      <span className="eyebrow">Synthetic sample order</span>
       <h1>{brief.idea}</h1>
-      <p>
-        Buyer budget {money(brief.budget_lkr)} · Due in {brief.deadline_days}{" "}
-        days
+      <p className="muted-text">
+        Buyer budget <span className="mono">{money(brief.budget_lkr)}</span> ·
+        Due in <span className="mono">{brief.deadline_days}</span> days
       </p>
       <section>
-        <h2>Production plan</h2>
-        <strong>{money(assessment.indicative_total_lkr)}</strong> indicative
-        total
-        <p>
-          {assessment.status} · {assessment.reasons.join(" ")}
+        <div className="panel-head">
+          <h2>Production plan</h2>
+          <span className={`pill pill-${assessment.status}`}>
+            {assessment.status}
+          </span>
+        </div>
+        <strong className="big-metric">
+          {money(assessment.indicative_total_lkr)}
+        </strong>
+        <p className="muted-text">
+          Indicative total · {assessment.reasons.join(" ")}
         </p>
         <div className="scroll">
           <table>
@@ -46,8 +52,8 @@ function Plan({ data }: { data: Sample }) {
                   <tr key={a.maker_id}>
                     <th scope="row">{a.maker_id}</th>
                     <td>{maker?.sample ?? "Unknown"}</td>
-                    <td>{a.quantity}</td>
-                    <td>{maker?.lead_days ?? "Unknown"}</td>
+                    <td className="mono">{a.quantity}</td>
+                    <td className="mono">{maker?.lead_days ?? "Unknown"}</td>
                   </tr>
                 );
               })}
@@ -55,14 +61,16 @@ function Plan({ data }: { data: Sample }) {
           </table>
         </div>
       </section>
-      <details>
-        <summary>How the agents reached this plan</summary>
-        <ol>
-          {data.trace.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ol>
-      </details>
+      <section>
+        <details>
+          <summary>How the agents reached this plan</summary>
+          <ol className="compact-list">
+            {data.trace.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ol>
+        </details>
+      </section>
     </>
   );
 }
@@ -86,20 +94,22 @@ export default function SampleOrder() {
     return () => controller.abort();
   }, [attempt]);
   return (
-    <>
-      <div>
-        {data ? (
-          <Plan data={data} />
-        ) : error ? (
-          <div role="alert">
-            <h1>Sample unavailable</h1>
-            <p>Check that the API is running, then try again.</p>
-            <button onClick={() => retry(attempt + 1)}>Try again</button>
-          </div>
-        ) : (
-          <p role="status">Loading sample order…</p>
-        )}
-      </div>
-    </>
+    <div>
+      {data ? (
+        <Plan data={data} />
+      ) : error ? (
+        <section role="alert">
+          <h1>Sample unavailable</h1>
+          <p className="muted-text">
+            Check that the API is running, then try again.
+          </p>
+          <button type="button" onClick={() => retry(attempt + 1)}>
+            Try again
+          </button>
+        </section>
+      ) : (
+        <p role="status">Loading sample order…</p>
+      )}
+    </div>
   );
 }

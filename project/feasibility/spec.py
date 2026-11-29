@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 from pydantic import BaseModel, Field
 
-from project.contracts.models import Brief, Candidate, Maker, SamplePlan
+from project.contracts.models import Brief, Candidate, IndexedTag, Maker, OfferingSpec, SamplePlan
 
 EXAMPLE_PATH = Path(__file__).resolve().parent.parent / "contracts" / "example.json"
 
@@ -31,6 +31,9 @@ class FeasibilityCase(BaseModel):
     expected_total_lkr: int | None = None
     requires_nonempty_gaps: bool = False
     requires_nonempty_reasons: bool = True
+    offerings: list[OfferingSpec] = Field(default_factory=list)
+    indexed_tags: list[IndexedTag] = Field(default_factory=list)
+    work_kinds: dict[str, str] = Field(default_factory=dict)
 
 
 def _base_textile_makers() -> list[Maker]:
@@ -156,11 +159,11 @@ def build_phase1_spec_cases() -> list[FeasibilityCase]:
         FeasibilityCase(
             case_id="collab-cafe-wall-feasible",
             category="collaboration",
-            description="Refined cafe wall with 35,000 LKR budget and 14-day deadline is feasible.",
+            description="Refined cafe wall with 35,000 LKR budget and 18-day sequential deadline is feasible.",
             brief=Brief(
                 idea="Painted wooden display for cafe wall (2m x 1m)",
                 budget_lkr=35000,
-                deadline_days=14,
+                deadline_days=18,
             ),
             catalogue=cafe_catalogue,
             candidates=cafe_candidates,

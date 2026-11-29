@@ -3,6 +3,115 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 export type WorkKind = "Product" | "Project";
 export type EnquiryKind = "Information" | "Quotation";
 export type DecisionType = "quote_requested" | "approved";
+export type OfferingKind = "rate" | "custom_est";
+export type BookingStatus =
+  | "accepted"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "blocked";
+
+export type BookingSpec = {
+  booking_id: string;
+  maker_id: string;
+  offering_id: string | null;
+  request_id: string | null;
+  enquiry_id: string | null;
+  buyer_uid: string | null;
+  start_date: string;
+  end_date: string;
+  reserved_units: number;
+  status: BookingStatus;
+  notes: string;
+  created_at: string | null;
+};
+
+export type PublicCalendarSlot = {
+  booking_id: string;
+  maker_id: string;
+  offering_id: string | null;
+  start_date: string;
+  end_date: string;
+  reserved_units: number;
+  status: "accepted" | "in_progress" | "blocked";
+  label: string;
+};
+
+export type MakerCalendarOut = {
+  maker_id: string;
+  display_name: string;
+  bookings: PublicCalendarSlot[];
+};
+
+export type OfferingSpec = {
+  offering_id: string;
+  maker_id: string;
+  title: string;
+  offering_kind: OfferingKind;
+  skill: string;
+  material: string | null;
+  unit: string;
+  daily_rate: number | null;
+  available_units: number | null;
+  booked_days: number;
+  booked_units: number;
+  capacity_confirmed: boolean;
+  lead_days_min: number | null;
+  lead_days_max: number | null;
+  unit_price_lkr: number | null;
+  est_note: string | null;
+};
+
+export type IndexedTag = {
+  maker_id: string;
+  item_id: string;
+  domain: string;
+  skills: string[];
+  materials: string[];
+  keywords: string[];
+  evidence_quotes: string[];
+  source_hash: string;
+};
+
+export type PathwaySpec = {
+  pathway_id: string;
+  label: string;
+  material: string | null;
+  required_skills: string[];
+  covered_skills: string[];
+  uncovered_skills: string[];
+  coverage_ratio: number;
+  candidate_ids: string[];
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
+};
+
+export type RejectionReason = {
+  maker_id: string;
+  code: string;
+  reason: string;
+};
+
+export type PathwayOption = {
+  pathway_id: string;
+  label: string;
+  material: string | null;
+  required_skills: string[];
+  covered_skills: string[];
+  uncovered_skills: string[];
+  coverage_ratio: number;
+  status: "feasible" | "infeasible" | "needs_confirmation";
+  plan_type: "single" | "split" | "collaboration" | null;
+  assignments: Assignment[];
+  indicative_total_lkr: number | null;
+  is_estimated: boolean;
+  estimated_days_range: [number, number] | null;
+  reasons: string[];
+  gaps: string[];
+  exclusions: RejectionReason[];
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
+};
 
 export type AuthMe = {
   uid: string;
@@ -44,6 +153,8 @@ export type MakerPublic = {
     unit_price_lkr: number | null;
   };
   works: ShowcaseWork[];
+  offerings?: OfferingSpec[];
+  indexed_tags?: IndexedTag[];
 };
 
 export type BriefInput = {
@@ -54,6 +165,8 @@ export type BriefInput = {
   deadline_days?: number | null;
   budget_lkr?: number | null;
   divisible?: boolean;
+  parallel_stages?: boolean;
+  strict_material?: boolean;
 };
 
 export type Candidate = {
@@ -61,6 +174,11 @@ export type Candidate = {
   evidence_ids: string[];
   reason: string;
   missing: string[];
+  score_breakdown?: Record<string, number> | null;
+  history_alignment_score?: number | null;
+  matched_project_count?: number;
+  matched_evidence_titles?: string[];
+  pathway_id?: string | null;
 };
 
 export type Assignment = {
@@ -76,6 +194,14 @@ export type Assessment = {
   indicative_total_lkr: number | null;
   reasons: string[];
   gaps: string[];
+  is_estimated?: boolean;
+  estimated_days_range?: [number, number] | null;
+  selectable_options?: PathwayOption[];
+  uncovered_tasks?: string[];
+  exclusions?: RejectionReason[];
+  selected_pathway_id?: string | null;
+  substitutions?: string[];
+  requires_buyer_approval?: boolean;
 };
 
 export type PlanPreview = {
@@ -85,6 +211,11 @@ export type PlanPreview = {
     candidates: Candidate[];
     assessment: Assessment | null;
     mode: string;
+    pathways?: PathwaySpec[];
+    decomposed_skills?: string[];
+    uncovered_tasks?: string[];
+    exclusions?: string[];
+    agent_messages?: Array<Record<string, unknown>>;
   };
   trace: string[];
 };
@@ -114,6 +245,7 @@ export type EnquiryRecord = {
   timing: string;
   created_at: string;
   replied_at: string | null;
+  booking?: BookingSpec | null;
 };
 
 export type HealthInfo = {
@@ -142,6 +274,8 @@ export type OutcomeSummary = {
   simulated_approved: number;
   enquiries_sent: number;
   enquiries_replied: number;
+  estimated_count?: number;
+  confirmed_count?: number;
   maker_exposure: MakerExposure[];
 };
 
@@ -231,6 +365,75 @@ export function addMyMakerWork(
   );
 }
 
+export function updateMyMakerWork(
+  token: string,
+  workId: string,
+  patch: { kind?: WorkKind; title?: string; description?: string },
+): Promise<ShowcaseWork> {
+  return requestJson<ShowcaseWork>(
+    `/api/v1/makers/me/works/${encodeURIComponent(workId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+    token,
+  );
+}
+
+export function listMyOfferings(token: string): Promise<OfferingSpec[]> {
+  return requestJson<OfferingSpec[]>("/api/v1/makers/me/offerings", {}, token);
+}
+
+export function createMyOffering(
+  token: string,
+  payload: {
+    title: string;
+    offering_kind: OfferingKind;
+    skill: string;
+    material?: string | null;
+    unit?: string;
+    daily_rate?: number | null;
+    available_units?: number | null;
+    booked_days?: number;
+    booked_units?: number;
+    capacity_confirmed?: boolean;
+    lead_days_min?: number | null;
+    lead_days_max?: number | null;
+    unit_price_lkr?: number | null;
+    est_note?: string | null;
+  },
+): Promise<OfferingSpec> {
+  return requestJson<OfferingSpec>(
+    "/api/v1/makers/me/offerings",
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function updateMyOffering(
+  token: string,
+  offeringId: string,
+  patch: Partial<{
+    title: string;
+    offering_kind: OfferingKind;
+    skill: string;
+    material: string | null;
+    unit: string;
+    daily_rate: number | null;
+    available_units: number | null;
+    booked_days: number;
+    booked_units: number;
+    capacity_confirmed: boolean;
+    lead_days_min: number | null;
+    lead_days_max: number | null;
+    unit_price_lkr: number | null;
+    est_note: string | null;
+  }>,
+): Promise<OfferingSpec> {
+  return requestJson<OfferingSpec>(
+    `/api/v1/makers/me/offerings/${encodeURIComponent(offeringId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+    token,
+  );
+}
+
 export function createRequest(token: string, brief: BriefInput): Promise<RequestRecord> {
   return requestJson<RequestRecord>(
     "/api/v1/requests",
@@ -312,6 +515,70 @@ export function replyToEnquiry(
   return requestJson<EnquiryRecord>(
     `/api/v1/enquiries/${encodeURIComponent(enquiryId)}/reply`,
     { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function acceptEnquiry(
+  token: string,
+  enquiryId: string,
+  payload: {
+    start_date: string;
+    end_date: string;
+    offering_id?: string | null;
+    reserved_units?: number;
+    notes?: string;
+  },
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    `/api/v1/enquiries/${encodeURIComponent(enquiryId)}/accept`,
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function fetchMakerCalendar(makerId: string): Promise<MakerCalendarOut> {
+  return requestJson<MakerCalendarOut>(
+    `/api/v1/makers/${encodeURIComponent(makerId)}/calendar`,
+  );
+}
+
+export function listMyBookings(token: string): Promise<BookingSpec[]> {
+  return requestJson<BookingSpec[]>("/api/v1/makers/me/bookings", {}, token);
+}
+
+export function createMyBooking(
+  token: string,
+  payload: {
+    offering_id?: string | null;
+    start_date: string;
+    end_date: string;
+    reserved_units?: number;
+    status?: "accepted" | "in_progress" | "blocked";
+    notes?: string;
+  },
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    "/api/v1/makers/me/bookings",
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function updateMyBooking(
+  token: string,
+  bookingId: string,
+  patch: Partial<{
+    start_date: string;
+    end_date: string;
+    reserved_units: number;
+    status: BookingStatus;
+    notes: string;
+  }>,
+): Promise<BookingSpec> {
+  return requestJson<BookingSpec>(
+    `/api/v1/makers/me/bookings/${encodeURIComponent(bookingId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
     token,
   );
 }

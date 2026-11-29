@@ -12,23 +12,30 @@ from project.api.auth import (
 from project.api.config import Settings, get_settings
 from project.api.schemas import (
     AuthMe,
+    BookingUpdate,
     DecisionCreate,
     DevAccountOption,
+    EnquiryAcceptCreate,
     EnquiryCreate,
     EnquiryOut,
     EnquiryReplyCreate,
+    MakerCalendarOut,
     MakerProfileUpdate,
     MakerPublicOut,
+    OfferingCreate,
+    OfferingUpdate,
     OutcomeSummaryOut,
     PlanPreviewOut,
+    PublicCalendarSlot,
     RequestCreate,
     RequestOut,
     RequestRefine,
     ShowcaseWorkCreate,
     ShowcaseWorkOut,
+    ShowcaseWorkUpdate,
 )
 from project.api.store import MarketplaceStore, get_store
-from project.contracts.models import Brief
+from project.contracts.models import BookingCreate, BookingSpec, Brief, OfferingSpec
 
 router = APIRouter(prefix="/api/v1", tags=["v1"])
 
@@ -89,6 +96,84 @@ def add_my_maker_work(
     return store.add_maker_work(user.maker_id, work)  # type: ignore[arg-type]
 
 
+@router.patch("/makers/me/works/{work_id}", response_model=ShowcaseWorkOut)
+def update_my_maker_work(
+    work_id: str,
+    patch: ShowcaseWorkUpdate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> ShowcaseWorkOut:
+    try:
+        return store.update_maker_work(user.maker_id, work_id, patch)  # type: ignore[arg-type]
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/makers/me/offerings", response_model=list[OfferingSpec])
+def list_my_maker_offerings(
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> list[OfferingSpec]:
+    return store.list_maker_offerings(user.maker_id)  # type: ignore[arg-type]
+
+
+@router.post("/makers/me/offerings", response_model=OfferingSpec, status_code=status.HTTP_201_CREATED)
+def create_my_maker_offering(
+    offering: OfferingCreate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> OfferingSpec:
+    return store.create_maker_offering(user.maker_id, offering)  # type: ignore[arg-type]
+
+
+@router.patch("/makers/me/offerings/{offering_id}", response_model=OfferingSpec)
+def update_my_maker_offering(
+    offering_id: str,
+    patch: OfferingUpdate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> OfferingSpec:
+    try:
+        return store.update_maker_offering(user.maker_id, offering_id, patch)  # type: ignore[arg-type]
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+
+
+@router.get("/makers/me/bookings", response_model=list[BookingSpec])
+def list_my_maker_bookings(
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> list[BookingSpec]:
+    return store.list_bookings_for_maker(user.maker_id)  # type: ignore[arg-type]
+
+
+@router.post("/makers/me/bookings", response_model=BookingSpec, status_code=status.HTTP_201_CREATED)
+def create_my_maker_booking(
+    payload: BookingCreate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> BookingSpec:
+    try:
+        return store.create_maker_booking(user.maker_id, payload)  # type: ignore[arg-type]
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
+@router.patch("/makers/me/bookings/{booking_id}", response_model=BookingSpec)
+def update_my_maker_booking(
+    booking_id: str,
+    patch: BookingUpdate,
+    user: CurrentUser = Depends(require_maker),
+    store: MarketplaceStore = Depends(get_store),
+) -> BookingSpec:
+    try:
+        return store.update_maker_booking(user.maker_id, booking_id, patch)  # type: ignore[arg-type]
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+
+
 @router.get("/makers/{maker_id}", response_model=MakerPublicOut)
 def get_maker(
     maker_id: str,
@@ -98,6 +183,31 @@ def get_maker(
     if not maker:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maker not found.")
     return maker
+
+
+@router.get("/makers/{maker_id}/calendar", response_model=MakerCalendarOut)
+def get_maker_calendar(
+    maker_id: str,
+    store: MarketplaceStore = Depends(get_store),
+) -> MakerCalendarOut:
+    maker = store.get_maker(maker_id)
+    if not maker:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Maker not found.")
+    active = store.list_active_bookings(maker_id=maker_id)
+    slots = [
+        PublicCalendarSlot(
+            booking_id=b.booking_id,
+            maker_id=b.maker_id,
+            offering_id=b.offering_id,
+            start_date=b.start_date,
+            end_date=b.end_date,
+            reserved_units=b.reserved_units,
+            status=b.status,  # type: ignore[arg-type]
+            label="Studio blocked" if b.status == "blocked" else "Booked project",
+        )
+        for b in active
+    ]
+    return MakerCalendarOut(maker_id=maker.id, display_name=maker.display_name, bookings=slots)
 
 
 @router.get("/outcomes", response_model=OutcomeSummaryOut)
@@ -113,7 +223,13 @@ def preview_plan(
 ) -> PlanPreviewOut:
     """Stateless Discovery + Feasibility evaluation available to any user."""
     makers = store.list_makers()
-    result, trace = run_request_pipeline(payload.brief, makers, mode=settings.model_provider)
+    result, trace = run_request_pipeline(
+        payload.brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+        bookings=store.list_active_bookings(),
+    )
     return PlanPreviewOut(brief=payload.brief, result=result, trace=trace)
 
 
@@ -125,7 +241,13 @@ def create_request(
     settings: Settings = Depends(get_settings),
 ) -> RequestOut:
     makers = store.list_makers()
-    result, trace = run_request_pipeline(payload.brief, makers, mode=settings.model_provider)
+    result, trace = run_request_pipeline(
+        payload.brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+        bookings=store.list_active_bookings(),
+    )
     return store.create_request(user.uid, payload.brief, result, trace)
 
 
@@ -178,7 +300,13 @@ def refine_request(
 
     updated_brief = Brief.model_validate(merged)
     makers = store.list_makers()
-    result, new_trace = run_request_pipeline(updated_brief, makers, mode=settings.model_provider)
+    result, new_trace = run_request_pipeline(
+        updated_brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+        bookings=store.list_active_bookings(),
+    )
     combined_trace = [*req.trace, "Buyer refined the brief.", *new_trace]
     return store.update_request_run(request_id, updated_brief, result, combined_trace)
 
@@ -245,3 +373,22 @@ def reply_enquiry(
         return store.reply_to_enquiry(enquiry_id, payload)
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+
+
+@router.post("/enquiries/{enquiry_id}/accept", response_model=BookingSpec, status_code=status.HTTP_201_CREATED)
+def accept_enquiry(
+    enquiry_id: str,
+    payload: EnquiryAcceptCreate,
+    user: CurrentUser = Depends(require_buyer),
+    store: MarketplaceStore = Depends(get_store),
+) -> BookingSpec:
+    try:
+        return store.accept_enquiry(enquiry_id, user.uid, payload)
+    except LookupError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc

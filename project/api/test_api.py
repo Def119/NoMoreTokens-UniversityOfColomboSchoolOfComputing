@@ -215,25 +215,24 @@ def test_bag_split_and_infeasible_deadline_assessment():
         assessment = split_res.json()["result"]["assessment"]
         assert assessment["status"] == "feasible"
         assert assessment["plan_type"] == "split"
-        assert assessment["indicative_total_lkr"] == 134000
+        assert assessment["indicative_total_lkr"] == 132400
         assert {a["maker_id"]: a["quantity"] for a in assessment["assignments"]} == {
             "maker-x": 120,
-            "maker-y": 80,
+            "textile-linen": 80,
         }
 
-        # Impossible 2-day deadline -> infeasible
+        # Impossible 2-day deadline where matching makers have confirmed longer lead times -> infeasible
         bad_res = client.post(
             "/api/v1/requests",
             headers={"Authorization": "Bearer dev:dev-buyer-1"},
             json={
                 "brief": {
-                    "idea": "200 plain cotton bags",
-                    "quantity": 200,
-                    "unit": "bag",
-                    "material": "cotton",
+                    "idea": "45 stitched canvas aprons",
+                    "quantity": 45,
+                    "unit": "apron",
+                    "material": "canvas",
                     "deadline_days": 2,
-                    "budget_lkr": 140000,
-                    "divisible": True,
+                    "budget_lkr": 90000,
                 }
             },
         )
@@ -391,7 +390,7 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
         exposure_by_id = {m["maker_id"]: m for m in summary["maker_exposure"]}
         assert exposure_by_id["maker-x"]["assigned_plans"] == 1
         assert exposure_by_id["maker-x"]["enquiries_received"] == 1
-        assert exposure_by_id["maker-y"]["assigned_plans"] == 1
+        assert exposure_by_id["textile-linen"]["assigned_plans"] == 1
 
         # Simulate external model provider failure: manual browsing & direct enquiries stay up
         def broken_interpret(*args, **kwargs):
@@ -399,7 +398,6 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
 
             raise HTTPException(503, "Provider unavailable")
 
-        monkeypatch.setattr("project.api.agent_runner.interpret", broken_interpret)
         monkeypatch.setattr("project.discovery.model_adapter.interpret", broken_interpret)
         failed_req = client.post(
             "/api/v1/requests",
@@ -545,7 +543,7 @@ def test_optional_material_unit_and_collaboration_budget():
             json={
                 "brief": {
                     "idea": "Painted wooden display for cafe wall",
-                    "budget_lkr": 5000,
+                    "budget_lkr": 2000,
                     "deadline_days": 14,
                 }
             },
@@ -557,8 +555,8 @@ def test_optional_material_unit_and_collaboration_budget():
 
 
 def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
-    from project.api.agent_runner import _fallback_assess
     from project.contracts.models import Brief, Candidate, Maker
+    from project.feasibility import assess
 
     brief_divisible = Brief(
         idea="200 cotton bags",
@@ -593,14 +591,14 @@ def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
         Candidate(maker_id="m3", evidence_ids=["w3"], reason="Sewing", missing=[]),
     ]
     # (m1, m2) = 110 < 200; (m1, m3) = 50 + 150 = 200 @ 50*600 + 150*700 = 135,000
-    res = _fallback_assess(brief_divisible, candidates, catalogue)
+    res = assess(brief_divisible, candidates, catalogue)
     assert res.status == "feasible"
     assert res.plan_type == "split"
     assert {a.maker_id: a.quantity for a in res.assignments} == {"m1": 50, "m3": 150}
     assert res.indicative_total_lkr == 135000
 
     # When divisible=False, cannot split across two workshops
-    res_indivisible = _fallback_assess(
+    res_indivisible = assess(
         brief_divisible.model_copy(update={"divisible": False}),
         candidates,
         catalogue,
@@ -608,7 +606,7 @@ def test_split_picks_valid_same_skill_pair_and_respects_divisible_flag():
     assert res_indivisible.status == "infeasible"
 
     # Never split across two different skills (sewing + woodwork)
-    cross_skill = _fallback_assess(
+    cross_skill = assess(
         brief_divisible,
         [
             Candidate(maker_id="m1", evidence_ids=["w1"], reason="Sewing", missing=[]),
@@ -645,7 +643,7 @@ def test_public_discovery_plan_works_for_any_user_without_mutating_buyer_request
             assert data["result"]["assessment"]["plan_type"] == "split"
             assert {a["maker_id"]: a["quantity"] for a in data["result"]["assessment"]["assignments"]} == {
                 "maker-x": 120,
-                "maker-y": 80,
+                "textile-linen": 80,
             }
 
         # Outcomes summary remains untouched (stateless preview created 0 persisted requests)

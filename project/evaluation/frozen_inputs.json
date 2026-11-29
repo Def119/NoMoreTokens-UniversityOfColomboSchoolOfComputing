@@ -410,7 +410,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -443,7 +444,12 @@
             "sample-x"
           ],
           "reason": "Cotton tote batch",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -451,7 +457,12 @@
             "sample-y"
           ],
           "reason": "Cotton bag sample",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -468,7 +479,10 @@
       ],
       "expected_total_lkr": 134000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-100-bags",
@@ -481,7 +495,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 100000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -514,7 +529,12 @@
             "sample-x"
           ],
           "reason": "Cotton tote batch",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -522,7 +542,12 @@
             "sample-y"
           ],
           "reason": "Cotton bag sample",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -535,7 +560,10 @@
       ],
       "expected_total_lkr": 65000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-cafe-wall-pending",
@@ -548,7 +576,8 @@
         "material": null,
         "deadline_days": null,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -581,7 +610,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "paint",
@@ -589,7 +623,12 @@
             "mural"
           ],
           "reason": "Painting: Botanical wall mural",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "needs_confirmation",
@@ -606,20 +645,24 @@
       ],
       "expected_total_lkr": 29000,
       "requires_nonempty_gaps": true,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-cafe-wall-feasible",
       "category": "collaboration",
-      "description": "Refined cafe wall with 35,000 LKR budget and 14-day deadline is feasible.",
+      "description": "Refined cafe wall with 35,000 LKR budget and 18-day sequential deadline is feasible.",
       "brief": {
         "idea": "Painted wooden display for cafe wall (2m x 1m)",
         "quantity": null,
         "unit": null,
         "material": null,
-        "deadline_days": 14,
+        "deadline_days": 18,
         "budget_lkr": 35000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -652,7 +695,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "paint",
@@ -660,7 +708,12 @@
             "mural"
           ],
           "reason": "Painting: Botanical wall mural",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -677,7 +730,10 @@
       ],
       "expected_total_lkr": 29000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "infeasible-deadline-2-days",
@@ -690,7 +746,8 @@
         "material": "cotton",
         "deadline_days": 2,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -723,7 +780,12 @@
             "sample-x"
           ],
           "reason": "Cotton tote batch",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -731,7 +793,12 @@
             "sample-y"
           ],
           "reason": "Cotton bag sample",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -739,7 +806,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "infeasible-incompatible-material",
@@ -752,7 +822,8 @@
         "material": "leather",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -785,7 +856,12 @@
             "sample-x"
           ],
           "reason": "Cotton tote batch",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -793,7 +869,12 @@
             "sample-y"
           ],
           "reason": "Cotton bag sample",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -801,7 +882,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "infeasible-indivisible-200",
@@ -814,7 +898,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 140000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -847,7 +932,12 @@
             "sample-x"
           ],
           "reason": "Cotton tote batch",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -855,7 +945,12 @@
             "sample-y"
           ],
           "reason": "Cotton bag sample",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -863,7 +958,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "unknown-missing-capacity-and-price",
@@ -876,7 +974,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -902,7 +1001,12 @@
             "available capacity",
             "indicative unit price",
             "lead time"
-          ]
+          ],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "needs_confirmation",
@@ -910,7 +1014,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": true,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-canvas-aprons-20",
@@ -923,7 +1030,8 @@
         "material": "canvas",
         "deadline_days": 14,
         "budget_lkr": 45000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1090,7 +1198,12 @@
           "reason": "Sewing: Barista canvas apron",
           "missing": [
             "confirmed reviews"
-          ]
+          ],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -1103,7 +1216,10 @@
       ],
       "expected_total_lkr": 37000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-brass-ornaments-50",
@@ -1116,7 +1232,8 @@
         "material": "brass",
         "deadline_days": 12,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1281,7 +1398,12 @@
             "brass-ornament"
           ],
           "reason": "Metal fabrication: Forged brass event ornament",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -1294,7 +1416,10 @@
       ],
       "expected_total_lkr": 55000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-wooden-stands-15",
@@ -1307,7 +1432,8 @@
         "material": "wood",
         "deadline_days": 14,
         "budget_lkr": 40000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1474,7 +1600,12 @@
           "reason": "Woodworking: Cut wooden display stands",
           "missing": [
             "confirmed reviews"
-          ]
+          ],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -1487,7 +1618,10 @@
       ],
       "expected_total_lkr": 36000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-painted-gifts-25",
@@ -1500,7 +1634,8 @@
         "material": "wood",
         "deadline_days": 10,
         "budget_lkr": 45000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1665,7 +1800,12 @@
             "painted-gift"
           ],
           "reason": "Painting: Hand-painted wooden keepsake box",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -1678,7 +1818,10 @@
       ],
       "expected_total_lkr": 40000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "single-steel-arch-5",
@@ -1691,7 +1834,8 @@
         "material": "steel",
         "deadline_days": 14,
         "budget_lkr": 95000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1856,7 +2000,12 @@
             "frame"
           ],
           "reason": "Metal fabrication: Steel display frame",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -1869,7 +2018,10 @@
       ],
       "expected_total_lkr": 90000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "split-210-cotton-bags-three-makers",
@@ -1882,7 +2034,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 150000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2047,7 +2200,12 @@
             "sample-x"
           ],
           "reason": "Sewing: Cotton tote bag",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "textile-linen",
@@ -2055,7 +2213,12 @@
             "linen-tote"
           ],
           "reason": "Sewing: Sewn cotton market tote",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -2063,7 +2226,12 @@
             "sample-y"
           ],
           "reason": "Sewing: Plain cotton shopping bags",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -2080,7 +2248,10 @@
       ],
       "expected_total_lkr": 139200,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "split-200-bags-13-days-with-linen",
@@ -2093,7 +2264,8 @@
         "material": "cotton",
         "deadline_days": 13,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2258,7 +2430,12 @@
             "sample-x"
           ],
           "reason": "Sewing: Cotton tote bag",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "textile-linen",
@@ -2266,7 +2443,12 @@
             "linen-tote"
           ],
           "reason": "Sewing: Sewn cotton market tote",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -2274,7 +2456,12 @@
             "sample-y"
           ],
           "reason": "Sewing: Plain cotton shopping bags",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -2291,7 +2478,10 @@
       ],
       "expected_total_lkr": 132400,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "split-over-budget-130k",
@@ -2304,7 +2494,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 130000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2337,7 +2528,12 @@
             "sample-x"
           ],
           "reason": "Sewing: Cotton tote bag",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -2345,7 +2541,12 @@
             "sample-y"
           ],
           "reason": "Sewing: Plain cotton shopping bags",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -2362,20 +2563,24 @@
       ],
       "expected_total_lkr": 134000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-3-craft-sculpture-feasible",
       "category": "collaboration",
-      "description": "Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 14 days.",
+      "description": "Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 35 days sequential handoff.",
       "brief": {
         "idea": "A sculpture with steel, wooden parts and translucent epoxy",
         "quantity": null,
         "unit": null,
         "material": null,
-        "deadline_days": 14,
+        "deadline_days": 35,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2540,7 +2745,12 @@
             "frame"
           ],
           "reason": "Metal fabrication: Steel display frame",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "wood",
@@ -2548,7 +2758,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "cast",
@@ -2556,7 +2771,12 @@
             "inlay"
           ],
           "reason": "Resin casting: Translucent river inlay",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "feasible",
@@ -2577,7 +2797,10 @@
       ],
       "expected_total_lkr": 55000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-3-craft-sculpture-tight-deadline",
@@ -2590,7 +2813,8 @@
         "material": null,
         "deadline_days": 10,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2755,7 +2979,12 @@
             "frame"
           ],
           "reason": "Metal fabrication: Steel display frame",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "wood",
@@ -2763,7 +2992,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "cast",
@@ -2771,7 +3005,12 @@
             "inlay"
           ],
           "reason": "Resin casting: Translucent river inlay",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -2792,7 +3031,10 @@
       ],
       "expected_total_lkr": 55000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-cafe-wall-over-budget",
@@ -2805,7 +3047,8 @@
         "material": null,
         "deadline_days": 14,
         "budget_lkr": 2000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2970,7 +3213,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "paint",
@@ -2978,7 +3226,12 @@
             "mural"
           ],
           "reason": "Painting: Botanical wall mural",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -2995,7 +3248,10 @@
       ],
       "expected_total_lkr": 29000,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "collab-multi-unit-exceeds-partner-capacity",
@@ -3008,7 +3264,8 @@
         "material": null,
         "deadline_days": 14,
         "budget_lkr": 300000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3041,7 +3298,12 @@
             "shelf"
           ],
           "reason": "Woodworking: Café wall shelving",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "paint",
@@ -3049,7 +3311,12 @@
             "mural"
           ],
           "reason": "Painting: Botanical wall mural",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -3066,7 +3333,10 @@
       ],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "infeasible-brass-6-days",
@@ -3079,7 +3349,8 @@
         "material": "brass",
         "deadline_days": 6,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3244,7 +3515,12 @@
             "brass-ornament"
           ],
           "reason": "Metal fabrication: Forged brass event ornament",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -3252,7 +3528,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "infeasible-500-cotton-bags-exceeds-all-pairs",
@@ -3265,7 +3544,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3309,7 +3589,12 @@
             "sample-x"
           ],
           "reason": "Sewing: Cotton tote bag",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "textile-linen",
@@ -3317,7 +3602,12 @@
             "linen-tote"
           ],
           "reason": "Sewing: Sewn cotton market tote",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         },
         {
           "maker_id": "maker-y",
@@ -3325,7 +3615,12 @@
             "sample-y"
           ],
           "reason": "Sewing: Plain cotton shopping bags",
-          "missing": []
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "infeasible",
@@ -3333,7 +3628,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": false,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "unknown-missing-price-only",
@@ -3346,7 +3644,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3370,7 +3669,12 @@
           "reason": "Sewing: Cotton bags",
           "missing": [
             "indicative unit price"
-          ]
+          ],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
         }
       ],
       "expected_status": "needs_confirmation",
@@ -3378,7 +3682,10 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": true,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
     },
     {
       "case_id": "unknown-vague-gift-idea",
@@ -3391,7 +3698,8 @@
         "material": null,
         "deadline_days": null,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3555,8 +3863,673 @@
       "expected_assignments": [],
       "expected_total_lkr": null,
       "requires_nonempty_gaps": true,
-      "requires_nonempty_reasons": true
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
+    },
+    {
+      "case_id": "shiny-award-multi-pathway",
+      "category": "single",
+      "description": "Custom shiny award decomposes into 1-, 2-, and 3-skill pathways and selects feasible brass medallion route.",
+      "brief": {
+        "idea": "I want a custom made shiny award",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 15,
+        "budget_lkr": 50000,
+        "divisible": false,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        },
+        {
+          "maker_id": "forge",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "frame",
+          "sample": "Steel display frame",
+          "available_units": 10,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 18000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        },
+        {
+          "maker_id": "wood-display",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "timber-stand",
+          "sample": "Cut wooden display stands",
+          "available_units": 25,
+          "unit": "stand",
+          "lead_days": 11,
+          "unit_price_lkr": 2400
+        },
+        {
+          "maker_id": "cafe-clay",
+          "skill": "Painting",
+          "material": "ceramic",
+          "evidence_id": "clay-tiles",
+          "sample": "Hand-painted café wall tiles",
+          "available_units": 40,
+          "unit": "tile",
+          "lead_days": 12,
+          "unit_price_lkr": 950
+        },
+        {
+          "maker_id": "maker-x",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-x",
+          "sample": "Cotton tote bag",
+          "available_units": 120,
+          "unit": "bag",
+          "lead_days": 12,
+          "unit_price_lkr": 650
+        },
+        {
+          "maker_id": "maker-y",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "sample-y",
+          "sample": "Plain cotton shopping bags",
+          "available_units": 80,
+          "unit": "bag",
+          "lead_days": 14,
+          "unit_price_lkr": 700
+        },
+        {
+          "maker_id": "textile-apron",
+          "skill": "sewing",
+          "material": "canvas",
+          "evidence_id": "apron-canvas",
+          "sample": "Barista canvas apron",
+          "available_units": 45,
+          "unit": "apron",
+          "lead_days": 9,
+          "unit_price_lkr": 1850
+        },
+        {
+          "maker_id": "textile-unconfirmed",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "cotton-drawstring",
+          "sample": "Cotton drawstring pouches",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": null
+        },
+        {
+          "maker_id": "ornament-brass",
+          "skill": "Metalwork",
+          "material": "brass",
+          "evidence_id": "brass-ornament",
+          "sample": "Forged brass event ornament",
+          "available_units": 60,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 1100
+        },
+        {
+          "maker_id": "craft-gift",
+          "skill": "Painting",
+          "material": "wood",
+          "evidence_id": "painted-gift",
+          "sample": "Hand-painted wooden keepsake box",
+          "available_units": 30,
+          "unit": "piece",
+          "lead_days": 8,
+          "unit_price_lkr": 1600
+        },
+        {
+          "maker_id": "metal-ornament",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "steel-arch",
+          "sample": "Welded steel garden arch",
+          "available_units": 15,
+          "unit": "piece",
+          "lead_days": 12,
+          "unit_price_lkr": 16500
+        },
+        {
+          "maker_id": "textile-linen",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "linen-tote",
+          "sample": "Sewn cotton market tote",
+          "available_units": 90,
+          "unit": "bag",
+          "lead_days": 13,
+          "unit_price_lkr": 680
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "ornament-brass",
+          "evidence_ids": [
+            "brass-ornament"
+          ],
+          "reason": "Metal fabrication: Forged brass event ornament",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "ornament-brass",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 1100,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
+    },
+    {
+      "case_id": "cloned-history-award-tiebreaker",
+      "category": "single",
+      "description": "Two cloned steel metalwork makers separated by award Project history vs structural bracket Product.",
+      "brief": {
+        "idea": "I want a custom made shiny award trophy",
+        "quantity": null,
+        "unit": null,
+        "material": "steel",
+        "deadline_days": 14,
+        "budget_lkr": 20000,
+        "divisible": false,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "clone-generic",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "gen-bracket-1",
+          "sample": "Heavy Steel Gate Hinge",
+          "available_units": 25,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 3000
+        },
+        {
+          "maker_id": "clone-award-pro",
+          "skill": "Metalwork",
+          "material": "steel",
+          "evidence_id": "pro-award-1",
+          "sample": "Corporate Excellence Metal Award Trophy",
+          "available_units": 25,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 3000
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "clone-award-pro",
+          "evidence_ids": [
+            "pro-award-1"
+          ],
+          "reason": "Metal fabrication: Corporate Excellence Metal Award Trophy",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "clone-award-pro",
+          "quantity": 1
+        }
+      ],
+      "expected_total_lkr": 3000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [
+        {
+          "maker_id": "clone-award-pro",
+          "item_id": "pro-award-1",
+          "domain": "awards",
+          "skills": [
+            "Metal fabrication"
+          ],
+          "materials": [
+            "metal"
+          ],
+          "keywords": [
+            "corporate",
+            "excellence",
+            "metal",
+            "award",
+            "trophy",
+            "brushed",
+            "metallic",
+            "engraved",
+            "plaque"
+          ],
+          "evidence_quotes": [
+            "Metalwork"
+          ],
+          "source_hash": "8765d668ed00d1c567e957f67deabb665179599fcc5287f23936419d67596a02"
+        },
+        {
+          "maker_id": "clone-award-pro",
+          "item_id": "pro-award-2",
+          "domain": "awards",
+          "skills": [
+            "Metal fabrication"
+          ],
+          "materials": [
+            "metal"
+          ],
+          "keywords": [
+            "annual",
+            "founders",
+            "medallion",
+            "plaque",
+            "shiny",
+            "commemorative",
+            "metal",
+            "award",
+            "forged",
+            "gala",
+            "night"
+          ],
+          "evidence_quotes": [
+            "forg",
+            "Metalwork"
+          ],
+          "source_hash": "c453fa66619e84fdf0c549c355e42c4e669df1be7901c05a92d0c5446acc5607"
+        },
+        {
+          "maker_id": "clone-generic",
+          "item_id": "gen-bracket-1",
+          "domain": "metalwork",
+          "skills": [
+            "Metal fabrication"
+          ],
+          "materials": [
+            "steel",
+            "metal"
+          ],
+          "keywords": [
+            "heavy",
+            "steel",
+            "gate",
+            "hinge",
+            "welded",
+            "structural",
+            "bracket",
+            "gates"
+          ],
+          "evidence_quotes": [
+            "Weld",
+            "Steel",
+            "Metalwork"
+          ],
+          "source_hash": "399761887695f6f674a204bf957595bda23bd11614dff4c0df06817694274d5a"
+        }
+      ],
+      "work_kinds": {
+        "pro-award-1": "Project",
+        "pro-award-2": "Project",
+        "gen-bracket-1": "Product"
+      }
+    },
+    {
+      "case_id": "rate-100-per-day-10d-batch",
+      "category": "single",
+      "description": "Daily throughput rate offering (100 bags/day * 10 days = 1,000 bags) solves 1,000-bag order.",
+      "brief": {
+        "idea": "1000 cotton tote bags",
+        "quantity": 1000,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 10,
+        "budget_lkr": 600000,
+        "divisible": false,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "fast-sew",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "w-fast",
+          "sample": "Cotton tote batch sewing",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": 500
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "fast-sew",
+          "evidence_ids": [
+            "w-fast"
+          ],
+          "reason": "Sewing: Cotton tote batch sewing",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "fast-sew",
+          "quantity": 1000
+        }
+      ],
+      "expected_total_lkr": 500000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [
+        {
+          "offering_id": "off-fast-rate",
+          "maker_id": "fast-sew",
+          "title": "100 tote bags / day batch",
+          "offering_kind": "rate",
+          "skill": "sewing",
+          "material": "cotton",
+          "unit": "bag",
+          "daily_rate": 100,
+          "available_units": null,
+          "lead_days_min": 2,
+          "lead_days_max": 12,
+          "unit_price_lkr": 500,
+          "est_note": null
+        }
+      ],
+      "indexed_tags": [],
+      "work_kinds": {}
+    },
+    {
+      "case_id": "substrate-trap-painted-wood-shelf",
+      "category": "single",
+      "description": "Painted finish on a wooden board (paint) must not win carved wooden board joinery over wood.",
+      "brief": {
+        "idea": "2 carved wooden boards for counter menus",
+        "quantity": 2,
+        "unit": "piece",
+        "material": null,
+        "deadline_days": 14,
+        "budget_lkr": 40000,
+        "divisible": false,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "shelf",
+          "sample": "Carved timber joinery and shelving",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "paint",
+          "skill": "Painting",
+          "material": "acrylic",
+          "evidence_id": "sign",
+          "sample": "Painted menu board — hand lettering on a wooden board for menus",
+          "available_units": 5,
+          "unit": "piece",
+          "lead_days": 7,
+          "unit_price_lkr": 14000
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "wood",
+          "evidence_ids": [
+            "shelf"
+          ],
+          "reason": "Woodworking: Carved timber joinery",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "single",
+      "expected_assignments": [
+        {
+          "maker_id": "wood",
+          "quantity": 2
+        }
+      ],
+      "expected_total_lkr": 30000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
+    },
+    {
+      "case_id": "exclusion-no-resin-sculpture",
+      "category": "infeasible",
+      "description": "Explicit negation 'no resin' blocks resin casting studio even on epoxy resin sculpture request.",
+      "brief": {
+        "idea": "Custom cast epoxy resin tabletop sculpture, no resin",
+        "quantity": null,
+        "unit": null,
+        "material": null,
+        "deadline_days": 20,
+        "budget_lkr": 50000,
+        "divisible": false,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "wood",
+          "skill": "Woodwork",
+          "material": "wood",
+          "evidence_id": "rail",
+          "sample": "Oak display rail",
+          "available_units": 8,
+          "unit": "piece",
+          "lead_days": 10,
+          "unit_price_lkr": 15000
+        },
+        {
+          "maker_id": "cast",
+          "skill": "Resin casting",
+          "material": "epoxy resin",
+          "evidence_id": "inlay",
+          "sample": "Translucent river inlay",
+          "available_units": 6,
+          "unit": "piece",
+          "lead_days": 14,
+          "unit_price_lkr": 22000
+        }
+      ],
+      "candidates": [],
+      "expected_status": "infeasible",
+      "expected_plan_type": null,
+      "expected_assignments": [],
+      "expected_total_lkr": null,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [],
+      "indexed_tags": [],
+      "work_kinds": {}
+    },
+    {
+      "case_id": "rate-split-recovery-60-plus-50",
+      "category": "split",
+      "description": "Divisible 1,000 cotton bags across two daily-rate workshops (60/day + 50/day in 10d = 600 + 400).",
+      "brief": {
+        "idea": "1000 plain cotton bags",
+        "quantity": 1000,
+        "unit": "bag",
+        "material": "cotton",
+        "deadline_days": 10,
+        "budget_lkr": 600000,
+        "divisible": true,
+        "parallel_stages": false
+      },
+      "catalogue": [
+        {
+          "maker_id": "rate-a",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "wa",
+          "sample": "Tote batch",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": 500
+        },
+        {
+          "maker_id": "rate-b",
+          "skill": "sewing",
+          "material": "cotton",
+          "evidence_id": "wb",
+          "sample": "Tote batch",
+          "available_units": null,
+          "unit": "bag",
+          "lead_days": null,
+          "unit_price_lkr": 550
+        }
+      ],
+      "candidates": [
+        {
+          "maker_id": "rate-a",
+          "evidence_ids": [
+            "wa"
+          ],
+          "reason": "Sewing: Tote batch",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        },
+        {
+          "maker_id": "rate-b",
+          "evidence_ids": [
+            "wb"
+          ],
+          "reason": "Sewing: Tote batch",
+          "missing": [],
+          "score_breakdown": null,
+          "history_alignment_score": null,
+          "matched_project_count": 0,
+          "matched_evidence_titles": [],
+          "pathway_id": null
+        }
+      ],
+      "expected_status": "feasible",
+      "expected_plan_type": "split",
+      "expected_assignments": [
+        {
+          "maker_id": "rate-a",
+          "quantity": 600
+        },
+        {
+          "maker_id": "rate-b",
+          "quantity": 400
+        }
+      ],
+      "expected_total_lkr": 520000,
+      "requires_nonempty_gaps": false,
+      "requires_nonempty_reasons": true,
+      "offerings": [
+        {
+          "offering_id": "oa",
+          "maker_id": "rate-a",
+          "title": "60/day",
+          "offering_kind": "rate",
+          "skill": "sewing",
+          "material": "cotton",
+          "unit": "bag",
+          "daily_rate": 60,
+          "available_units": null,
+          "lead_days_min": null,
+          "lead_days_max": null,
+          "unit_price_lkr": 500,
+          "est_note": null
+        },
+        {
+          "offering_id": "ob",
+          "maker_id": "rate-b",
+          "title": "50/day",
+          "offering_kind": "rate",
+          "skill": "sewing",
+          "material": "cotton",
+          "unit": "bag",
+          "daily_rate": 50,
+          "available_units": null,
+          "lead_days_min": null,
+          "lead_days_max": null,
+          "unit_price_lkr": 550,
+          "est_note": null
+        }
+      ],
+      "indexed_tags": [],
+      "work_kinds": {}
     }
   ],
-  "content_sha256": "b4e0599e17739fe940839a3b56c146ae4be366c8dcc0b4ded6542f1d807d8f45"
+  "content_sha256": "3431da6dd33d3e99366a0c44ddbdfddc316c1f24b8f46348bea4ff3c21d4e89f"
 }
