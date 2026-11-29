@@ -1,0 +1,54 @@
+flowchart TB
+    %% MakeWise System Architecture (Write-Time Indexing + LangGraph 3-Agent Orchestrator)
+
+    subgraph UI["Client Web App (React + Vite SPA)"]
+        BUYER["Buyer Workspace (#browse, #maker, #sent, #outcomes)"]
+        MAKER["Workshop Portal (#worker/profile, #worker/showcase, #worker/calendar, #worker/inbox)"]
+    end
+
+    API["FastAPI Backend (routes.py + Firebase / Local Dev Auth)"]
+
+    subgraph DB["Neon PostgreSQL / MemoryStore"]
+        CATALOGUE["makers & portfolio_items"]
+        TAGS["portfolio_skill_tags (GIN-indexed, source_hash)"]
+        OFFERINGS["maker_offerings (rate / custom_est, booked_days)"]
+        BOOKINGS["project_bookings (accepted date spans & blocks)"]
+        WORKFLOW_DATA["requests, runs (agent_messages) & enquiries"]
+    end
+
+    subgraph WRITE_TIME["Write-Time Indexing Pipeline (On Showcase / Offering Save)"]
+        A1["Agent 1: Catalogue Indexer (indexer.py)"]
+        ENTAIL["Literal Quote + Skill-Action Entailment Guard (skills.py)"]
+    end
+
+    subgraph QUERY_TIME["Query-Time LangGraph Orchestrator (graph_runner.py)"]
+        A2["Agent 2: Discovery & Pathways (discover_agent.py, pathways.py)"]
+        SANITIZE["ID & Evidence Sanitizer (Verified catalogue refs only)"]
+        A3["Agent 3: Deterministic Feasibility Solver (assess_agent.py)"]
+        GUARD["Strict Material Guard & Split Recheck"]
+    end
+
+    BUYER <-->|"REST JSON + Auth"| API
+    MAKER <-->|"REST JSON + Auth"| API
+
+    API -->|"Read / Write"| CATALOGUE
+    API -->|"Read / Write"| WORKFLOW_DATA
+    API -->|"Quote Accept / Block Dates"| BOOKINGS
+    API -->|"Save Profile / Work / Offering"| A1
+
+    A1 --> ENTAIL
+    ENTAIL -->|"Persist verified tags & quotes"| TAGS
+    A1 -->|"Save capacity specs"| OFFERINGS
+
+    API -->|"Run Request / Plan Preview"| A2
+    TAGS -.->|"O(top-K) pre-indexed lookup"| A2
+    CATALOGUE -.->|"Metadata & ratings"| A2
+    A2 --> SANITIZE
+    SANITIZE -->|"Verified candidates & OR/AND pathways"| A3
+
+    OFFERINGS -.->|"Rate & custom_est specs"| A3
+    BOOKINGS -.->|"Subtract overlapping booked days & units"| A3
+
+    A3 -->|"Infeasible on Pass 1? Retry feedback (max 1)"| A2
+    A3 --> GUARD
+    GUARD -->|"Assessment, substitutions, trace & agent_messages"| API
