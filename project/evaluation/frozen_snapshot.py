@@ -35,6 +35,7 @@ _STEP1_OPTIONAL_FIELDS = {
     "offerings": [],
     "indexed_tags": [],
     "work_kinds": {},
+    "parallel_stages": False,
 }
 
 

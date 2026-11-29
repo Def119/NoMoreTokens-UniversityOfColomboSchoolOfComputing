@@ -82,8 +82,16 @@ def test_merged_build_compatible_and_rejected_plans_end_to_end():
         assert split_res.assessment.indicative_total_lkr == 132400
         assert any("rechecked split quality and cost" in line.lower() for line in split_trace)
 
-        collab_res, _ = run_request_pipeline(
+        collab_too_tight, _ = run_request_pipeline(
             Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=14, budget_lkr=60000),
+            public_catalogue,
+        )
+        assert collab_too_tight.assessment is not None
+        assert collab_too_tight.assessment.status == "infeasible"
+        assert any(e.code == "DEADLINE_EXCEEDED" for e in collab_too_tight.assessment.exclusions)
+
+        collab_res, _ = run_request_pipeline(
+            Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=35, budget_lkr=60000),
             public_catalogue,
         )
         assert collab_res.assessment is not None

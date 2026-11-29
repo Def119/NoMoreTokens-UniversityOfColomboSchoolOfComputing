@@ -159,11 +159,11 @@ def build_phase1_spec_cases() -> list[FeasibilityCase]:
         FeasibilityCase(
             case_id="collab-cafe-wall-feasible",
             category="collaboration",
-            description="Refined cafe wall with 35,000 LKR budget and 14-day deadline is feasible.",
+            description="Refined cafe wall with 35,000 LKR budget and 18-day sequential deadline is feasible.",
             brief=Brief(
                 idea="Painted wooden display for cafe wall (2m x 1m)",
                 budget_lkr=35000,
-                deadline_days=14,
+                deadline_days=18,
             ),
             catalogue=cafe_catalogue,
             candidates=cafe_candidates,

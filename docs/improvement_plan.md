@@ -167,15 +167,15 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
 
 ### Post-Step 7 Hardening Fixes (Audit Findings)
 
-- [ ] **Step 8 — Enforce Full Sequential Handoff Timing on Multi-Craft Collaborations (`project/feasibility/assess_agent.py`)**
-  - [ ] Track `sequential_days = sum(lead_days_list)` (and `(est_min_sum, est_max_sum)` when `is_estimated=True`) across ordered collaboration stages instead of only logging `timing_note`.
-  - [ ] Enforce `if brief.deadline_days is not None`: return `infeasible` with `RejectionReason(code="DEADLINE_EXCEEDED")` whenever `est_min_sum > brief.deadline_days` (or exact `sequential_days > brief.deadline_days`), and `needs_confirmation` when `est_min_sum <= brief.deadline_days < est_max_sum` (6d panel + 6d painting = 12d > 10d deadline must fail, never pass as `feasible`).
-  - [ ] Support explicit `parallel_stages: bool = False` on `Brief` / collaboration planner only if stages genuinely execute independently without sequential dependency.
+- [x] **Step 8 — Enforce Full Sequential Handoff Timing on Multi-Craft Collaborations (`project/feasibility/assess_agent.py`)**
+  - [x] Track `sequential_days = sum(lead_days_list)` (and `(est_min_sum, est_max_sum)` when `is_estimated=True`) across ordered collaboration stages instead of only logging `timing_note`.
+  - [x] Enforce `if brief.deadline_days is not None`: return `infeasible` with `RejectionReason(code="DEADLINE_EXCEEDED")` whenever `est_min_sum > brief.deadline_days` (or exact `sequential_days > brief.deadline_days`), and `needs_confirmation` when `est_min_sum <= brief.deadline_days < est_max_sum` (6d panel + 6d painting = 12d > 10d deadline must fail, never pass as `feasible`).
+  - [x] Support explicit `parallel_stages: bool = False` on `Brief` / collaboration planner only if stages genuinely execute independently without sequential dependency.
   - **Deliverable & Gate:** Unit test passes proving `6d build + 6d paint = 12d` against `deadline_days=10` returns `infeasible` (`DEADLINE_EXCEEDED`) while `deadline_days=14` stays `feasible`.
 
-- [ ] **Step 9 — Exhaust Single-Workshop Full-Order Check Before Splitting or Rejecting (`project/feasibility/assess_agent.py`)**
-  - [ ] Search **all** eligible same-skill workshops in `eligible` for one that can fulfil `qty` alone within `deadline_days` and `budget_lkr` (preferring lowest total cost among capable single workshops) rather than checking only `eligible[0]` (lowest unit price).
-  - [ ] Ensure `divisible=False` and `divisible=True` both prefer a capable higher-unit-price workshop (`eligible[1]` with capacity ≥ `qty` within budget) over unnecessarily splitting or falsely returning `SHORTFALL` / `infeasible`.
+- [x] **Step 9 — Exhaust Single-Workshop Full-Order Check Before Splitting or Rejecting (`project/feasibility/assess_agent.py`)**
+  - [x] Search **all** eligible same-skill workshops in `eligible` for one that can fulfil `qty` alone within `deadline_days` and `budget_lkr` (preferring lowest total cost among capable single workshops) rather than checking only `eligible[0]` (lowest unit price).
+  - [x] Ensure `divisible=False` and `divisible=True` both prefer a capable higher-unit-price workshop (`eligible[1]` with capacity ≥ `qty` within budget) over unnecessarily splitting or falsely returning `SHORTFALL` / `infeasible`.
   - **Deliverable & Gate:** Unit test passes where cheap Maker A has capacity `50` (`600 LKR`) and Maker B has capacity `100` (`650 LKR`) on `qty=100`: returns `feasible` (`single`, Maker B, `65,000 LKR`) under both `divisible=False` and `divisible=True`.
 
 - [ ] **Step 10 — Semantic Skill-Action Entailment Guard Beyond Literal Substring Quotes (`project/discovery/indexer.py`, `model_adapter.py`)**

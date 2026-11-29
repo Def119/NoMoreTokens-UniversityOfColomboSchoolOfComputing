@@ -130,8 +130,8 @@ def build_evaluation_suite() -> list[FeasibilityCase]:
         FeasibilityCase(
             case_id="collab-3-craft-sculpture-feasible",
             category="collaboration",
-            description="Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 14 days.",
-            brief=Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=14, budget_lkr=60000),
+            description="Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 35 days sequential handoff.",
+            brief=Brief(idea="A sculpture with steel, wooden parts and translucent epoxy", deadline_days=35, budget_lkr=60000),
             catalogue=pilot_makers,
             candidates=[
                 Candidate(maker_id="forge", evidence_ids=["frame"], reason="Metal fabrication: Steel display frame", missing=[]),

@@ -410,7 +410,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -494,7 +495,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 100000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -574,7 +576,8 @@
         "material": null,
         "deadline_days": null,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -650,15 +653,16 @@
     {
       "case_id": "collab-cafe-wall-feasible",
       "category": "collaboration",
-      "description": "Refined cafe wall with 35,000 LKR budget and 14-day deadline is feasible.",
+      "description": "Refined cafe wall with 35,000 LKR budget and 18-day sequential deadline is feasible.",
       "brief": {
         "idea": "Painted wooden display for cafe wall (2m x 1m)",
         "quantity": null,
         "unit": null,
         "material": null,
-        "deadline_days": 14,
+        "deadline_days": 18,
         "budget_lkr": 35000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -742,7 +746,8 @@
         "material": "cotton",
         "deadline_days": 2,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -817,7 +822,8 @@
         "material": "leather",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -892,7 +898,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 140000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -967,7 +974,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1022,7 +1030,8 @@
         "material": "canvas",
         "deadline_days": 14,
         "budget_lkr": 45000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1223,7 +1232,8 @@
         "material": "brass",
         "deadline_days": 12,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1422,7 +1432,8 @@
         "material": "wood",
         "deadline_days": 14,
         "budget_lkr": 40000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1623,7 +1634,8 @@
         "material": "wood",
         "deadline_days": 10,
         "budget_lkr": 45000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -1822,7 +1834,8 @@
         "material": "steel",
         "deadline_days": 14,
         "budget_lkr": 95000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2021,7 +2034,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 150000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2250,7 +2264,8 @@
         "material": "cotton",
         "deadline_days": 13,
         "budget_lkr": 140000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2479,7 +2494,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": 130000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2555,15 +2571,16 @@
     {
       "case_id": "collab-3-craft-sculpture-feasible",
       "category": "collaboration",
-      "description": "Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 14 days.",
+      "description": "Steel + carved wood + translucent epoxy sculpture across forge, wood, cast within 35 days sequential handoff.",
       "brief": {
         "idea": "A sculpture with steel, wooden parts and translucent epoxy",
         "quantity": null,
         "unit": null,
         "material": null,
-        "deadline_days": 14,
+        "deadline_days": 35,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -2796,7 +2813,8 @@
         "material": null,
         "deadline_days": 10,
         "budget_lkr": 60000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3029,7 +3047,8 @@
         "material": null,
         "deadline_days": 14,
         "budget_lkr": 2000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3245,7 +3264,8 @@
         "material": null,
         "deadline_days": 14,
         "budget_lkr": 300000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3329,7 +3349,8 @@
         "material": "brass",
         "deadline_days": 6,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3523,7 +3544,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3622,7 +3644,8 @@
         "material": "cotton",
         "deadline_days": 14,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3675,7 +3698,8 @@
         "material": null,
         "deadline_days": null,
         "budget_lkr": null,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -3855,7 +3879,8 @@
         "material": null,
         "deadline_days": 15,
         "budget_lkr": 50000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4054,7 +4079,8 @@
         "material": "steel",
         "deadline_days": 14,
         "budget_lkr": 20000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4209,7 +4235,8 @@
         "material": "cotton",
         "deadline_days": 10,
         "budget_lkr": 600000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4281,7 +4308,8 @@
         "material": null,
         "deadline_days": 14,
         "budget_lkr": 40000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4348,7 +4376,8 @@
         "material": null,
         "deadline_days": 20,
         "budget_lkr": 50000,
-        "divisible": false
+        "divisible": false,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4396,7 +4425,8 @@
         "material": "cotton",
         "deadline_days": 10,
         "budget_lkr": 600000,
-        "divisible": true
+        "divisible": true,
+        "parallel_stages": false
       },
       "catalogue": [
         {
@@ -4501,5 +4531,5 @@
       "work_kinds": {}
     }
   ],
-  "content_sha256": "9e6ed0eadd788a773876fff4f56e74a0d77e2a7bc1a1d3ac0922e5a188247542"
+  "content_sha256": "3431da6dd33d3e99366a0c44ddbdfddc316c1f24b8f46348bea4ff3c21d4e89f"
 }

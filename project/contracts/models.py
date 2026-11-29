@@ -63,6 +63,7 @@ class Brief(BaseModel):
     deadline_days: int | None = Field(default=None, ge=0)
     budget_lkr: int | None = Field(default=None, ge=0)
     divisible: bool = False
+    parallel_stages: bool = False
 
 
 class Maker(BaseModel):

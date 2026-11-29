@@ -131,16 +131,13 @@ def _resolve_capability(
 
         lead_min = off.lead_days_min if off.lead_days_min is not None else 1
         actual_days = max(lead_min, math.ceil(min(qty, eff_cap) / off.daily_rate)) if eff_cap > 0 else lead_min
-        lead_max = off.lead_days_max if off.lead_days_max is not None else actual_days
-        # Effective lead for eligibility checks uses minimum batch lead (since deadline_days * daily_rate already bounds capacity).
-        effective_lead = lead_min if brief.deadline_days is not None else max(lead_min, actual_days)
         return _ResolvedCapability(
             available_units=eff_cap,
-            lead_days=effective_lead,
-            lead_days_min=lead_min,
-            lead_days_max=max(effective_lead, lead_max),
+            lead_days=actual_days,
+            lead_days_min=actual_days,
+            lead_days_max=actual_days,
             unit_price_lkr=unit_price,
-            is_estimated=bool(off.est_note and "approx" in off.est_note.lower()),
+            is_estimated=False,
             est_note=off.est_note,
             daily_rate=off.daily_rate,
         )
@@ -210,6 +207,8 @@ def _assess_collaboration(
     any_estimated = False
     est_min_sum = 0
     est_max_sum = 0
+    parallel_min_max = 0
+    parallel_max_max = 0
     lead_days_list: list[int] = []
     assignments: list[Assignment] = []
     sequence_labels: list[str] = []
@@ -262,10 +261,12 @@ def _assess_collaboration(
             )
         else:
             lead_days_list.append(cap.lead_days)
-            est_min_sum += cap.lead_days_min or cap.lead_days
-            est_max_sum += cap.lead_days_max or cap.lead_days
             min_needed = cap.lead_days_min if cap.lead_days_min is not None else cap.lead_days
             max_needed = cap.lead_days_max if cap.lead_days_max is not None else cap.lead_days
+            est_min_sum += min_needed
+            est_max_sum += max_needed
+            parallel_min_max = max(parallel_min_max, min_needed)
+            parallel_max_max = max(parallel_max_max, max_needed)
             if brief.deadline_days is not None:
                 if min_needed > brief.deadline_days:
                     msg = f"{maker.maker_id} needs at least {min_needed} days, exceeding the {brief.deadline_days}-day deadline."
@@ -277,13 +278,56 @@ def _assess_collaboration(
                         reasons=[msg],
                         gaps=gaps,
                         is_estimated=any_estimated,
-                        estimated_days_range=(est_min_sum, est_max_sum) if any_estimated else None,
+                        estimated_days_range=(
+                            (parallel_min_max, parallel_max_max)
+                            if brief.parallel_stages
+                            else (est_min_sum, est_max_sum)
+                        )
+                        if any_estimated
+                        else None,
                         exclusions=[*exclusions, RejectionReason(maker_id=maker.maker_id, code="DEADLINE_EXCEEDED", reason=msg)],
                     )
-                if max_needed > brief.deadline_days and cap.is_estimated:
+                if max_needed > brief.deadline_days and cap.is_estimated and brief.parallel_stages:
                     gaps.append(
                         f"{maker.maker_id}: estimated window ({min_needed}-{max_needed}d est) may exceed {brief.deadline_days}d deadline."
                     )
+
+    sequential_days = sum(lead_days_list)
+    parallel_days = max(lead_days_list) if lead_days_list else 0
+    combined_range = (
+        ((parallel_min_max, parallel_max_max) if brief.parallel_stages else (est_min_sum, est_max_sum))
+        if any_estimated and lead_days_list
+        else None
+    )
+
+    if brief.deadline_days is not None and lead_days_list and not brief.parallel_stages:
+        effective_min_days = est_min_sum if any_estimated else sequential_days
+        effective_max_days = est_max_sum if any_estimated else sequential_days
+        if effective_min_days > brief.deadline_days:
+            min_desc = (
+                f"{est_min_sum}-{est_max_sum}d est"
+                if any_estimated
+                else f"{sequential_days}d"
+            )
+            msg = (
+                f"Sequential handoff requires at least {effective_min_days} days ({min_desc} across "
+                f"{len(chosen)} stages), exceeding the {brief.deadline_days}-day deadline."
+            )
+            return Assessment(
+                status="infeasible",
+                plan_type="collaboration",
+                assignments=assignments,
+                indicative_total_lkr=total if has_all_prices else None,
+                reasons=[msg],
+                gaps=gaps,
+                is_estimated=any_estimated,
+                estimated_days_range=combined_range,
+                exclusions=[*exclusions, RejectionReason(maker_id="collaboration", code="DEADLINE_EXCEEDED", reason=msg)],
+            )
+        if any_estimated and effective_max_days > brief.deadline_days:
+            gaps.append(
+                f"Sequential handoff window ({est_min_sum}-{est_max_sum}d est) may exceed the {brief.deadline_days}-day deadline."
+            )
 
     if brief.budget_lkr is None:
         gaps.append("Confirm target budget and dimensions with the workshops.")
@@ -297,7 +341,7 @@ def _assess_collaboration(
             reasons=[msg],
             gaps=gaps,
             is_estimated=any_estimated,
-            estimated_days_range=(est_min_sum, est_max_sum) if any_estimated and has_all_leads else None,
+            estimated_days_range=combined_range if has_all_leads else None,
             exclusions=[*exclusions, RejectionReason(maker_id="collaboration", code="OVER_BUDGET", reason=msg)],
         )
 
@@ -306,19 +350,13 @@ def _assess_collaboration(
 
     timing_note = ""
     if has_all_leads and lead_days_list:
-        parallel_days = max(lead_days_list)
-        sequential_days = sum(lead_days_list)
         est_tag = " [est range]" if any_estimated else ""
         timing_note = (
             f" Sequence: {' -> '.join(sequence_labels)} "
             f"(parallel prep {parallel_days}d; sequential handoff {sequential_days}d){est_tag}."
         )
 
-    est_range = (
-        (max(est_min_sum // max(1, len(chosen)), min(lead_days_list)), est_max_sum)
-        if any_estimated and has_all_leads and lead_days_list
-        else None
-    )
+    est_range = combined_range if has_all_leads else None
     status = "feasible" if has_all_prices and has_all_leads and not gaps else "needs_confirmation"
     return Assessment(
         status=status,
@@ -479,64 +517,69 @@ def _assess_single_pool(
             item[0].maker_id,
         )
     )
-    primary, primary_cap = eligible[0]
-    primary_range = (
-        (primary_cap.lead_days_min, primary_cap.lead_days_max)
-        if primary_cap.is_estimated
-        and primary_cap.lead_days_min is not None
-        and primary_cap.lead_days_max is not None
-        else None
-    )
 
-    # Single-workshop allocation check
-    if (primary_cap.available_units or 0) >= qty:
-        total = qty * (primary_cap.unit_price_lkr or 0)
-        if brief.budget_lkr is not None and total > brief.budget_lkr:
-            msg = f"Indicative total LKR {total:,} exceeds budget LKR {brief.budget_lkr:,}."
-            return Assessment(
-                status="infeasible",
-                plan_type="single",
-                assignments=[Assignment(maker_id=primary.maker_id, quantity=qty)],
-                indicative_total_lkr=total,
-                reasons=[msg],
-                gaps=gaps,
-                is_estimated=primary_cap.is_estimated,
-                estimated_days_range=primary_range,
-                exclusions=[*exclusions, RejectionReason(maker_id=primary.maker_id, code="OVER_BUDGET", reason=msg)],
+    def _cap_range(cap: _ResolvedCapability) -> tuple[int, int] | None:
+        if cap.is_estimated and cap.lead_days_min is not None and cap.lead_days_max is not None:
+            return (cap.lead_days_min, cap.lead_days_max)
+        return None
+
+    primary, primary_cap = eligible[0]
+    primary_range = _cap_range(primary_cap)
+
+    # Search all capable same-skill single workshops (ordered lowest total cost first).
+    capable_singles = [(m, c) for m, c in eligible if (c.available_units or 0) >= qty]
+    within_budget_singles = [
+        (m, c)
+        for m, c in capable_singles
+        if brief.budget_lkr is None or qty * (c.unit_price_lkr or 0) <= brief.budget_lkr
+    ]
+    if within_budget_singles:
+        feasible_singles = [
+            (m, c)
+            for m, c in within_budget_singles
+            if not (
+                c.is_estimated
+                and brief.deadline_days is not None
+                and c.lead_days_max is not None
+                and c.lead_days_max > brief.deadline_days
             )
+        ]
+        chosen_maker, chosen_cap = feasible_singles[0] if feasible_singles else within_budget_singles[0]
+        chosen_range = _cap_range(chosen_cap)
+        total = qty * (chosen_cap.unit_price_lkr or 0)
         est_suffix = (
-            f" ({primary_cap.lead_days_min}-{primary_cap.lead_days_max} days est)"
-            if primary_range is not None
+            f" ({chosen_cap.lead_days_min}-{chosen_cap.lead_days_max} days est)"
+            if chosen_range is not None
             else (
-                f" at ~{primary_cap.daily_rate}/day"
-                if primary_cap.daily_rate is not None
+                f" at ~{chosen_cap.daily_rate}/day"
+                if chosen_cap.daily_rate is not None
                 else ""
             )
         )
         single_status = (
             "needs_confirmation"
-            if primary_cap.is_estimated
+            if chosen_cap.is_estimated
             and brief.deadline_days is not None
-            and primary_cap.lead_days_max is not None
-            and primary_cap.lead_days_max > brief.deadline_days
+            and chosen_cap.lead_days_max is not None
+            and chosen_cap.lead_days_max > brief.deadline_days
             else "feasible"
         )
         return Assessment(
             status=single_status,
             plan_type="single",
-            assignments=[Assignment(maker_id=primary.maker_id, quantity=qty)],
+            assignments=[Assignment(maker_id=chosen_maker.maker_id, quantity=qty)],
             indicative_total_lkr=total,
-            reasons=[f"{primary.maker_id} can fulfil {qty} units within capacity and deadline{est_suffix}."],
+            reasons=[f"{chosen_maker.maker_id} can fulfil {qty} units within capacity and deadline{est_suffix}."],
             gaps=gaps,
-            is_estimated=primary_cap.is_estimated,
-            estimated_days_range=primary_range,
+            is_estimated=chosen_cap.is_estimated,
+            estimated_days_range=chosen_range,
             exclusions=exclusions,
         )
 
     # Divisible split across at most two compatible same-skill workshops
+    over_budget_split: tuple[int, Maker, _ResolvedCapability, int, Maker, _ResolvedCapability, int] | None = None
     if brief.divisible and len(eligible) >= 2:
         best_split: tuple[int, Maker, _ResolvedCapability, int, Maker, _ResolvedCapability, int] | None = None
-        over_budget_split: tuple[int, Maker, _ResolvedCapability, int, Maker, _ResolvedCapability, int] | None = None
         for i in range(len(eligible)):
             for j in range(i + 1, len(eligible)):
                 first, first_cap = eligible[i]
@@ -581,22 +624,40 @@ def _assess_single_pool(
                 estimated_days_range=est_rng,
                 exclusions=exclusions,
             )
-        if over_budget_split is not None:
-            total, first, c1, q1, second, c2, q2 = over_budget_split
-            msg = f"Combined split total LKR {total:,} exceeds budget LKR {brief.budget_lkr:,}."
+
+    if capable_singles:
+        cheapest_single, cheapest_cap = capable_singles[0]
+        single_total = qty * (cheapest_cap.unit_price_lkr or 0)
+        if over_budget_split is None or single_total <= over_budget_split[0]:
+            msg = f"Indicative total LKR {single_total:,} exceeds budget LKR {brief.budget_lkr:,}."
             return Assessment(
                 status="infeasible",
-                plan_type="split",
-                assignments=[
-                    Assignment(maker_id=first.maker_id, quantity=q1),
-                    Assignment(maker_id=second.maker_id, quantity=q2),
-                ],
-                indicative_total_lkr=total,
+                plan_type="single",
+                assignments=[Assignment(maker_id=cheapest_single.maker_id, quantity=qty)],
+                indicative_total_lkr=single_total,
                 reasons=[msg],
                 gaps=gaps,
-                is_estimated=c1.is_estimated or c2.is_estimated,
-                exclusions=[*exclusions, RejectionReason(maker_id="split", code="OVER_BUDGET", reason=msg)],
+                is_estimated=cheapest_cap.is_estimated,
+                estimated_days_range=_cap_range(cheapest_cap),
+                exclusions=[*exclusions, RejectionReason(maker_id=cheapest_single.maker_id, code="OVER_BUDGET", reason=msg)],
             )
+
+    if over_budget_split is not None:
+        total, first, c1, q1, second, c2, q2 = over_budget_split
+        msg = f"Combined split total LKR {total:,} exceeds budget LKR {brief.budget_lkr:,}."
+        return Assessment(
+            status="infeasible",
+            plan_type="split",
+            assignments=[
+                Assignment(maker_id=first.maker_id, quantity=q1),
+                Assignment(maker_id=second.maker_id, quantity=q2),
+            ],
+            indicative_total_lkr=total,
+            reasons=[msg],
+            gaps=gaps,
+            is_estimated=c1.is_estimated or c2.is_estimated,
+            exclusions=[*exclusions, RejectionReason(maker_id="split", code="OVER_BUDGET", reason=msg)],
+        )
 
     if brief.divisible and any(
         _resolve_capability(m, brief, offerings_by_maker).available_units is None
@@ -618,7 +679,8 @@ def _assess_single_pool(
             exclusions=exclusions,
         )
 
-    shortfall = max(0, qty - (primary_cap.available_units or 0))
+    largest_maker, largest_cap = max(eligible, key=lambda item: item[1].available_units or 0)
+    shortfall = max(0, qty - (largest_cap.available_units or 0))
     msg = f"Requested quantity {qty} exceeds available workshop capacity (shortfall of {shortfall} units)."
     return Assessment(
         status="infeasible",
@@ -627,9 +689,9 @@ def _assess_single_pool(
         indicative_total_lkr=None,
         reasons=[msg],
         gaps=gaps,
-        is_estimated=primary_cap.is_estimated,
-        estimated_days_range=primary_range,
-        exclusions=[*exclusions, RejectionReason(maker_id=primary.maker_id, code="SHORTFALL", reason=msg)],
+        is_estimated=largest_cap.is_estimated,
+        estimated_days_range=_cap_range(largest_cap),
+        exclusions=[*exclusions, RejectionReason(maker_id=largest_maker.maker_id, code="SHORTFALL", reason=msg)],
     )
 
 
