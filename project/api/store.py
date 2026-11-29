@@ -710,6 +710,8 @@ def _compute_outcome_summary(
     clarifying_count = 0
     quote_requested = 0
     approved = 0
+    estimated_count = 0
+    confirmed_count = 0
 
     for result, decision in runs:
         if result.assessment is None:
@@ -720,6 +722,12 @@ def _compute_outcome_summary(
             infeasible_count += 1
         else:
             needs_confirmation_count += 1
+
+        if result.assessment is not None:
+            if result.assessment.is_estimated:
+                estimated_count += 1
+            else:
+                confirmed_count += 1
 
         if decision == "quote_requested":
             quote_requested += 1
@@ -751,6 +759,8 @@ def _compute_outcome_summary(
         simulated_approved=approved,
         enquiries_sent=len(enquiries),
         enquiries_replied=enquiries_replied,
+        estimated_count=estimated_count,
+        confirmed_count=confirmed_count,
         maker_exposure=list(exposure.values()),
     )
 

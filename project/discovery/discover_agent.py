@@ -473,7 +473,10 @@ def discover(
                 maker_obj = maker_by_id[cand.maker_id]
                 if not any(_skill_matches_task(t, req_skill) for t in cand_tasks):
                     continue
-                if tmpl.material and maker_obj.material and not _material_compatible(tmpl.material, maker_obj.material):
+                maker_materials = [
+                    m for m in [maker_obj.material, *(mat for t in tags_by_maker.get(cand.maker_id, []) for mat in t.materials)] if m
+                ]
+                if tmpl.material and maker_materials and not any(_material_compatible(tmpl.material, mm) for mm in maker_materials):
                     # Allow multi-skill combos on secondary non-matching skills, enforce material on single-material routes
                     if len(tmpl.required_skills) == 1:
                         continue

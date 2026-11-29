@@ -386,7 +386,14 @@ def _assess_single_pool(
     deadline_failed = False
 
     for maker in selected:
-        if not _material_compatible(brief.material, maker.material):
+        maker_offs = offerings_by_maker.get(maker.maker_id, [])
+        matching_off = _pick_offering(maker, brief, maker_offs)
+        offered_material = (
+            matching_off.material
+            if matching_off is not None and matching_off.material and _material_compatible(brief.material, matching_off.material)
+            else maker.material
+        )
+        if not _material_compatible(brief.material, offered_material):
             incompatible_materials = True
             exclusions.append(
                 RejectionReason(

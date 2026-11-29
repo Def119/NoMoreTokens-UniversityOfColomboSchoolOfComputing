@@ -266,6 +266,48 @@ h4 {
   background: #f6d8d8;
   color: #7d1d1d;
 }
+.pill-tag {
+  background: #eef3ee;
+  color: #213d33;
+  font-weight: 600;
+  text-transform: none;
+  margin-right: 4px;
+  margin-top: 4px;
+}
+.pill-est {
+  background: #e6eef7;
+  color: #1f456e;
+}
+.pathway-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+}
+.pathway-card {
+  background: #fff;
+  border: 1px solid #c6d0c8;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.pathway-card-selected {
+  border: 2px solid #254c3d;
+  background: #f4faf6;
+}
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.why-badge {
+  background: #edf3eb;
+  border-left: 3px solid #254c3d;
+  padding: 4px 8px;
+  font-size: 13px;
+  margin: 6px 0;
+}
 .error-text {
   color: #8b1e1e;
   font-weight: 600;

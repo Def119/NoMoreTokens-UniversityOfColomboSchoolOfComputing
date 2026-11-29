@@ -154,10 +154,10 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Persist typed `agent_messages`, pathway options, and live exposure metrics in Neon `runs`, and remove redundant `_fallback_*` code and string-parsing hacks (`"excluded ("`).
   - **Deliverable & Gate:** LangGraph execution trace persists cleanly in Neon and passes all API, ownership, and concurrency checks.
 
-- [ ] **Step 6 — Web UI & Maker Offering Editor (`project/web/src/`)**
-  - [ ] **Maker `#worker/profile` & `#worker/showcase`:** Allow makers to manage `maker_offerings` (`capacity_mode`: daily rate vs. fixed vs. custom `est` range, `units_per_day`, `lead_days_min`–`lead_days_max`, `unit_price_lkr`) and view extracted `portfolio_skill_tags` badges on each work.
-  - [ ] **Buyer `#browse`:** Render **selectable pathway cards** (e.g., *1-Skill Acrylic*, *2-Skill Metal+Wood*, *All 3 Skills*) showing `score_breakdown` ("Why ranked #1: 3 matching past award projects"), `(est)` lead-time badges, and one-click **"Select pathway & contact workshops"** keeping the brief intact.
-  - [ ] **Outcomes `#outcomes`:** Display conversion funnel (`requests -> enquiries -> replies`), Gini exposure balance metric, and estimated vs. confirmed breakdown; clean up dead `SkillResults.tsx` / `market.ts`.
+- [x] **Step 6 — Web UI & Maker Offering Editor (`project/web/src/`)**
+  - [x] **Maker `#worker/profile` & `#worker/showcase`:** Allow makers to manage `maker_offerings` (`capacity_mode`: daily rate vs. fixed vs. custom `est` range, `units_per_day`, `lead_days_min`–`lead_days_max`, `unit_price_lkr`) and view extracted `portfolio_skill_tags` badges on each work.
+  - [x] **Buyer `#browse`:** Render **selectable pathway cards** (e.g., *1-Skill Acrylic*, *2-Skill Metal+Wood*, *All 3 Skills*) showing `score_breakdown` ("Why ranked #1: 3 matching past award projects"), `(est)` lead-time badges, and one-click **"Select pathway & contact workshops"** keeping the brief intact.
+  - [x] **Outcomes `#outcomes`:** Display conversion funnel (`requests -> enquiries -> replies`), Gini exposure balance metric, and estimated vs. confirmed breakdown; clean up dead `SkillResults.tsx` / `market.ts`.
   - **Deliverable & Gate:** `tsc --noEmit && vite build` passes; end-to-end two-account browser test verifies worker offering creation → indexed discovery → pathway selection → enquiry → reply.
 
 - [ ] **Step 7 — Honest 4-Way Empirical Evaluation (`project/evaluation/`)**

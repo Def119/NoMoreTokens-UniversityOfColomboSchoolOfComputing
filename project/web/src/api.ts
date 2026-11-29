@@ -3,6 +3,70 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 export type WorkKind = "Product" | "Project";
 export type EnquiryKind = "Information" | "Quotation";
 export type DecisionType = "quote_requested" | "approved";
+export type OfferingKind = "rate" | "custom_est";
+
+export type OfferingSpec = {
+  offering_id: string;
+  maker_id: string;
+  title: string;
+  offering_kind: OfferingKind;
+  skill: string;
+  material: string | null;
+  unit: string;
+  daily_rate: number | null;
+  available_units: number | null;
+  lead_days_min: number | null;
+  lead_days_max: number | null;
+  unit_price_lkr: number | null;
+  est_note: string | null;
+};
+
+export type IndexedTag = {
+  maker_id: string;
+  item_id: string;
+  domain: string;
+  skills: string[];
+  materials: string[];
+  keywords: string[];
+  evidence_quotes: string[];
+  source_hash: string;
+};
+
+export type PathwaySpec = {
+  pathway_id: string;
+  label: string;
+  material: string | null;
+  required_skills: string[];
+  covered_skills: string[];
+  uncovered_skills: string[];
+  coverage_ratio: number;
+  candidate_ids: string[];
+};
+
+export type RejectionReason = {
+  maker_id: string;
+  code: string;
+  reason: string;
+};
+
+export type PathwayOption = {
+  pathway_id: string;
+  label: string;
+  material: string | null;
+  required_skills: string[];
+  covered_skills: string[];
+  uncovered_skills: string[];
+  coverage_ratio: number;
+  status: "feasible" | "infeasible" | "needs_confirmation";
+  plan_type: "single" | "split" | "collaboration" | null;
+  assignments: Assignment[];
+  indicative_total_lkr: number | null;
+  is_estimated: boolean;
+  estimated_days_range: [number, number] | null;
+  reasons: string[];
+  gaps: string[];
+  exclusions: RejectionReason[];
+};
 
 export type AuthMe = {
   uid: string;
@@ -44,6 +108,8 @@ export type MakerPublic = {
     unit_price_lkr: number | null;
   };
   works: ShowcaseWork[];
+  offerings?: OfferingSpec[];
+  indexed_tags?: IndexedTag[];
 };
 
 export type BriefInput = {
@@ -61,6 +127,11 @@ export type Candidate = {
   evidence_ids: string[];
   reason: string;
   missing: string[];
+  score_breakdown?: Record<string, number> | null;
+  history_alignment_score?: number | null;
+  matched_project_count?: number;
+  matched_evidence_titles?: string[];
+  pathway_id?: string | null;
 };
 
 export type Assignment = {
@@ -76,6 +147,12 @@ export type Assessment = {
   indicative_total_lkr: number | null;
   reasons: string[];
   gaps: string[];
+  is_estimated?: boolean;
+  estimated_days_range?: [number, number] | null;
+  selectable_options?: PathwayOption[];
+  uncovered_tasks?: string[];
+  exclusions?: RejectionReason[];
+  selected_pathway_id?: string | null;
 };
 
 export type PlanPreview = {
@@ -85,6 +162,11 @@ export type PlanPreview = {
     candidates: Candidate[];
     assessment: Assessment | null;
     mode: string;
+    pathways?: PathwaySpec[];
+    decomposed_skills?: string[];
+    uncovered_tasks?: string[];
+    exclusions?: string[];
+    agent_messages?: Array<Record<string, unknown>>;
   };
   trace: string[];
 };
@@ -142,6 +224,8 @@ export type OutcomeSummary = {
   simulated_approved: number;
   enquiries_sent: number;
   enquiries_replied: number;
+  estimated_count?: number;
+  confirmed_count?: number;
   maker_exposure: MakerExposure[];
 };
 
@@ -227,6 +311,69 @@ export function addMyMakerWork(
   return requestJson<ShowcaseWork>(
     "/api/v1/makers/me/works",
     { method: "POST", body: JSON.stringify(work) },
+    token,
+  );
+}
+
+export function updateMyMakerWork(
+  token: string,
+  workId: string,
+  patch: { kind?: WorkKind; title?: string; description?: string },
+): Promise<ShowcaseWork> {
+  return requestJson<ShowcaseWork>(
+    `/api/v1/makers/me/works/${encodeURIComponent(workId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
+    token,
+  );
+}
+
+export function listMyOfferings(token: string): Promise<OfferingSpec[]> {
+  return requestJson<OfferingSpec[]>("/api/v1/makers/me/offerings", {}, token);
+}
+
+export function createMyOffering(
+  token: string,
+  payload: {
+    title: string;
+    offering_kind: OfferingKind;
+    skill: string;
+    material?: string | null;
+    unit?: string;
+    daily_rate?: number | null;
+    available_units?: number | null;
+    lead_days_min?: number | null;
+    lead_days_max?: number | null;
+    unit_price_lkr?: number | null;
+    est_note?: string | null;
+  },
+): Promise<OfferingSpec> {
+  return requestJson<OfferingSpec>(
+    "/api/v1/makers/me/offerings",
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function updateMyOffering(
+  token: string,
+  offeringId: string,
+  patch: Partial<{
+    title: string;
+    offering_kind: OfferingKind;
+    skill: string;
+    material: string | null;
+    unit: string;
+    daily_rate: number | null;
+    available_units: number | null;
+    lead_days_min: number | null;
+    lead_days_max: number | null;
+    unit_price_lkr: number | null;
+    est_note: string | null;
+  }>,
+): Promise<OfferingSpec> {
+  return requestJson<OfferingSpec>(
+    `/api/v1/makers/me/offerings/${encodeURIComponent(offeringId)}`,
+    { method: "PATCH", body: JSON.stringify(patch) },
     token,
   );
 }

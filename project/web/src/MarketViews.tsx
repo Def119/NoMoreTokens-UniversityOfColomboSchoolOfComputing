@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   addMyMakerWork,
   createEnquiry,
+  createMyOffering,
   createRequest,
   decideRequest,
   fetchMaker,
@@ -14,12 +15,18 @@ import {
   refineRequest,
   replyToEnquiry,
   updateMyMakerProfile,
+  updateMyMakerWork,
+  updateMyOffering,
   type AuthMe,
   type BriefInput,
   type EnquiryKind,
   type EnquiryRecord,
+  type IndexedTag,
   type MakerPublic,
+  type OfferingKind,
+  type OfferingSpec,
   type OutcomeSummary,
+  type PathwayOption,
   type PlanPreview,
   type RequestRecord,
   type ShowcaseWork,
@@ -34,16 +41,138 @@ function values(e: FormEvent<HTMLFormElement>) {
   return (key: string) => String(data.get(key) ?? "").trim();
 }
 
-function WorkList({ works }: { works: ShowcaseWork[] }) {
+function WorkList({
+  works,
+  indexedTags = [],
+  editable = false,
+  onSaveEdit,
+}: {
+  works: ShowcaseWork[];
+  indexedTags?: IndexedTag[];
+  editable?: boolean;
+  onSaveEdit?: (workId: string, patch: { kind: WorkKind; title: string; description: string }) => Promise<void>;
+}) {
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [busyId, setBusyId] = useState<string | null>(null);
+
   return (
     <div className="works">
-      {works.map((w) => (
-        <article key={w.id}>
-          <small>
-            {w.kind} · {w.id}
-          </small>
-          <h3>{w.title}</h3>
-          <p>{w.description}</p>
+      {works.map((w) => {
+        const tag = indexedTags.find((t) => t.item_id === w.id);
+        const isEditing = editingId === w.id;
+        return (
+          <article key={w.id}>
+            <div className="candidate-top">
+              <small>
+                {w.kind} · {w.id}
+              </small>
+              {editable && !isEditing && (
+                <button type="button" onClick={() => setEditingId(w.id)}>
+                  Edit
+                </button>
+              )}
+            </div>
+            {isEditing && onSaveEdit ? (
+              <form
+                onSubmit={async (ev) => {
+                  const f = values(ev);
+                  if (!f("title") || !f("description")) return;
+                  setBusyId(w.id);
+                  try {
+                    await onSaveEdit(w.id, {
+                      kind: f("kind") as WorkKind,
+                      title: f("title"),
+                      description: f("description"),
+                    });
+                    setEditingId(null);
+                  } finally {
+                    setBusyId(null);
+                  }
+                }}
+              >
+                <label>
+                  Type
+                  <select name="kind" defaultValue={w.kind}>
+                    <option value="Product">Product</option>
+                    <option value="Project">Project</option>
+                  </select>
+                </label>
+                <label>
+                  Title
+                  <input required name="title" defaultValue={w.title} />
+                </label>
+                <label>
+                  Description
+                  <textarea required name="description" defaultValue={w.description} />
+                </label>
+                <div className="actions-row">
+                  <button className="primary" disabled={busyId === w.id}>
+                    {busyId === w.id ? "Re-indexing…" : "Save & re-index"}
+                  </button>
+                  <button type="button" onClick={() => setEditingId(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <>
+                <h3>{w.title}</h3>
+                <p>{w.description}</p>
+                {tag && (
+                  <div className="tag-row" aria-label="Extracted portfolio skill tags">
+                    {tag.domain && tag.domain !== "general" && (
+                      <span className="pill pill-tag">domain:{tag.domain}</span>
+                    )}
+                    {tag.skills.map((s) => (
+                      <span key={`sk-${s}`} className="pill pill-tag">
+                        {s}
+                      </span>
+                    ))}
+                    {tag.materials.map((m) => (
+                      <span key={`mat-${m}`} className="pill pill-tag">
+                        mat:{m}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </article>
+        );
+      })}
+    </div>
+  );
+}
+
+function OfferingListSummary({ offerings }: { offerings: OfferingSpec[] }) {
+  if (!offerings.length) return null;
+  return (
+    <div className="candidates" style={{ marginBottom: 14 }}>
+      {offerings.map((o) => (
+        <article key={o.offering_id} className="candidate-card">
+          <div className="candidate-top">
+            <strong>{o.title}</strong>
+            <span className={`pill ${o.offering_kind === "custom_est" ? "pill-est" : "pill-feasible"}`}>
+              {o.offering_kind === "rate" ? "daily rate" : "custom est"}
+            </span>
+          </div>
+          <p>
+            <small>
+              Skill: <b>{o.skill}</b>
+              {o.material ? ` · Material: ${o.material}` : ""}
+              {o.daily_rate ? ` · ~${o.daily_rate} ${o.unit}s/day` : ""}
+              {o.available_units !== null ? ` · Cap ${o.available_units} ${o.unit}s` : ""}
+              {o.lead_days_min !== null && o.lead_days_max !== null
+                ? ` · ${o.lead_days_min}–${o.lead_days_max}d est`
+                : ""}
+              {o.unit_price_lkr !== null ? ` · ${money(o.unit_price_lkr)}/${o.unit}` : ""}
+            </small>
+          </p>
+          {o.est_note && (
+            <p>
+              <small>{o.est_note}</small>
+            </p>
+          )}
         </article>
       ))}
     </div>
@@ -122,6 +251,11 @@ function RequestAssessmentPanel({
   const [deadline, setDeadline] = useState(
     record.brief.deadline_days ? String(record.brief.deadline_days) : "",
   );
+  const [selectedPathwayId, setSelectedPathwayId] = useState<string>(
+    record.result.assessment?.selected_pathway_id ??
+      record.result.assessment?.selectable_options?.[0]?.pathway_id ??
+      "",
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -130,9 +264,37 @@ function RequestAssessmentPanel({
     setDeadline(
       record.brief.deadline_days ? String(record.brief.deadline_days) : "",
     );
-  }, [record.id, record.updated_at, record.brief.budget_lkr, record.brief.deadline_days]);
+    setSelectedPathwayId(
+      record.result.assessment?.selected_pathway_id ??
+        record.result.assessment?.selectable_options?.[0]?.pathway_id ??
+        "",
+    );
+  }, [
+    record.id,
+    record.updated_at,
+    record.brief.budget_lkr,
+    record.brief.deadline_days,
+    record.result.assessment?.selected_pathway_id,
+  ]);
 
   const assessment = record.result.assessment;
+  const selectableOptions: PathwayOption[] = assessment?.selectable_options ?? [];
+  const activeOption: PathwayOption | null =
+    selectableOptions.find((o) => o.pathway_id === selectedPathwayId) ?? null;
+
+  const displayedStatus = activeOption?.status ?? assessment?.status;
+  const displayedPlanType = activeOption?.plan_type ?? assessment?.plan_type;
+  const displayedTotal = activeOption
+    ? activeOption.indicative_total_lkr
+    : assessment?.indicative_total_lkr ?? null;
+  const displayedReasons = activeOption?.reasons ?? assessment?.reasons ?? [];
+  const displayedAssignments =
+    activeOption?.assignments ?? assessment?.assignments ?? [];
+  const displayedGaps = activeOption?.gaps ?? assessment?.gaps ?? [];
+  const displayedEstimated =
+    activeOption?.is_estimated ?? assessment?.is_estimated ?? false;
+  const displayedRange =
+    activeOption?.estimated_days_range ?? assessment?.estimated_days_range ?? null;
 
   const handleRefine = async (e: FormEvent) => {
     e.preventDefault();
@@ -210,11 +372,99 @@ function RequestAssessmentPanel({
         </div>
       )}
 
+      {(record.result.exclusions?.length ?? 0) > 0 && (
+        <p>
+          <small>
+            Active exclusions: {record.result.exclusions?.join(", ")}
+          </small>
+        </p>
+      )}
+
+      {selectableOptions.length > 0 && (
+        <div className="candidates">
+          <h4>Selectable fabrication pathways</h4>
+          <div className="pathway-grid">
+            {selectableOptions.map((opt) => {
+              const isSelected = opt.pathway_id === (activeOption?.pathway_id ?? selectedPathwayId);
+              const firstMakerId =
+                opt.assignments[0]?.maker_id ??
+                record.result.candidates.find((c) => c.pathway_id === opt.pathway_id)?.maker_id ??
+                record.result.candidates[0]?.maker_id;
+              return (
+                <article
+                  key={opt.pathway_id}
+                  className={`pathway-card ${isSelected ? "pathway-card-selected" : ""}`}
+                >
+                  <div className="candidate-top">
+                    <strong>{opt.label}</strong>
+                    <span className={`pill pill-${opt.status}`}>
+                      {opt.status.replace("_", " ")}
+                    </span>
+                  </div>
+                  <div className="tag-row">
+                    {opt.covered_skills.map((sk) => (
+                      <span key={`cov-${sk}`} className="pill pill-tag">
+                        ✓ {sk}
+                      </span>
+                    ))}
+                    {opt.uncovered_skills.map((sk) => (
+                      <span key={`uncov-${sk}`} className="pill pill-infeasible">
+                        missing: {sk}
+                      </span>
+                    ))}
+                    {opt.is_estimated && (
+                      <span className="pill pill-est">
+                        {opt.estimated_days_range
+                          ? `${opt.estimated_days_range[0]}–${opt.estimated_days_range[1]}d (est)`
+                          : "(est)"}
+                      </span>
+                    )}
+                  </div>
+                  {opt.indicative_total_lkr !== null && (
+                    <p>
+                      <b>{money(opt.indicative_total_lkr)}</b> indicative
+                    </p>
+                  )}
+                  <p>
+                    <small>{opt.reasons.join(" ")}</small>
+                  </p>
+                  <div className="actions-row">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPathwayId(opt.pathway_id)}
+                    >
+                      {isSelected ? "Selected pathway" : "Select pathway"}
+                    </button>
+                    {firstMakerId && opt.uncovered_skills.length === 0 && (
+                      <a
+                        href={`#maker/${firstMakerId}`}
+                        onClick={() => {
+                          setSelectedPathwayId(opt.pathway_id);
+                          onSelectMaker();
+                        }}
+                      >
+                        Select pathway &amp; contact workshops →
+                      </a>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {record.result.candidates.length > 0 && (
         <div className="candidates">
           <h4>Candidate workshops (no enquiry sent yet)</h4>
-          {record.result.candidates.map((cand) => {
+          {record.result.candidates.map((cand, idx) => {
             const maker = makers.find((m) => m.id === cand.maker_id);
+            const projCount = cand.matched_project_count ?? 0;
+            const alignPct =
+              cand.history_alignment_score !== null && cand.history_alignment_score !== undefined
+                ? Math.round(cand.history_alignment_score * 100)
+                : null;
+            const totalScore = cand.score_breakdown?.total;
             return (
               <article key={cand.maker_id} className="candidate-card">
                 <div className="candidate-top">
@@ -222,10 +472,20 @@ function RequestAssessmentPanel({
                     href={`#maker/${cand.maker_id}`}
                     onClick={onSelectMaker}
                   >
-                    {maker?.display_name ?? cand.maker_id}
+                    #{idx + 1} · {maker?.display_name ?? cand.maker_id}
                   </a>
                   <small>{maker?.craft ?? ""}</small>
                 </div>
+                {(projCount > 0 || alignPct !== null || totalScore !== undefined) && (
+                  <div className="why-badge">
+                    <b>Why ranked #{idx + 1}:</b>{" "}
+                    {projCount > 0
+                      ? `${projCount} matching past project${projCount > 1 ? "s" : ""}`
+                      : "Declared workshop skill fit"}
+                    {alignPct !== null ? ` · ${alignPct}% history alignment` : ""}
+                    {totalScore !== undefined ? ` · score ${totalScore.toFixed(2)}` : ""}
+                  </div>
+                )}
                 <p>{cand.reason}</p>
                 <p>
                   <small>
@@ -256,27 +516,36 @@ function RequestAssessmentPanel({
         </div>
       )}
 
-      {assessment && (
+      {assessment && displayedStatus && (
         <div className="notice">
           <div className="candidate-top">
             <strong>Production assessment</strong>
-            <span className={`pill pill-${assessment.status}`}>
-              {assessment.status.replace("_", " ")}
-              {assessment.plan_type ? ` · ${assessment.plan_type}` : ""}
-            </span>
+            <div className="actions-row">
+              {displayedEstimated && (
+                <span className="pill pill-est">
+                  {displayedRange
+                    ? `${displayedRange[0]}–${displayedRange[1]} days (est)`
+                    : "Estimated (est)"}
+                </span>
+              )}
+              <span className={`pill pill-${displayedStatus}`}>
+                {displayedStatus.replace("_", " ")}
+                {displayedPlanType ? ` · ${displayedPlanType}` : ""}
+              </span>
+            </div>
           </div>
-          {assessment.indicative_total_lkr !== null && (
+          {displayedTotal !== null && (
             <p>
-              <strong>{money(assessment.indicative_total_lkr)}</strong>{" "}
+              <strong>{money(displayedTotal)}</strong>{" "}
               indicative total
             </p>
           )}
-          {assessment.reasons.length > 0 && (
-            <p>{assessment.reasons.join(" ")}</p>
+          {displayedReasons.length > 0 && (
+            <p>{displayedReasons.join(" ")}</p>
           )}
-          {assessment.assignments.length > 0 && (
+          {displayedAssignments.length > 0 && (
             <ul>
-              {assessment.assignments.map((a) => {
+              {displayedAssignments.map((a) => {
                 const maker = makers.find((m) => m.id === a.maker_id);
                 return (
                   <li key={a.maker_id}>
@@ -288,9 +557,9 @@ function RequestAssessmentPanel({
               })}
             </ul>
           )}
-          {assessment.gaps.length > 0 && (
+          {displayedGaps.length > 0 && (
             <p>
-              <small>Open gaps: {assessment.gaps.join(" ")}</small>
+              <small>Open gaps: {displayedGaps.join(" ")}</small>
             </p>
           )}
         </div>
@@ -372,6 +641,16 @@ function RequestAssessmentPanel({
             <li key={i}>{line}</li>
           ))}
         </ol>
+        {(record.result.agent_messages?.length ?? 0) > 0 && (
+          <div style={{ marginTop: 8 }}>
+            <small>
+              <b>LangGraph agent handoffs:</b>{" "}
+              {record.result.agent_messages
+                ?.map((m) => `${String(m.from_agent ?? "")}→${String(m.to_agent ?? "")} (${String(m.action ?? "")})`)
+                .join(" · ")}
+            </small>
+          </div>
+        )}
       </details>
 
       {error && (
@@ -613,8 +892,17 @@ export function Buyer({
             <small>Services: {detailMaker.services}</small>
           </p>
         )}
+        {(detailMaker.offerings?.length ?? 0) > 0 && (
+          <>
+            <h2>Service offerings &amp; capacity</h2>
+            <OfferingListSummary offerings={detailMaker.offerings ?? []} />
+          </>
+        )}
         <h2>Products and past projects</h2>
-        <WorkList works={detailMaker.works} />
+        <WorkList
+          works={detailMaker.works}
+          indexedTags={detailMaker.indexed_tags ?? []}
+        />
 
         <section>
           <h2>Contact this workshop</h2>
@@ -766,6 +1054,21 @@ export function Buyer({
             }}
           >
             200 bags · 14 days (split)
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIdea("I want a custom made shiny award, no resin");
+              setQuantity("");
+              setUnit("");
+              setMaterial("");
+              setDeadlineDays("15");
+              setBudgetLkr("50000");
+              setDivisible(false);
+              setShowOptions(true);
+            }}
+          >
+            Custom shiny award (pathways)
           </button>
           <button
             type="button"
@@ -956,6 +1259,14 @@ export function Worker({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [savedMsg, setSavedMsg] = useState("");
+  const [newOfferingKind, setNewOfferingKind] = useState<OfferingKind>("rate");
+  const [editingOfferingId, setEditingOfferingId] = useState<string | null>(null);
+
+  const refreshProfile = async (tok: string) => {
+    const fresh = await fetchMyMakerProfile(tok);
+    setMaker(fresh);
+    return fresh;
+  };
 
   useEffect(() => {
     if (!token || user?.role !== "maker") return;
@@ -1093,11 +1404,192 @@ export function Worker({
                 </label>
                 <button className="primary">Save profile</button>
               </form>
+
+              <hr style={{ margin: "24px 0", border: 0, borderTop: "1px solid #d5ddd4" }} />
+              <h3>Service offerings &amp; capacity ({maker.offerings?.length ?? 0})</h3>
+              <OfferingListSummary offerings={maker.offerings ?? []} />
+              {(maker.offerings ?? []).map((off) =>
+                editingOfferingId === off.offering_id ? (
+                  <form
+                    key={`edit-${off.offering_id}`}
+                    className="refine-form"
+                    style={{ marginBottom: 12 }}
+                    onSubmit={async (ev) => {
+                      const f = values(ev);
+                      if (!token) return;
+                      setError("");
+                      setSavedMsg("");
+                      try {
+                        await updateMyOffering(token, off.offering_id, {
+                          title: f("title") || undefined,
+                          daily_rate: f("daily_rate") ? Number(f("daily_rate")) : null,
+                          available_units: f("available_units") ? Number(f("available_units")) : null,
+                          lead_days_min: f("lead_days_min") ? Number(f("lead_days_min")) : null,
+                          lead_days_max: f("lead_days_max") ? Number(f("lead_days_max")) : null,
+                          unit_price_lkr: f("unit_price_lkr") ? Number(f("unit_price_lkr")) : null,
+                          est_note: f("est_note") || null,
+                        });
+                        await refreshProfile(token);
+                        setEditingOfferingId(null);
+                        setSavedMsg(`Updated offering "${off.title}".`);
+                      } catch (err) {
+                        setError(err instanceof Error ? err.message : "Failed to update offering.");
+                      }
+                    }}
+                  >
+                    <strong>Edit {off.title}</strong>
+                    <div className="filters">
+                      <label>
+                        Title
+                        <input name="title" defaultValue={off.title} />
+                      </label>
+                      {off.offering_kind === "rate" && (
+                        <label>
+                          Daily rate ({off.unit}s/day)
+                          <input type="number" min={1} name="daily_rate" defaultValue={off.daily_rate ?? ""} />
+                        </label>
+                      )}
+                      <label>
+                        Max units (optional)
+                        <input type="number" min={0} name="available_units" defaultValue={off.available_units ?? ""} />
+                      </label>
+                      <label>
+                        Min days (est)
+                        <input type="number" min={0} name="lead_days_min" defaultValue={off.lead_days_min ?? ""} />
+                      </label>
+                      <label>
+                        Max days (est)
+                        <input type="number" min={0} name="lead_days_max" defaultValue={off.lead_days_max ?? ""} />
+                      </label>
+                      <label>
+                        Unit price (LKR)
+                        <input type="number" min={0} name="unit_price_lkr" defaultValue={off.unit_price_lkr ?? ""} />
+                      </label>
+                    </div>
+                    <label>
+                      Estimation / batch note
+                      <input name="est_note" defaultValue={off.est_note ?? ""} />
+                    </label>
+                    <div className="actions-row">
+                      <button className="primary">Save offering</button>
+                      <button type="button" onClick={() => setEditingOfferingId(null)}>
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <p key={`btn-${off.offering_id}`} style={{ marginTop: -8, marginBottom: 10 }}>
+                    <button type="button" onClick={() => setEditingOfferingId(off.offering_id)}>
+                      Edit "{off.title}"
+                    </button>
+                  </p>
+                ),
+              )}
+
+              <h4>Add service offering</h4>
+              <form
+                onSubmit={async (ev) => {
+                  const form = ev.currentTarget;
+                  const f = values(ev);
+                  if (!f("title") || !f("skill") || !token) return;
+                  setError("");
+                  setSavedMsg("");
+                  try {
+                    const created = await createMyOffering(token, {
+                      title: f("title"),
+                      offering_kind: newOfferingKind,
+                      skill: f("skill"),
+                      material: f("material") || null,
+                      unit: f("unit") || "piece",
+                      daily_rate: newOfferingKind === "rate" && f("daily_rate") ? Number(f("daily_rate")) : null,
+                      available_units: f("available_units") ? Number(f("available_units")) : null,
+                      lead_days_min: f("lead_days_min") ? Number(f("lead_days_min")) : null,
+                      lead_days_max: f("lead_days_max") ? Number(f("lead_days_max")) : null,
+                      unit_price_lkr: f("unit_price_lkr") ? Number(f("unit_price_lkr")) : null,
+                      est_note: f("est_note") || null,
+                    });
+                    await refreshProfile(token);
+                    setSavedMsg(`Added offering "${created.title}" and synced index tags.`);
+                    form.reset();
+                  } catch (err) {
+                    setError(err instanceof Error ? err.message : "Failed to create offering.");
+                  }
+                }}
+              >
+                <div className="filters">
+                  <label>
+                    Offering title
+                    <input required name="title" placeholder="e.g. Engraved acrylic award trophies" />
+                  </label>
+                  <label>
+                    Capacity mode
+                    <select
+                      name="offering_kind"
+                      value={newOfferingKind}
+                      onChange={(ev) => setNewOfferingKind(ev.target.value as OfferingKind)}
+                    >
+                      <option value="rate">Daily rate (units/day)</option>
+                      <option value="custom_est">Custom est range (days est)</option>
+                    </select>
+                  </label>
+                  <label>
+                    Primary skill
+                    <input required name="skill" defaultValue={maker.capabilities.skill || maker.craft} />
+                  </label>
+                  <label>
+                    Material
+                    <input name="material" defaultValue={maker.capabilities.material ?? ""} placeholder="e.g. acrylic" />
+                  </label>
+                  <label>
+                    Unit
+                    <input required name="unit" defaultValue={maker.capabilities.unit || "piece"} />
+                  </label>
+                  {newOfferingKind === "rate" && (
+                    <label>
+                      Units per day
+                      <input type="number" min={1} name="daily_rate" placeholder="e.g. 100" />
+                    </label>
+                  )}
+                  <label>
+                    Max batch units (optional)
+                    <input type="number" min={0} name="available_units" placeholder="e.g. 1000" />
+                  </label>
+                  <label>
+                    Min lead days {newOfferingKind === "custom_est" ? "(est)" : ""}
+                    <input type="number" min={0} name="lead_days_min" placeholder="e.g. 5" />
+                  </label>
+                  <label>
+                    Max lead days {newOfferingKind === "custom_est" ? "(est)" : ""}
+                    <input type="number" min={0} name="lead_days_max" placeholder="e.g. 12" />
+                  </label>
+                  <label>
+                    Unit price (LKR, optional)
+                    <input type="number" min={0} name="unit_price_lkr" placeholder="e.g. 2500" />
+                  </label>
+                </div>
+                <label>
+                  Capacity / estimation note
+                  <input name="est_note" placeholder="e.g. 100/day steady output, or depends on engraving detail" />
+                </label>
+                <button className="primary">Add offering</button>
+              </form>
             </>
           ) : tab === "showcase" ? (
             <>
               <h2>Products and projects</h2>
-              <WorkList works={maker.works} />
+              <WorkList
+                works={maker.works}
+                indexedTags={maker.indexed_tags ?? []}
+                editable
+                onSaveEdit={async (workId, patch) => {
+                  if (!token) return;
+                  setError("");
+                  setSavedMsg("");
+                  await updateMyMakerWork(token, workId, patch);
+                  await refreshProfile(token);
+                  setSavedMsg("Work updated and portfolio skill tags re-indexed.");
+                }}
+              />
               <h3>Add a work sample</h3>
               <form
                 onSubmit={async (e) => {
@@ -1112,8 +1604,8 @@ export function Worker({
                       title: f("title"),
                       description: f("description"),
                     });
-                    setMaker({ ...maker, works: [...maker.works, created] });
-                    setSavedMsg(`Published "${created.title}" to catalogue.`);
+                    await refreshProfile(token);
+                    setSavedMsg(`Published "${created.title}" and extracted portfolio tags.`);
                     form.reset();
                   } catch (err) {
                     setError(
@@ -1221,6 +1713,19 @@ export function Worker({
   );
 }
 
+function computeGini(values: number[]): number {
+  const n = values.length;
+  const sum = values.reduce((a, b) => a + b, 0);
+  if (n === 0 || sum === 0) return 0;
+  let diffSum = 0;
+  for (let i = 0; i < n; i += 1) {
+    for (let j = 0; j < n; j += 1) {
+      diffSum += Math.abs(values[i] - values[j]);
+    }
+  }
+  return diffSum / (2 * n * sum);
+}
+
 export function OutcomesView() {
   const [data, setData] = useState<OutcomeSummary | null>(null);
   const [error, setError] = useState("");
@@ -1254,6 +1759,16 @@ export function OutcomesView() {
   }
   if (!data) return <p role="status">Loading outcome counts…</p>;
 
+  const gini = computeGini(data.maker_exposure.map((m) => m.candidate_appearances));
+  const enquiryRate =
+    data.total_requests > 0
+      ? Math.round((data.enquiries_sent / data.total_requests) * 100)
+      : 0;
+  const replyRate =
+    data.enquiries_sent > 0
+      ? Math.round((data.enquiries_replied / data.enquiries_sent) * 100)
+      : 0;
+
   return (
     <>
       <h1>Outcomes & qualified exposure</h1>
@@ -1263,28 +1778,37 @@ export function OutcomesView() {
       </p>
       <div className="filters">
         <section>
-          <small>Briefs evaluated</small>
-          <strong>{data.total_requests}</strong>
+          <small>Conversion funnel</small>
+          <strong>
+            {data.total_requests} → {data.enquiries_sent} → {data.enquiries_replied}
+          </strong>
           <p>
-            Feasible: {data.feasible_count} · Needs confirmation:{" "}
-            {data.needs_confirmation_count} · Infeasible:{" "}
-            {data.infeasible_count} · Clarifying: {data.clarifying_count}
+            Brief→Enquiry: {enquiryRate}% · Enquiry→Reply: {replyRate}%
+          </p>
+          <p>
+            <small>
+              Feasible: {data.feasible_count} · Confirm: {data.needs_confirmation_count} ·
+              Infeasible: {data.infeasible_count} · Clarifying: {data.clarifying_count}
+            </small>
           </p>
         </section>
         <section>
-          <small>Simulated buyer decisions</small>
+          <small>Estimated vs. confirmed plans</small>
           <strong>
-            {data.simulated_approved + data.simulated_quote_requested}
+            {data.estimated_count ?? 0} est · {data.confirmed_count ?? 0} confirmed
           </strong>
           <p>
-            Approved: {data.simulated_approved} · Quote requested:{" "}
+            Simulated decisions — Approved: {data.simulated_approved} · Quote requested:{" "}
             {data.simulated_quote_requested}
           </p>
         </section>
         <section>
-          <small>Workshop enquiries</small>
-          <strong>{data.enquiries_sent}</strong>
-          <p>Replied: {data.enquiries_replied}</p>
+          <small>Exposure balance (Gini)</small>
+          <strong>Gini {gini.toFixed(2)}</strong>
+          <p>
+            Balance index: {Math.round((1 - gini) * 100)}% (0.00 = equal exposure across{" "}
+            {data.maker_exposure.length} studios)
+          </p>
         </section>
       </div>
       <section>

@@ -226,4 +226,6 @@ class OutcomeSummaryOut(BaseModel):
     simulated_approved: int = 0
     enquiries_sent: int = 0
     enquiries_replied: int = 0
+    estimated_count: int = 0
+    confirmed_count: int = 0
     maker_exposure: list[MakerExposureOut] = Field(default_factory=list)
