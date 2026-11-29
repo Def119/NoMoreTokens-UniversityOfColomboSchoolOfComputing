@@ -10,7 +10,7 @@ Submitted by **NoMoreTokens**, **University of Colombo School of Computing**, fo
 
 ## Current Stage — Integrated Full-Stack MVP Complete
 
-All **15 implementation and hardening steps** in [the improvement plan](docs/improvement_plan.md) are complete and verified (`95` passing `pytest` tests + clean TypeScript/Vite production build):
+The complete MakeWise multi-agent prototype and full-stack application are implemented and verified (`95` passing `pytest` tests + clean TypeScript/Vite production build):
 
 - **Write-Time Catalogue Indexer (Agent 1):** Extracts verified skills, materials, domains, and literal `evidence_quotes` into PostgreSQL `portfolio_skill_tags` with `source_hash` cache invalidation and a **semantic skill-action entailment guard** (e.g., preventing *"Painted a wooden cabinet"* from falsely claiming `Woodworking`).
 - **Discovery & Multi-Pathway Decomposition (Agent 2):** Breaks ambiguous requests into OR/AND fabrication pathways, enforces user exclusions (`no resin`), and ranks verified workshops by indexed portfolio history alignment and low-exposure fairness.
@@ -21,7 +21,7 @@ All **15 implementation and hardening steps** in [the improvement plan](docs/imp
   - **Workshop Portal (`#worker/profile`, `#worker/showcase`, `#worker/calendar`, `#worker/inbox`):** Studio profile & service offering management (`rate` / `custom_est`, booked buffers), showcase editing with auto-synced skill tags, an interactive monthly **Availability & Project Calendar** (`Block Calendar Dates` + accepted project spans that dynamically subtract overlapping capacity in Agent 3), and enquiry inbox replies.
 - **Database & Auth:** Neon PostgreSQL migrations `001`–`006` + idempotent 14-workshop pilot catalogue seed, supporting both Firebase Auth and isolated local dev sessions.
 
-See [the system architecture diagram](docs/architecture.mmd), [MVP product guide](docs/PRODUCT_GUIDE.md), [architecture and stack](docs/ARCHITECTURE.md), and [the improvement plan](docs/improvement_plan.md) for detailed specs and step logs under [docs/progress/](docs/progress/).
+See [the plain-language system & walkthrough guide](docs/USER_GUIDE.md), [the system architecture diagram](docs/architecture.mmd), [proposed workflow](docs/Workflow.md), and [project details](docs/PROJECT_DETAILS.md) for architecture and testing details.
 
 ---
 
@@ -67,8 +67,11 @@ NoMoreTokens-UniversityOfColomboSchoolOfComputing/
 ├── README.md
 ├── docs/
 │   ├── Proposal.docx
-│   ├── ARCHITECTURE.md
-│   ├── architecture.mmd
+│   ├── Workflow.md
+│   ├── PROJECT_DETAILS.md
+│   ├── PROJECT_DETAILS_UPDATED.md
+│   ├── USER_GUIDE.md
+│   └── architecture.mmd
 └── project/
     ├── main.py                  # FastAPI entrypoint
     ├── requirements.txt
@@ -80,6 +83,39 @@ NoMoreTokens-UniversityOfColomboSchoolOfComputing/
     ├── feasibility/             # Agent 3 production solver (rates, est ranges, sequential collabs, bookings)
     └── web/                     # React + TypeScript + Vite SPA (modaled workflow & booking calendar)
 ```
+
+---
+
+## Environment Variables & Secrets
+
+MakeWise reads environment configuration from two separate files—keep backend secrets strictly in the root `.env` (never expose server keys in `project/web/`). Start from [.env.example](.env.example) and [project/web/.env.example](project/web/.env.example).
+
+> **Offline Zero-Secret Mode:** Both env files are optional for local demos. Leaving `DATABASE_URL`, `FIREBASE_PROJECT_ID`, and `GEMINI_API_KEY` empty runs the app with `MemoryStore`, local demo buyer/maker accounts, and deterministic `fixture` model behavior.
+
+### 1. Backend Secrets (`./.env` at repository root)
+Loaded by [project/api/config.py](project/api/config.py) and discovery model adapters:
+
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `WEB_ORIGIN` | CORS (default `http://localhost:5173`) | Origin of the Vite dev/web frontend. |
+| `DATABASE_URL` | Neon PostgreSQL (`PostgresStore` + migrations) | PostgreSQL connection string (`postgresql://...`). Leave blank to use in-memory store. |
+| `MODEL_PROVIDER` | LLM discovery & indexing (`fixture` \| `gemini`) | Defaults to `fixture` offline; set `gemini` to call Gemini APIs. |
+| `MODEL_ID` | Optional Gemini model override | Defaults to `gemini-flash-lite-latest` when `MODEL_PROVIDER=gemini`. |
+| `GEMINI_API_KEY` | Live Gemini discovery, indexing & replay scripts | Google AI Studio / Gemini API key (server-side only). |
+| `FIREBASE_PROJECT_ID` | Firebase Auth verification | Firebase project ID; disables local dev token sign-in when set. |
+| `GOOGLE_APPLICATION_CREDENTIALS` | Firebase Admin SDK | Absolute path to a local Firebase service-account JSON file **outside the repository**. |
+| `ALLOW_LOCAL_DEV_AUTH` | Optional local-dev toggle (`true`/`false`) | Defaults to enabled when `FIREBASE_PROJECT_ID` is empty; ignored when Firebase is configured. |
+
+### 2. Frontend Public Config (`project/web/.env.local` or `project/web/.env`)
+Loaded by Vite ([project/web/src/firebase.ts](project/web/src/firebase.ts) and [project/web/src/api.ts](project/web/src/api.ts))—only public browser config belongs here:
+
+| Variable | Required for | Notes |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | Backend API URL (default `http://localhost:8000`) | URL of the running FastAPI server. |
+| `VITE_FIREBASE_API_KEY` | Firebase Web SDK sign-in | Public Firebase Web API key (must match backend `FIREBASE_PROJECT_ID`). |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Web SDK sign-in | e.g. `<project-id>.firebaseapp.com`. |
+| `VITE_FIREBASE_PROJECT_ID` | Firebase Web SDK sign-in | Must match backend `FIREBASE_PROJECT_ID`. |
+| `VITE_FIREBASE_APP_ID` | Firebase Web SDK sign-in | Firebase Web app ID. |
 
 ---
 
@@ -127,8 +163,9 @@ npm.cmd --prefix project/web run build
 
 ## Proposal & Reference Documents
 
+- [Updated project details](docs/PROJECT_DETAILS_UPDATED.md) — full implemented architecture, guardrails, booking calendar, evaluation benchmarks, and ablation results.
+- [System & functionality walkthrough guide](docs/USER_GUIDE.md) — plain-language overview of MakeWise and step-by-step instructions to test every feature live.
 - [Project proposal](docs/Proposal.docx) — plain-language problem statement, solution, scope, and evaluation plan.
+- [Proposed workflow](docs/Workflow.md) — how buyer requests move through the multi-agent orchestration and human approval steps.
+- [Original project details (proposal baseline)](docs/PROJECT_DETAILS.md) — initial scope, matching criteria, and evaluation measures.
 - [System architecture diagram (Mermaid)](docs/architecture.mmd) — end-to-end data, write-time indexing, and query-time LangGraph diagram.
-- [Improvement plan & step checklist](docs/improvement_plan.md) — completed Steps 1–15 with per-step logs in [docs/progress/](docs/progress/).
-- [MVP product guide](docs/PRODUCT_GUIDE.md) — screen behavior, buyer-to-workshop enquiries, API contracts, and acceptance cases.
-- [Developer workflow & handoff](docs/DEV_PLAN_FLOW.md) · [Foundation quick start](docs/FOUNDATION_HANDOFF.md).
