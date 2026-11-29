@@ -15,6 +15,9 @@ class OfferingSpec(BaseModel):
     unit: str
     daily_rate: int | None = Field(default=None, gt=0)
     available_units: int | None = Field(default=None, ge=0)
+    booked_days: int = Field(default=0, ge=0)
+    booked_units: int = Field(default=0, ge=0)
+    capacity_confirmed: bool = True
     lead_days_min: int | None = Field(default=None, ge=0)
     lead_days_max: int | None = Field(default=None, ge=0)
     unit_price_lkr: int | None = Field(default=None, ge=0)

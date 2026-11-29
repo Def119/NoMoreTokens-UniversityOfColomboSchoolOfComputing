@@ -57,6 +57,9 @@ class OfferingCreate(BaseModel):
     unit: str = Field(default="piece", min_length=1, max_length=40)
     daily_rate: int | None = Field(default=None, gt=0)
     available_units: int | None = Field(default=None, ge=0)
+    booked_days: int = Field(default=0, ge=0)
+    booked_units: int = Field(default=0, ge=0)
+    capacity_confirmed: bool = True
     lead_days_min: int | None = Field(default=None, ge=0)
     lead_days_max: int | None = Field(default=None, ge=0)
     unit_price_lkr: int | None = Field(default=None, ge=0)
@@ -71,6 +74,9 @@ class OfferingUpdate(BaseModel):
     unit: str | None = Field(default=None, min_length=1, max_length=40)
     daily_rate: int | None = Field(default=None, gt=0)
     available_units: int | None = Field(default=None, ge=0)
+    booked_days: int | None = Field(default=None, ge=0)
+    booked_units: int | None = Field(default=None, ge=0)
+    capacity_confirmed: bool | None = None
     lead_days_min: int | None = Field(default=None, ge=0)
     lead_days_max: int | None = Field(default=None, ge=0)
     unit_price_lkr: int | None = Field(default=None, ge=0)

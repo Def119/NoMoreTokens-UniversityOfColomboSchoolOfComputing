@@ -36,6 +36,9 @@ _STEP1_OPTIONAL_FIELDS = {
     "indexed_tags": [],
     "work_kinds": {},
     "parallel_stages": False,
+    "booked_days": 0,
+    "booked_units": 0,
+    "capacity_confirmed": True,
 }
 
 

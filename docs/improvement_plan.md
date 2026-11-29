@@ -183,9 +183,9 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Maintain process-verb allowlists & cross-craft passive-substrate veto rules per canonical craft so Gemini hallucinations of the wrong craft using real substrings are stripped deterministically.
   - **Deliverable & Gate:** Adversarial `gemini`-mode tests confirm `"Painted a wooden cabinet"` literally quoted for `"Woodworking"` is rejected, while keeping `"Painting"` supported by that same quote.
 
-- [ ] **Step 11 — Booked Capacity & Open-Slot Availability Accounting (`005_offering_availability.sql`, `models.py`, `assess_agent.py`, Web UI)**
-  - [ ] Add `booked_days` / `booked_units` (and `capacity_confirmed: bool`) to `maker_offerings` (`005_offering_availability.sql`), `OfferingSpec`, `OfferingCreate`/`Update`, and `#worker/profile` UI so workshops declare how many days or units are already committed.
-  - [ ] Update `_resolve_capability()` so `open_days = max(0, deadline_days - booked_days)` and `effective_capacity = max(0, daily_rate * open_days - booked_units)` (so `100/day` booked `8/10` days yields `200`, not `1,000`); if booking load is unconfirmed on a pure rate offering without an explicit open cap, flag `is_estimated=True` and gap requiring slot confirmation instead of guaranteeing `100%` open capacity.
+- [x] **Step 11 — Booked Capacity & Open-Slot Availability Accounting (`005_offering_availability.sql`, `models.py`, `assess_agent.py`, Web UI)**
+  - [x] Add `booked_days` / `booked_units` (and `capacity_confirmed: bool`) to `maker_offerings` (`005_offering_availability.sql`), `OfferingSpec`, `OfferingCreate`/`Update`, and `#worker/profile` UI so workshops declare how many days or units are already committed.
+  - [x] Update `_resolve_capability()` so `open_days = max(0, deadline_days - booked_days)` and `effective_capacity = max(0, daily_rate * open_days - booked_units)` (so `100/day` booked `8/10` days yields `200`, not `1,000`); if booking load is unconfirmed on a pure rate offering without an explicit open cap, flag `is_estimated=True` and gap requiring slot confirmation instead of guaranteeing `100%` open capacity.
   - **Deliverable & Gate:** Tests verify `100/day` booked 8 of 10 days resolves to `200` open units (triggering split/shortfall for `500`), and Maker `#worker/profile` lets workshops set booked days/units.
 
 - [ ] **Step 12 — Firm Buyer Constraint Guard & Mandatory Approval on Material/Spec Substitutions (`models.py`, `pathways.py`, `assess_agent.py`, `graph_runner.py`, Web UI)**

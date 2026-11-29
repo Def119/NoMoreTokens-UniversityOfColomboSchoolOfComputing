@@ -537,6 +537,9 @@ class MemoryStore:
             unit=payload.unit.strip(),
             daily_rate=payload.daily_rate,
             available_units=payload.available_units,
+            booked_days=payload.booked_days,
+            booked_units=payload.booked_units,
+            capacity_confirmed=payload.capacity_confirmed,
             lead_days_min=payload.lead_days_min,
             lead_days_max=payload.lead_days_max,
             unit_price_lkr=payload.unit_price_lkr,
@@ -553,7 +556,8 @@ class MemoryStore:
         updates: dict = {}
         for field_name in (
             "title", "offering_kind", "skill", "material", "unit",
-            "daily_rate", "available_units", "lead_days_min", "lead_days_max",
+            "daily_rate", "available_units", "booked_days", "booked_units",
+            "capacity_confirmed", "lead_days_min", "lead_days_max",
             "unit_price_lkr", "est_note",
         ):
             val = getattr(patch, field_name)
@@ -834,7 +838,8 @@ class PostgresStore:
             cur.execute(
                 """
                 SELECT offering_id, maker_id, title, offering_kind, skill, material, unit,
-                       daily_rate, available_units, lead_days_min, lead_days_max,
+                       daily_rate, available_units, booked_days, booked_units,
+                       capacity_confirmed, lead_days_min, lead_days_max,
                        unit_price_lkr, est_note
                 FROM maker_offerings
                 WHERE maker_id = ANY(%s)
@@ -1007,7 +1012,8 @@ class PostgresStore:
             cur.execute(
                 """
                 SELECT offering_id, maker_id, title, offering_kind, skill, material, unit,
-                       daily_rate, available_units, lead_days_min, lead_days_max,
+                       daily_rate, available_units, booked_days, booked_units,
+                       capacity_confirmed, lead_days_min, lead_days_max,
                        unit_price_lkr, est_note
                 FROM maker_offerings
                 WHERE maker_id = %s
@@ -1024,12 +1030,14 @@ class PostgresStore:
                 """
                 INSERT INTO maker_offerings (
                     offering_id, maker_id, title, offering_kind, skill, material, unit,
-                    daily_rate, available_units, lead_days_min, lead_days_max,
+                    daily_rate, available_units, booked_days, booked_units,
+                    capacity_confirmed, lead_days_min, lead_days_max,
                     unit_price_lkr, est_note
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING offering_id, maker_id, title, offering_kind, skill, material, unit,
-                          daily_rate, available_units, lead_days_min, lead_days_max,
+                          daily_rate, available_units, booked_days, booked_units,
+                          capacity_confirmed, lead_days_min, lead_days_max,
                           unit_price_lkr, est_note
                 """,
                 (
@@ -1042,6 +1050,9 @@ class PostgresStore:
                     payload.unit.strip(),
                     payload.daily_rate,
                     payload.available_units,
+                    payload.booked_days,
+                    payload.booked_units,
+                    payload.capacity_confirmed,
                     payload.lead_days_min,
                     payload.lead_days_max,
                     payload.unit_price_lkr,
@@ -1065,13 +1076,17 @@ class PostgresStore:
                     unit = COALESCE(NULLIF(%s, ''), unit),
                     daily_rate = COALESCE(%s, daily_rate),
                     available_units = COALESCE(%s, available_units),
+                    booked_days = COALESCE(%s, booked_days),
+                    booked_units = COALESCE(%s, booked_units),
+                    capacity_confirmed = COALESCE(%s, capacity_confirmed),
                     lead_days_min = COALESCE(%s, lead_days_min),
                     lead_days_max = COALESCE(%s, lead_days_max),
                     unit_price_lkr = COALESCE(%s, unit_price_lkr),
                     est_note = COALESCE(%s, est_note)
                 WHERE offering_id = %s AND maker_id = %s
                 RETURNING offering_id, maker_id, title, offering_kind, skill, material, unit,
-                          daily_rate, available_units, lead_days_min, lead_days_max,
+                          daily_rate, available_units, booked_days, booked_units,
+                          capacity_confirmed, lead_days_min, lead_days_max,
                           unit_price_lkr, est_note
                 """,
                 (
@@ -1082,6 +1097,9 @@ class PostgresStore:
                     patch.unit.strip() if patch.unit is not None else None,
                     patch.daily_rate,
                     patch.available_units,
+                    patch.booked_days,
+                    patch.booked_units,
+                    patch.capacity_confirmed,
                     patch.lead_days_min,
                     patch.lead_days_max,
                     patch.unit_price_lkr,

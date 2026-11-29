@@ -15,6 +15,9 @@ export type OfferingSpec = {
   unit: string;
   daily_rate: number | null;
   available_units: number | null;
+  booked_days: number;
+  booked_units: number;
+  capacity_confirmed: boolean;
   lead_days_min: number | null;
   lead_days_max: number | null;
   unit_price_lkr: number | null;
@@ -341,6 +344,9 @@ export function createMyOffering(
     unit?: string;
     daily_rate?: number | null;
     available_units?: number | null;
+    booked_days?: number;
+    booked_units?: number;
+    capacity_confirmed?: boolean;
     lead_days_min?: number | null;
     lead_days_max?: number | null;
     unit_price_lkr?: number | null;
@@ -365,6 +371,9 @@ export function updateMyOffering(
     unit: string;
     daily_rate: number | null;
     available_units: number | null;
+    booked_days: number;
+    booked_units: number;
+    capacity_confirmed: boolean;
     lead_days_min: number | null;
     lead_days_max: number | null;
     unit_price_lkr: number | null;

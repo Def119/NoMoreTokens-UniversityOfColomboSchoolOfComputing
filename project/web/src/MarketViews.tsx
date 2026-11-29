@@ -162,6 +162,9 @@ function OfferingListSummary({ offerings }: { offerings: OfferingSpec[] }) {
               {o.material ? ` · Material: ${o.material}` : ""}
               {o.daily_rate ? ` · ~${o.daily_rate} ${o.unit}s/day` : ""}
               {o.available_units !== null ? ` · Cap ${o.available_units} ${o.unit}s` : ""}
+              {o.booked_days > 0 ? ` · Booked ${o.booked_days}d` : ""}
+              {o.booked_units > 0 ? ` · ${o.booked_units} ${o.unit}s committed` : ""}
+              {!o.capacity_confirmed ? " · Slots unconfirmed" : ""}
               {o.lead_days_min !== null && o.lead_days_max !== null
                 ? ` · ${o.lead_days_min}–${o.lead_days_max}d est`
                 : ""}
@@ -1424,6 +1427,9 @@ export function Worker({
                           title: f("title") || undefined,
                           daily_rate: f("daily_rate") ? Number(f("daily_rate")) : null,
                           available_units: f("available_units") ? Number(f("available_units")) : null,
+                          booked_days: f("booked_days") ? Number(f("booked_days")) : 0,
+                          booked_units: f("booked_units") ? Number(f("booked_units")) : 0,
+                          capacity_confirmed: f("capacity_confirmed") !== "false",
                           lead_days_min: f("lead_days_min") ? Number(f("lead_days_min")) : null,
                           lead_days_max: f("lead_days_max") ? Number(f("lead_days_max")) : null,
                           unit_price_lkr: f("unit_price_lkr") ? Number(f("unit_price_lkr")) : null,
@@ -1452,6 +1458,21 @@ export function Worker({
                       <label>
                         Max units (optional)
                         <input type="number" min={0} name="available_units" defaultValue={off.available_units ?? ""} />
+                      </label>
+                      <label>
+                        Booked days
+                        <input type="number" min={0} name="booked_days" defaultValue={off.booked_days ?? 0} />
+                      </label>
+                      <label>
+                        Booked units
+                        <input type="number" min={0} name="booked_units" defaultValue={off.booked_units ?? 0} />
+                      </label>
+                      <label>
+                        Slot confirmation
+                        <select name="capacity_confirmed" defaultValue={off.capacity_confirmed ? "true" : "false"}>
+                          <option value="true">Confirmed open slots</option>
+                          <option value="false">Unconfirmed / tentative</option>
+                        </select>
                       </label>
                       <label>
                         Min days (est)
@@ -1503,6 +1524,9 @@ export function Worker({
                       unit: f("unit") || "piece",
                       daily_rate: newOfferingKind === "rate" && f("daily_rate") ? Number(f("daily_rate")) : null,
                       available_units: f("available_units") ? Number(f("available_units")) : null,
+                      booked_days: f("booked_days") ? Number(f("booked_days")) : 0,
+                      booked_units: f("booked_units") ? Number(f("booked_units")) : 0,
+                      capacity_confirmed: f("capacity_confirmed") !== "false",
                       lead_days_min: f("lead_days_min") ? Number(f("lead_days_min")) : null,
                       lead_days_max: f("lead_days_max") ? Number(f("lead_days_max")) : null,
                       unit_price_lkr: f("unit_price_lkr") ? Number(f("unit_price_lkr")) : null,
@@ -1553,6 +1577,21 @@ export function Worker({
                   <label>
                     Max batch units (optional)
                     <input type="number" min={0} name="available_units" placeholder="e.g. 1000" />
+                  </label>
+                  <label>
+                    Booked days
+                    <input type="number" min={0} name="booked_days" defaultValue={0} />
+                  </label>
+                  <label>
+                    Booked units
+                    <input type="number" min={0} name="booked_units" defaultValue={0} />
+                  </label>
+                  <label>
+                    Slot confirmation
+                    <select name="capacity_confirmed" defaultValue="true">
+                      <option value="true">Confirmed open slots</option>
+                      <option value="false">Unconfirmed / tentative</option>
+                    </select>
                   </label>
                   <label>
                     Min lead days {newOfferingKind === "custom_est" ? "(est)" : ""}

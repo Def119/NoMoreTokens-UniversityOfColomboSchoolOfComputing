@@ -80,6 +80,7 @@ class _ResolvedCapability(BaseModel):
     is_estimated: bool = False
     est_note: str | None = None
     daily_rate: int | None = None
+    slot_gap: str | None = None
 
 
 def _pick_offering(
@@ -117,35 +118,63 @@ def _resolve_capability(
         )
 
     unit_price = off.unit_price_lkr if off.unit_price_lkr is not None else maker.unit_price_lkr
+    booked_days = off.booked_days or 0
+    booked_units = off.booked_units or 0
 
     if off.offering_kind == "rate" and off.daily_rate is not None:
         if brief.deadline_days is not None:
-            rate_cap = off.daily_rate * brief.deadline_days
-            eff_cap = min(off.available_units, rate_cap) if off.available_units is not None else rate_cap
+            open_days = max(0, brief.deadline_days - booked_days)
+            rate_cap = max(0, off.daily_rate * open_days - booked_units)
+            if off.available_units is not None:
+                eff_cap = min(max(0, off.available_units - booked_units), rate_cap)
+            else:
+                eff_cap = rate_cap
         elif off.available_units is not None:
-            eff_cap = off.available_units
+            eff_cap = max(0, off.available_units - booked_units)
         else:
             needed_days = max(1, math.ceil(qty / off.daily_rate))
-            horizon = off.lead_days_max or off.lead_days_min or maker.lead_days or needed_days
-            eff_cap = off.daily_rate * horizon
+            horizon = off.lead_days_max or off.lead_days_min or maker.lead_days or (needed_days + booked_days)
+            open_days = max(0, horizon - booked_days)
+            eff_cap = max(0, off.daily_rate * open_days - booked_units)
 
         lead_min = off.lead_days_min if off.lead_days_min is not None else 1
-        actual_days = max(lead_min, math.ceil(min(qty, eff_cap) / off.daily_rate)) if eff_cap > 0 else lead_min
+        prod_days = max(lead_min, math.ceil(min(qty, eff_cap) / off.daily_rate)) if eff_cap > 0 else lead_min
+        actual_days = booked_days + prod_days
+        unconfirmed_slots = (not off.capacity_confirmed) and (off.available_units is None)
+        slot_gap = (
+            f"{maker.maker_id}: open capacity slots on rate offering '{off.title}' require booking confirmation."
+            if unconfirmed_slots
+            else None
+        )
+        max_days = max(actual_days, off.lead_days_max or actual_days) if unconfirmed_slots else actual_days
         return _ResolvedCapability(
             available_units=eff_cap,
             lead_days=actual_days,
             lead_days_min=actual_days,
-            lead_days_max=actual_days,
+            lead_days_max=max_days,
             unit_price_lkr=unit_price,
-            is_estimated=False,
+            is_estimated=unconfirmed_slots,
             est_note=off.est_note,
             daily_rate=off.daily_rate,
+            slot_gap=slot_gap,
         )
 
     # custom_est offering: propagate uncertainty range rather than single exact lead day
-    est_cap = off.available_units if off.available_units is not None else maker.available_units
-    est_min = off.lead_days_min if off.lead_days_min is not None else maker.lead_days
-    est_max = off.lead_days_max if off.lead_days_max is not None else (est_min if est_min is not None else maker.lead_days)
+    raw_est_cap = off.available_units if off.available_units is not None else maker.available_units
+    est_cap = max(0, raw_est_cap - booked_units) if raw_est_cap is not None else None
+    est_min_raw = off.lead_days_min if off.lead_days_min is not None else maker.lead_days
+    est_max_raw = (
+        off.lead_days_max
+        if off.lead_days_max is not None
+        else (est_min_raw if est_min_raw is not None else maker.lead_days)
+    )
+    est_min = (est_min_raw + booked_days) if est_min_raw is not None else None
+    est_max = (est_max_raw + booked_days) if est_max_raw is not None else None
+    slot_gap = (
+        f"{maker.maker_id}: open capacity slots on '{off.title}' require booking confirmation."
+        if (not off.capacity_confirmed) and est_cap is None
+        else None
+    )
     return _ResolvedCapability(
         available_units=est_cap,
         lead_days=est_max,
@@ -155,6 +184,7 @@ def _resolve_capability(
         is_estimated=True,
         est_note=off.est_note,
         daily_rate=off.daily_rate,
+        slot_gap=slot_gap,
     )
 
 
@@ -215,6 +245,8 @@ def _assess_collaboration(
 
     for stage_idx, (cand, maker, cap) in enumerate(chosen, start=1):
         any_estimated = any_estimated or cap.is_estimated
+        if cap.slot_gap:
+            gaps.append(cap.slot_gap)
         stage_task = f"Stage {stage_idx} ({maker.skill}): {cand.reason}"
         assignments.append(Assignment(maker_id=maker.maker_id, quantity=qty, task=stage_task))
 
@@ -537,7 +569,8 @@ def _assess_single_pool(
         feasible_singles = [
             (m, c)
             for m, c in within_budget_singles
-            if not (
+            if not c.slot_gap
+            and not (
                 c.is_estimated
                 and brief.deadline_days is not None
                 and c.lead_days_max is not None
@@ -556,21 +589,21 @@ def _assess_single_pool(
                 else ""
             )
         )
-        single_status = (
-            "needs_confirmation"
-            if chosen_cap.is_estimated
+        single_gaps = [*gaps, chosen_cap.slot_gap] if chosen_cap.slot_gap else list(gaps)
+        needs_confirm = bool(chosen_cap.slot_gap) or (
+            chosen_cap.is_estimated
             and brief.deadline_days is not None
             and chosen_cap.lead_days_max is not None
             and chosen_cap.lead_days_max > brief.deadline_days
-            else "feasible"
         )
+        single_status = "needs_confirmation" if needs_confirm else "feasible"
         return Assessment(
             status=single_status,
             plan_type="single",
             assignments=[Assignment(maker_id=chosen_maker.maker_id, quantity=qty)],
             indicative_total_lkr=total,
             reasons=[f"{chosen_maker.maker_id} can fulfil {qty} units within capacity and deadline{est_suffix}."],
-            gaps=gaps,
+            gaps=single_gaps,
             is_estimated=chosen_cap.is_estimated,
             estimated_days_range=chosen_range,
             exclusions=exclusions,
@@ -602,6 +635,11 @@ def _assess_single_pool(
         if best_split is not None:
             total, first, c1, q1, second, c2, q2 = best_split
             is_est = c1.is_estimated or c2.is_estimated
+            split_gaps = list(gaps)
+            if c1.slot_gap:
+                split_gaps.append(c1.slot_gap)
+            if c2.slot_gap:
+                split_gaps.append(c2.slot_gap)
             est_rng = (
                 (
                     max(c1.lead_days_min or c1.lead_days or 0, c2.lead_days_min or c2.lead_days or 0),
@@ -610,8 +648,9 @@ def _assess_single_pool(
                 if is_est
                 else None
             )
+            split_status = "needs_confirmation" if (c1.slot_gap or c2.slot_gap) else "feasible"
             return Assessment(
-                status="feasible",
+                status=split_status,
                 plan_type="split",
                 assignments=[
                     Assignment(maker_id=first.maker_id, quantity=q1),
@@ -619,7 +658,7 @@ def _assess_single_pool(
                 ],
                 indicative_total_lkr=total,
                 reasons=[f"Compatible split across {first.maker_id} ({q1}) and {second.maker_id} ({q2})."],
-                gaps=gaps,
+                gaps=split_gaps,
                 is_estimated=is_est,
                 estimated_days_range=est_rng,
                 exclusions=exclusions,
