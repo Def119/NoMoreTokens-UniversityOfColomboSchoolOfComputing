@@ -2,3 +2,7 @@ fastapi>=0.121,<1
 pydantic>=2.12,<3
 uvicorn>=0.38,<1
 python-dotenv>=1.2,<2
+psycopg[binary]>=3.2,<4
+firebase-admin>=6.6,<8
+pytest>=8.3,<10
+httpx>=0.28,<1

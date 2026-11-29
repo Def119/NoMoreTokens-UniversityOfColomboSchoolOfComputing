@@ -1,0 +1,317 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
+
+export type WorkKind = "Product" | "Project";
+export type EnquiryKind = "Information" | "Quotation";
+export type DecisionType = "quote_requested" | "approved";
+
+export type AuthMe = {
+  uid: string;
+  email: string | null;
+  role: "buyer" | "maker";
+  maker_id: string | null;
+  auth_mode: "firebase" | "local_dev";
+};
+
+export type DevAccountOption = {
+  uid: string;
+  token: string;
+  role: "buyer" | "maker";
+  label: string;
+  maker_id: string | null;
+};
+
+export type ShowcaseWork = {
+  id: string;
+  maker_id: string;
+  kind: WorkKind;
+  title: string;
+  description: string;
+};
+
+export type MakerPublic = {
+  id: string;
+  display_name: string;
+  craft: string;
+  locality: string;
+  services: string;
+  bio: string;
+  capabilities: {
+    skill: string;
+    material: string | null;
+    unit: string;
+    available_units: number | null;
+    lead_days: number | null;
+    unit_price_lkr: number | null;
+  };
+  works: ShowcaseWork[];
+};
+
+export type BriefInput = {
+  idea: string;
+  quantity?: number | null;
+  unit?: string | null;
+  material?: string | null;
+  deadline_days?: number | null;
+  budget_lkr?: number | null;
+  divisible?: boolean;
+};
+
+export type Candidate = {
+  maker_id: string;
+  evidence_ids: string[];
+  reason: string;
+  missing: string[];
+};
+
+export type Assignment = {
+  maker_id: string;
+  quantity: number | null;
+  task: string | null;
+};
+
+export type Assessment = {
+  status: "feasible" | "infeasible" | "needs_confirmation";
+  plan_type: "single" | "split" | "collaboration" | null;
+  assignments: Assignment[];
+  indicative_total_lkr: number | null;
+  reasons: string[];
+  gaps: string[];
+};
+
+export type PlanPreview = {
+  brief: BriefInput;
+  result: {
+    questions: string[];
+    candidates: Candidate[];
+    assessment: Assessment | null;
+    mode: string;
+  };
+  trace: string[];
+};
+
+export type RequestRecord = PlanPreview & {
+  id: string;
+  buyer_uid: string;
+  decision: DecisionType | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EnquiryRecord = {
+  id: string;
+  maker_id: string;
+  maker_name: string;
+  sender_label: string;
+  kind: EnquiryKind;
+  idea: string;
+  work_id: string | null;
+  work_title: string | null;
+  request_id: string | null;
+  status: "sent" | "replied";
+  reply_text: string;
+  indicative_price_lkr: number | null;
+  terms: string;
+  timing: string;
+  created_at: string;
+  replied_at: string | null;
+};
+
+export type HealthInfo = {
+  status: string;
+  auth_mode: "firebase" | "local_dev";
+  storage_mode: "postgres" | "memory";
+  model_provider: string;
+};
+
+export type MakerExposure = {
+  maker_id: string;
+  display_name: string;
+  craft: string;
+  candidate_appearances: number;
+  assigned_plans: number;
+  enquiries_received: number;
+};
+
+export type OutcomeSummary = {
+  total_requests: number;
+  feasible_count: number;
+  needs_confirmation_count: number;
+  infeasible_count: number;
+  clarifying_count: number;
+  simulated_quote_requested: number;
+  simulated_approved: number;
+  enquiries_sent: number;
+  enquiries_replied: number;
+  maker_exposure: MakerExposure[];
+};
+
+async function requestJson<T>(
+  path: string,
+  options: RequestInit = {},
+  token?: string | null,
+): Promise<T> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    ...(options.headers as Record<string, string> | undefined),
+  };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const body = await res.json();
+      if (body?.detail) detail = String(body.detail);
+    } catch {
+      // ignore non-JSON error
+    }
+    throw new Error(detail);
+  }
+  return res.json() as Promise<T>;
+}
+
+export function fetchHealth(): Promise<HealthInfo> {
+  return requestJson<HealthInfo>("/api/health");
+}
+
+export function fetchOutcomes(): Promise<OutcomeSummary> {
+  return requestJson<OutcomeSummary>("/api/v1/outcomes");
+}
+
+export function fetchDevAccounts(): Promise<DevAccountOption[]> {
+  return requestJson<DevAccountOption[]>("/api/v1/dev/accounts");
+}
+
+export function fetchMe(token: string): Promise<AuthMe> {
+  return requestJson<AuthMe>("/api/v1/me", {}, token);
+}
+
+export function fetchMakers(q = "", kind = "All"): Promise<MakerPublic[]> {
+  const params = new URLSearchParams();
+  if (q.trim()) params.set("q", q.trim());
+  if (kind && kind !== "All") params.set("kind", kind);
+  const qs = params.toString();
+  return requestJson<MakerPublic[]>(`/api/v1/makers${qs ? `?${qs}` : ""}`);
+}
+
+export function fetchMaker(makerId: string): Promise<MakerPublic> {
+  return requestJson<MakerPublic>(`/api/v1/makers/${encodeURIComponent(makerId)}`);
+}
+
+export function fetchMyMakerProfile(token: string): Promise<MakerPublic> {
+  return requestJson<MakerPublic>("/api/v1/makers/me", {}, token);
+}
+
+export function updateMyMakerProfile(
+  token: string,
+  patch: {
+    display_name: string;
+    craft?: string;
+    locality?: string;
+    services?: string;
+    bio?: string;
+  },
+): Promise<MakerPublic> {
+  return requestJson<MakerPublic>(
+    "/api/v1/makers/me",
+    { method: "PATCH", body: JSON.stringify(patch) },
+    token,
+  );
+}
+
+export function addMyMakerWork(
+  token: string,
+  work: { kind: WorkKind; title: string; description: string },
+): Promise<ShowcaseWork> {
+  return requestJson<ShowcaseWork>(
+    "/api/v1/makers/me/works",
+    { method: "POST", body: JSON.stringify(work) },
+    token,
+  );
+}
+
+export function createRequest(token: string, brief: BriefInput): Promise<RequestRecord> {
+  return requestJson<RequestRecord>(
+    "/api/v1/requests",
+    { method: "POST", body: JSON.stringify({ brief }) },
+    token,
+  );
+}
+
+export function previewPlan(brief: BriefInput): Promise<PlanPreview> {
+  return requestJson<PlanPreview>("/api/v1/discovery/plan", {
+    method: "POST",
+    body: JSON.stringify({ brief }),
+  });
+}
+
+export function listMyRequests(token: string): Promise<RequestRecord[]> {
+  return requestJson<RequestRecord[]>("/api/v1/requests", {}, token);
+}
+
+export function refineRequest(
+  token: string,
+  requestId: string,
+  payload: {
+    answers?: Record<string, string>;
+    brief_updates?: BriefInput;
+    extra_notes?: string;
+  },
+): Promise<RequestRecord> {
+  return requestJson<RequestRecord>(
+    `/api/v1/requests/${encodeURIComponent(requestId)}/refine`,
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function decideRequest(
+  token: string,
+  requestId: string,
+  decision: DecisionType,
+): Promise<RequestRecord> {
+  return requestJson<RequestRecord>(
+    `/api/v1/requests/${encodeURIComponent(requestId)}/decision`,
+    { method: "POST", body: JSON.stringify({ decision }) },
+    token,
+  );
+}
+
+export function createEnquiry(
+  token: string,
+  payload: {
+    makerId: string;
+    kind: EnquiryKind;
+    idea: string;
+    workId?: string | null;
+    requestId?: string | null;
+  },
+): Promise<EnquiryRecord> {
+  return requestJson<EnquiryRecord>(
+    "/api/v1/enquiries",
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
+
+export function fetchMyEnquiries(token: string): Promise<EnquiryRecord[]> {
+  return requestJson<EnquiryRecord[]>("/api/v1/me/enquiries", {}, token);
+}
+
+export function replyToEnquiry(
+  token: string,
+  enquiryId: string,
+  payload: {
+    reply_text: string;
+    indicative_price_lkr?: number | null;
+    terms?: string;
+    timing?: string;
+  },
+): Promise<EnquiryRecord> {
+  return requestJson<EnquiryRecord>(
+    `/api/v1/enquiries/${encodeURIComponent(enquiryId)}/reply`,
+    { method: "POST", body: JSON.stringify(payload) },
+    token,
+  );
+}
