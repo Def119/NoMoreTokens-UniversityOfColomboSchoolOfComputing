@@ -165,6 +165,43 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Add a genuine **`ner_tfidf_cosine`** baseline and a **real single-prompt Gemini (`gemini-flash-lite-latest`)** runner (with recorded replay JSON for deterministic CI).
   - [x] Report side-by-side metrics across all 4 approaches (`rule_baseline`, `ner_tfidf_cosine`, `single_prompt_gemini`, `langgraph_3_agent`): **False-Feasible Safety Rate**, **Qualified Top-3 Match Rate**, **Feasible Fulfilment Rate**, **Citation Precision**, **Exposure Gini Index**, **Revision Recovery Rate**, **Token Usage**, and **Latency**.
 
+### Post-Step 7 Hardening Fixes (Audit Findings)
+
+- [ ] **Step 8 — Enforce Full Sequential Handoff Timing on Multi-Craft Collaborations (`project/feasibility/assess_agent.py`)**
+  - [ ] Track `sequential_days = sum(lead_days_list)` (and `(est_min_sum, est_max_sum)` when `is_estimated=True`) across ordered collaboration stages instead of only logging `timing_note`.
+  - [ ] Enforce `if brief.deadline_days is not None`: return `infeasible` with `RejectionReason(code="DEADLINE_EXCEEDED")` whenever `est_min_sum > brief.deadline_days` (or exact `sequential_days > brief.deadline_days`), and `needs_confirmation` when `est_min_sum <= brief.deadline_days < est_max_sum` (6d panel + 6d painting = 12d > 10d deadline must fail, never pass as `feasible`).
+  - [ ] Support explicit `parallel_stages: bool = False` on `Brief` / collaboration planner only if stages genuinely execute independently without sequential dependency.
+  - **Deliverable & Gate:** Unit test passes proving `6d build + 6d paint = 12d` against `deadline_days=10` returns `infeasible` (`DEADLINE_EXCEEDED`) while `deadline_days=14` stays `feasible`.
+
+- [ ] **Step 9 — Exhaust Single-Workshop Full-Order Check Before Splitting or Rejecting (`project/feasibility/assess_agent.py`)**
+  - [ ] Search **all** eligible same-skill workshops in `eligible` for one that can fulfil `qty` alone within `deadline_days` and `budget_lkr` (preferring lowest total cost among capable single workshops) rather than checking only `eligible[0]` (lowest unit price).
+  - [ ] Ensure `divisible=False` and `divisible=True` both prefer a capable higher-unit-price workshop (`eligible[1]` with capacity ≥ `qty` within budget) over unnecessarily splitting or falsely returning `SHORTFALL` / `infeasible`.
+  - **Deliverable & Gate:** Unit test passes where cheap Maker A has capacity `50` (`600 LKR`) and Maker B has capacity `100` (`650 LKR`) on `qty=100`: returns `feasible` (`single`, Maker B, `65,000 LKR`) under both `divisible=False` and `divisible=True`.
+
+- [ ] **Step 10 — Semantic Skill-Action Entailment Guard Beyond Literal Substring Quotes (`project/discovery/indexer.py`, `model_adapter.py`)**
+  - [ ] Add `verify_skill_entailment(skill, quote)` in [indexer.py](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/discovery/indexer.py) and `validate_interpretation()` in [model_adapter.py](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/discovery/model_adapter.py) to reject real literal quotes whose verb/action governs painting/finishing a substrate rather than fabricating it (e.g., reject claiming `"Woodworking"` from `"Painted a wooden cabinet"` or `"Painted menu board on a wooden board"` even when quoted verbatim in `gemini` mode).
+  - [ ] Maintain process-verb allowlists & cross-craft passive-substrate veto rules per canonical craft so Gemini hallucinations of the wrong craft using real substrings are stripped deterministically.
+  - **Deliverable & Gate:** Adversarial `gemini`-mode tests confirm `"Painted a wooden cabinet"` literally quoted for `"Woodworking"` is rejected, while keeping `"Painting"` supported by that same quote.
+
+- [ ] **Step 11 — Booked Capacity & Open-Slot Availability Accounting (`005_offering_availability.sql`, `models.py`, `assess_agent.py`, Web UI)**
+  - [ ] Add `booked_days` / `booked_units` (and `capacity_confirmed: bool`) to `maker_offerings` (`005_offering_availability.sql`), `OfferingSpec`, `OfferingCreate`/`Update`, and `#worker/profile` UI so workshops declare how many days or units are already committed.
+  - [ ] Update `_resolve_capability()` so `open_days = max(0, deadline_days - booked_days)` and `effective_capacity = max(0, daily_rate * open_days - booked_units)` (so `100/day` booked `8/10` days yields `200`, not `1,000`); if booking load is unconfirmed on a pure rate offering without an explicit open cap, flag `is_estimated=True` and gap requiring slot confirmation instead of guaranteeing `100%` open capacity.
+  - **Deliverable & Gate:** Tests verify `100/day` booked 8 of 10 days resolves to `200` open units (triggering split/shortfall for `500`), and Maker `#worker/profile` lets workshops set booked days/units.
+
+- [ ] **Step 12 — Firm Buyer Constraint Guard & Mandatory Approval on Material/Spec Substitutions (`models.py`, `pathways.py`, `assess_agent.py`, `graph_runner.py`, Web UI)**
+  - [ ] Add `strict_material: bool = True` (defaulting `True` when `brief.material` or an explicit material like `"brass"` is requested in `brief.idea`), plus `substitutions: list[str]` and `requires_buyer_approval: bool = False` on `Assessment` / `PathwaySpec`.
+  - [ ] Enforce inside Agent 3 & LangGraph: if a revised or fallback pathway switches away from a firm buyer requirement (e.g., *brass → acrylic* to satisfy `DEADLINE_EXCEEDED` or `OVER_BUDGET`), **block `status="feasible"`**, force `status="needs_confirmation"`, set `requires_buyer_approval=True`, and emit an explicit substitution warning requiring buyer confirmation in `#browse`.
+  - **Deliverable & Gate:** Unit & graph tests verify revising a firm `"brass"` brief under tight deadline/budget never returns silent `feasible` on `"acrylic"`, instead surfacing `needs_confirmation` + `requires_buyer_approval=True`.
+
+- [ ] **Step 13 — Controlled Multi-Agent Ablation Study Demonstrating Marginal Component Value (`project/evaluation/runner.py`, `scenarios.py`, `test_step13_ablation.py`)**
+  - [ ] Add **4 controlled ablation modes** over the expanded frozen suite (including new revision-recovery scenarios where Pass-1 greedy shortlist hits `SHORTFALL` / `OVER_BUDGET` / `DEADLINE_EXCEEDED` and Pass-2 teamwork recovers):
+    1. `ablation_no_agent1_alignment` (same LangGraph graph & math solver, with indexed history alignment disabled)
+    2. `ablation_no_agent3_solver` (Agent 2 ranking/proposal only, naive top-1 capacity/timing acceptance)
+    3. `ablation_no_revision_loop` (Agent 2 + Agent 3 with `max_retries=0`, no Pass-2 teamwork recovery)
+    4. `langgraph_3_agent_full` (complete system)
+  - [ ] Report side-by-side marginal deltas (`Δ Status Acc`, `Δ Cloned-Tiebreaker Rank`, `Δ Safety Rate`, `Δ Rev Recovery Rate`) proving independently what **Agent 1**, **Agent 3**, and **the Agent 2 ↔ Agent 3 retry loop** each contribute.
+  - **Deliverable & Gate:** Evaluation suite prints a clean ablation table where `Rev Recovery Rate > 0` on Pass-2 recoverable cases and each removed component produces a measurable, non-zero drop on its targeted metric class.
+
 ---
 
 ## 6. How This Makes the Multi-Agent Architecture Foolproof for Review
@@ -172,6 +209,6 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
 | Judge / Reviewer Objection | How the Improved System Answers It |
 | --- | --- |
 | *"Why not just NER + cosine similarity?"* | Stage-0 tag/keyword lookup handles fast pre-filtering, while the **4-way evaluation** proves NER/cosine fails on `"painted on wood"` false positives, `"no resin"` negations, `"shiny award"` pathway decomposition, and capacity/split math. |
-| *"Isn't putting full portfolios in prompts expensive?"* | **Agent 1 (Write-Time Indexer)** extracts verified `portfolio_skill_tags` on publish/edit with `source_hash` invalidation, keeping query-time discovery `O(top-K)` regardless of portfolio size. |
-| *"Why doesn't one LLM prompt do everything?"* | **Single-prompt Gemini** in the benchmark proves how often 1-shot LLMs invent missing prices or break rate/deadline arithmetic; separating **Agent 2 (Semantic Proposal + History Ranking)** from **Agent 3 (Deterministic Rate/`est` Solver)** prevents false feasibility. |
-| *"Is the revision loop actually doing anything?"* | **LangGraph's conditional edge** triggers Pass 2 **only** on typed `RejectionReason`s (`SHORTFALL`, `DEADLINE_EXCEEDED`, `OVER_BUDGET`) and measurably converts failed Pass-1 plans into valid Pass-2 splits or alternative material pathways. |
+| *"Isn't putting full portfolios in prompts expensive?"* | **Agent 1 (Write-Time Indexer)** extracts verified `portfolio_skill_tags` on publish/edit with `source_hash` invalidation + **skill-action entailment checks**, keeping query-time discovery `O(top-K)` without wrong-craft substring matches. |
+| *"Why doesn't one LLM prompt do everything?"* | **Single-prompt Gemini** in the benchmark proves how often 1-shot LLMs invent missing prices (`0.571` safety) or consume `110×` more tokens; separating **Agent 2 (Semantic Proposal + History Ranking)** from **Agent 3 (Deterministic Sequential Timing, Booked-Slot Rate/`est` & Strict-Constraint Solver)** enforces real production feasibility. |
+| *"Is the revision loop actually doing anything, or which change helped?"* | **Step 13's controlled ablation benchmark** isolates Agent 1 indexing, Agent 3 deterministic validation, and the LangGraph bounded retry loop individually—measuring exact `Revision Recovery Rate` deltas without confounding changes. |
