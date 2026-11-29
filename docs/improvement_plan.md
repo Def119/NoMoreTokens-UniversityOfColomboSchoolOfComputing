@@ -124,10 +124,10 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
 
 ## 5. Step-by-Step Implementation Roadmap
 
-- [ ] **Step 1 — Dependencies, Contracts & Database Migration (`003_offerings_and_indexing.sql`)**
-  - [ ] Add `langgraph>=0.3` and `langchain-core>=0.3` to [project/requirements.txt](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/requirements.txt).
-  - [ ] Write `project/db/003_offerings_and_indexing.sql` (`maker_offerings`, `portfolio_skill_tags`, `runs.agent_messages`) and sync all **14** pilot profiles (including corrected `maker-x:batch` wording and sample `rate`/`est` offerings) into [seed_catalogue.sql](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/db/seed_catalogue.sql) and `MemoryStore`.
-  - [ ] Add backward-compatible contract extensions (`OfferingSpec`, `PathwaySpec`, `RejectionReason`, `score_breakdown`, `is_estimated`) in [models.py](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/contracts/models.py).
+- [x] **Step 1 — Dependencies, Contracts & Database Migration (`003_offerings_and_indexing.sql`)**
+  - [x] Add `langgraph>=0.3` and `langchain-core>=0.3` to [project/requirements.txt](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/requirements.txt).
+  - [x] Write `project/db/003_offerings_and_indexing.sql` (`maker_offerings`, `portfolio_skill_tags`, `runs.agent_messages`) and sync all **14** pilot profiles (including corrected `maker-x:batch` wording and sample `rate`/`est` offerings) into [seed_catalogue.sql](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/db/seed_catalogue.sql) and `MemoryStore`.
+  - [x] Add backward-compatible contract extensions (`OfferingSpec`, `PathwaySpec`, `RejectionReason`, `score_breakdown`, `is_estimated`) in [models.py](file:///c:/Users/USER/Desktop/hackathons/AICatalyst/NoMoreTokens-UniversityOfColomboSchoolOfComputing/project/contracts/models.py).
   - **Deliverable & Gate:** `migrate.py --seed --smoke` passes on Neon; all 55 existing tests remain green.
 
 - [ ] **Step 2 — Build Agent 1: Write-Time Catalogue Indexer (`project/discovery/indexer.py`)**

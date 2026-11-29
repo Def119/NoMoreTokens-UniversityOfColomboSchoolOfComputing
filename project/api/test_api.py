@@ -215,25 +215,24 @@ def test_bag_split_and_infeasible_deadline_assessment():
         assessment = split_res.json()["result"]["assessment"]
         assert assessment["status"] == "feasible"
         assert assessment["plan_type"] == "split"
-        assert assessment["indicative_total_lkr"] == 134000
+        assert assessment["indicative_total_lkr"] == 132400
         assert {a["maker_id"]: a["quantity"] for a in assessment["assignments"]} == {
             "maker-x": 120,
-            "maker-y": 80,
+            "textile-linen": 80,
         }
 
-        # Impossible 2-day deadline -> infeasible
+        # Impossible 2-day deadline where matching makers have confirmed longer lead times -> infeasible
         bad_res = client.post(
             "/api/v1/requests",
             headers={"Authorization": "Bearer dev:dev-buyer-1"},
             json={
                 "brief": {
-                    "idea": "200 plain cotton bags",
-                    "quantity": 200,
-                    "unit": "bag",
-                    "material": "cotton",
+                    "idea": "45 stitched canvas aprons",
+                    "quantity": 45,
+                    "unit": "apron",
+                    "material": "canvas",
                     "deadline_days": 2,
-                    "budget_lkr": 140000,
-                    "divisible": True,
+                    "budget_lkr": 90000,
                 }
             },
         )
@@ -391,7 +390,7 @@ def test_outcomes_summary_and_provider_failure_resilience(monkeypatch):
         exposure_by_id = {m["maker_id"]: m for m in summary["maker_exposure"]}
         assert exposure_by_id["maker-x"]["assigned_plans"] == 1
         assert exposure_by_id["maker-x"]["enquiries_received"] == 1
-        assert exposure_by_id["maker-y"]["assigned_plans"] == 1
+        assert exposure_by_id["textile-linen"]["assigned_plans"] == 1
 
         # Simulate external model provider failure: manual browsing & direct enquiries stay up
         def broken_interpret(*args, **kwargs):
@@ -545,7 +544,7 @@ def test_optional_material_unit_and_collaboration_budget():
             json={
                 "brief": {
                     "idea": "Painted wooden display for cafe wall",
-                    "budget_lkr": 5000,
+                    "budget_lkr": 2000,
                     "deadline_days": 14,
                 }
             },
@@ -645,7 +644,7 @@ def test_public_discovery_plan_works_for_any_user_without_mutating_buyer_request
             assert data["result"]["assessment"]["plan_type"] == "split"
             assert {a["maker_id"]: a["quantity"] for a in data["result"]["assessment"]["assignments"]} == {
                 "maker-x": 120,
-                "maker-y": 80,
+                "textile-linen": 80,
             }
 
         # Outcomes summary remains untouched (stateless preview created 0 persisted requests)

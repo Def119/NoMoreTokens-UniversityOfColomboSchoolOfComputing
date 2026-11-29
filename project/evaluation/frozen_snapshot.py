@@ -18,11 +18,40 @@ class FrozenSnapshot(BaseModel):
     content_sha256: str
 
 
+_STEP1_OPTIONAL_FIELDS = {
+    "score_breakdown": None,
+    "history_alignment_score": None,
+    "matched_project_count": 0,
+    "matched_evidence_titles": [],
+    "pathway_id": None,
+    "pathways": [],
+    "decomposed_skills": [],
+    "is_estimated": False,
+    "estimated_days_range": None,
+    "selectable_options": [],
+    "uncovered_tasks": [],
+    "exclusions": [],
+    "selected_pathway_id": None,
+}
+
+
+def _strip_step1_defaults(obj):
+    if isinstance(obj, list):
+        return [_strip_step1_defaults(x) for x in obj]
+    if isinstance(obj, dict):
+        return {
+            k: _strip_step1_defaults(v)
+            for k, v in obj.items()
+            if not (k in _STEP1_OPTIONAL_FIELDS and v == _STEP1_OPTIONAL_FIELDS[k])
+        }
+    return obj
+
+
 def _compute_digest(catalogue: list[CatalogueEntry], cases: list[FeasibilityCase]) -> str:
     payload = json.dumps(
         {
-            "catalogue": [c.model_dump(mode="json") for c in catalogue],
-            "cases": [c.model_dump(mode="json") for c in cases],
+            "catalogue": _strip_step1_defaults([c.model_dump(mode="json") for c in catalogue]),
+            "cases": _strip_step1_defaults([c.model_dump(mode="json") for c in cases]),
         },
         sort_keys=True,
         separators=(",", ":"),

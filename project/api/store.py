@@ -25,7 +25,7 @@ from project.api.schemas import (
     ShowcaseWorkCreate,
     ShowcaseWorkOut,
 )
-from project.contracts.models import Brief
+from project.contracts.models import Brief, IndexedTag, OfferingSpec
 
 
 class MarketplaceStore(Protocol):
@@ -167,7 +167,7 @@ def _seed_makers() -> dict[str, MakerPublicOut]:
                 ShowcaseWorkOut(
                     id="batch", maker_id="maker-x", kind="Project",
                     title="Market tote batch",
-                    description="A repeat run of cotton bags for a weekend market.",
+                    description="A repeat sewn run of cotton bags with stitched seams for a weekend market.",
                 ),
             ],
         ),
@@ -177,7 +177,7 @@ def _seed_makers() -> dict[str, MakerPublicOut]:
             craft="Sewing",
             locality="Maharagama",
             services="Plain cotton shopping bags and batch textile runs",
-            bio="Overflow and batch sewing for cotton bags and market totes.",
+            bio="Overflow and batch sewing for plain cotton shopping bags and market totes.",
             capabilities=MakerCapabilities(
                 skill="sewing", material="cotton", unit="bag",
                 available_units=80, lead_days=14, unit_price_lkr=700,
@@ -190,8 +190,180 @@ def _seed_makers() -> dict[str, MakerPublicOut]:
                 ),
             ],
         ),
+        MakerPublicOut(
+            id="wood-display",
+            display_name="Dehiwala Timber Works",
+            craft="Woodwork",
+            locality="Dehiwala",
+            services="Cut mahogany display stands and modular counter risers for cafés",
+            bio="Cut mahogany display stands and modular counter risers for cafés.",
+            capabilities=MakerCapabilities(
+                skill="Woodwork", material="wood", unit="stand",
+                available_units=25, lead_days=11, unit_price_lkr=2400,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="timber-stand", maker_id="wood-display", kind="Product",
+                    title="Cut wooden display stands",
+                    description="Precision woodwork stands cut from seasoned timber for bakery counters.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="cafe-clay",
+            display_name="Nawala Clay & Signworks",
+            craft="Painting",
+            locality="Nawala",
+            services="Hand-painted ceramic accent tiles and bespoke café wall plaques",
+            bio="Hand-painted ceramic accent tiles and bespoke café wall plaques.",
+            capabilities=MakerCapabilities(
+                skill="Painting", material="ceramic", unit="tile",
+                available_units=40, lead_days=12, unit_price_lkr=950,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="clay-tiles", maker_id="cafe-clay", kind="Project",
+                    title="Hand-painted café wall tiles",
+                    description="Botanical painted wall art tiles fired for indoor café installations.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="textile-apron",
+            display_name="Wellawatte Stitch Co.",
+            craft="Sewing",
+            locality="Colombo 06",
+            services="Heavyweight stitched canvas aprons and café staff uniforms",
+            bio="Heavyweight stitched canvas aprons and café staff uniforms.",
+            capabilities=MakerCapabilities(
+                skill="sewing", material="canvas", unit="apron",
+                available_units=45, lead_days=9, unit_price_lkr=1850,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="apron-canvas", maker_id="textile-apron", kind="Product",
+                    title="Barista canvas apron",
+                    description="Double-stitched canvas apron with reinforced pocket seams.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="textile-unconfirmed",
+            display_name="Moratuwa Tailors",
+            craft="Sewing",
+            locality="Moratuwa",
+            services="Custom cotton pouches and sewn event packaging",
+            bio="Custom cotton pouches and sewn event packaging.",
+            capabilities=MakerCapabilities(
+                skill="sewing", material="cotton", unit="bag",
+                available_units=None, lead_days=None, unit_price_lkr=None,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="cotton-drawstring", maker_id="textile-unconfirmed", kind="Project",
+                    title="Cotton drawstring pouches",
+                    description="Sewn unbleached cotton pouches for boutique retail packaging.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="ornament-brass",
+            display_name="Pettah Brass Craft",
+            craft="Metalwork",
+            locality="Colombo 11",
+            services="Handmade forged brass event ornaments and commemorative medallions",
+            bio="Handmade forged brass event ornaments and commemorative tags.",
+            capabilities=MakerCapabilities(
+                skill="Metalwork", material="brass", unit="piece",
+                available_units=60, lead_days=10, unit_price_lkr=1100,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="brass-ornament", maker_id="ornament-brass", kind="Product",
+                    title="Forged brass event ornament",
+                    description="Hand-forged brass medallion finished for corporate gifting.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="craft-gift",
+            display_name="Borella Paper & Brush",
+            craft="Arts and crafts",
+            locality="Colombo 08",
+            services="Hand-painted wooden gift boxes and botanical illustrations",
+            bio="Hand-painted gift boxes and botanical illustrations on wood.",
+            capabilities=MakerCapabilities(
+                skill="Painting", material="wood", unit="piece",
+                available_units=30, lead_days=8, unit_price_lkr=1600,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="painted-gift", maker_id="craft-gift", kind="Product",
+                    title="Hand-painted wooden keepsake box",
+                    description="Small wooden gift box with hand-painted floral motif.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="metal-ornament",
+            display_name="Kandy Road Metalcraft",
+            craft="Metalwork",
+            locality="Kadawatha",
+            services="Custom welded steel frames and architectural metalwork arches",
+            bio="Custom welded steel frames and architectural metalwork arches.",
+            capabilities=MakerCapabilities(
+                skill="Metalwork", material="steel", unit="piece",
+                available_units=15, lead_days=12, unit_price_lkr=16500,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="steel-arch", maker_id="metal-ornament", kind="Project",
+                    title="Welded steel garden arch",
+                    description="Custom welded metal fabrication for indoor and patio installations.",
+                ),
+            ],
+        ),
+        MakerPublicOut(
+            id="textile-linen",
+            display_name="Mount Lavinia Looms",
+            craft="Sewing",
+            locality="Mount Lavinia",
+            services="Small-batch sewing of plain cotton totes and shopping bags",
+            bio="Small-batch sewing of plain cotton totes and shopping bags.",
+            capabilities=MakerCapabilities(
+                skill="sewing", material="cotton", unit="bag",
+                available_units=90, lead_days=13, unit_price_lkr=680,
+            ),
+            works=[
+                ShowcaseWorkOut(
+                    id="linen-tote", maker_id="textile-linen", kind="Product",
+                    title="Sewn cotton market tote",
+                    description="Small-batch sewing of sturdy cotton totes with reinforced handles.",
+                ),
+            ],
+        ),
     ]
     return {m.id: m for m in rows}
+
+
+def _seed_offerings() -> dict[str, OfferingSpec]:
+    specs = [
+        OfferingSpec(offering_id="off-wood-custom", maker_id="wood", title="Custom fitted café shelving & timber rails", offering_kind="custom_est", skill="Woodwork", material="wood", unit="piece", available_units=8, lead_days_min=7, lead_days_max=14, unit_price_lkr=15000, est_note="Lead time varies with wall fitting and timber finish."),
+        OfferingSpec(offering_id="off-paint-custom", maker_id="paint", title="Custom botanical wall murals & menu signs", offering_kind="custom_est", skill="Painting", material="acrylic", unit="piece", available_units=5, lead_days_min=5, lead_days_max=10, unit_price_lkr=14000, est_note="Estimated around wall prep and drying coats."),
+        OfferingSpec(offering_id="off-forge-custom", maker_id="forge", title="Welded steel display frames & mounts", offering_kind="custom_est", skill="Metalwork", material="steel", unit="piece", available_units=10, lead_days_min=7, lead_days_max=14, unit_price_lkr=18000, est_note="Depends on weld joints and powder-coat cure window."),
+        OfferingSpec(offering_id="off-cast-custom", maker_id="cast", title="Pigmented epoxy resin inlays & custom figures", offering_kind="custom_est", skill="Resin casting", material="epoxy resin", unit="piece", available_units=6, lead_days_min=10, lead_days_max=18, unit_price_lkr=22000, est_note="Includes mold curing and multi-pour finishing."),
+        OfferingSpec(offering_id="off-wood-display-rate", maker_id="wood-display", title="Modular mahogany counter display stands", offering_kind="rate", skill="Woodwork", material="wood", unit="stand", daily_rate=3, available_units=25, lead_days_min=4, lead_days_max=11, unit_price_lkr=2400, est_note="Approx. 3 stands/day from seasoned stock."),
+        OfferingSpec(offering_id="off-cafe-clay-rate", maker_id="cafe-clay", title="Hand-painted ceramic café wall tiles", offering_kind="rate", skill="Painting", material="ceramic", unit="tile", daily_rate=4, available_units=40, lead_days_min=5, lead_days_max=12, unit_price_lkr=950, est_note="Kiln batches of roughly 4 painted tiles/day."),
+        OfferingSpec(offering_id="off-maker-x-rate", maker_id="maker-x", title="Cotton tote bag batch sewing", offering_kind="rate", skill="sewing", material="cotton", unit="bag", daily_rate=10, available_units=120, lead_days_min=3, lead_days_max=12, unit_price_lkr=650, est_note="Approx. 10 cotton totes/day up to 120 bags per run."),
+        OfferingSpec(offering_id="off-maker-y-rate", maker_id="maker-y", title="Overflow cotton shopping bag batch", offering_kind="rate", skill="sewing", material="cotton", unit="bag", daily_rate=8, available_units=80, lead_days_min=4, lead_days_max=14, unit_price_lkr=700, est_note="Approx. 8 plain cotton bags/day."),
+        OfferingSpec(offering_id="off-textile-apron-rate", maker_id="textile-apron", title="Double-stitched canvas café aprons", offering_kind="rate", skill="sewing", material="canvas", unit="apron", daily_rate=5, available_units=45, lead_days_min=3, lead_days_max=9, unit_price_lkr=1850, est_note="Approx. 5 aprons/day."),
+        OfferingSpec(offering_id="off-textile-unconfirmed-est", maker_id="textile-unconfirmed", title="Custom sewn cotton pouches (est on spec)", offering_kind="custom_est", skill="sewing", material="cotton", unit="bag", available_units=None, lead_days_min=7, lead_days_max=18, unit_price_lkr=None, est_note="Confirm stitching spec, batch count, and fabric grade for quote."),
+        OfferingSpec(offering_id="off-ornament-brass-rate", maker_id="ornament-brass", title="Forged brass event medallions", offering_kind="rate", skill="Metalwork", material="brass", unit="piece", daily_rate=6, available_units=60, lead_days_min=4, lead_days_max=10, unit_price_lkr=1100, est_note="Approx. 6 forged ornaments/day."),
+        OfferingSpec(offering_id="off-craft-gift-rate", maker_id="craft-gift", title="Hand-painted wooden keepsake boxes", offering_kind="rate", skill="Painting", material="wood", unit="piece", daily_rate=4, available_units=30, lead_days_min=3, lead_days_max=8, unit_price_lkr=1600, est_note="Approx. 4 painted boxes/day."),
+        OfferingSpec(offering_id="off-metal-ornament-custom", maker_id="metal-ornament", title="Custom welded steel architectural frames", offering_kind="custom_est", skill="Metalwork", material="steel", unit="piece", available_units=15, lead_days_min=8, lead_days_max=15, unit_price_lkr=16500, est_note="Estimated based on span and site anchor requirements."),
+        OfferingSpec(offering_id="off-textile-linen-rate", maker_id="textile-linen", title="Small-batch sewn cotton market totes", offering_kind="rate", skill="sewing", material="cotton", unit="bag", daily_rate=10, available_units=90, lead_days_min=4, lead_days_max=13, unit_price_lkr=680, est_note="Approx. 10 sewn totes/day."),
+    ]
+    return {s.offering_id: s for s in specs}
 
 
 def _filter_makers(makers: list[MakerPublicOut], query: str, work_kind: str) -> list[MakerPublicOut]:
@@ -230,6 +402,8 @@ class MemoryStore:
         "dev-maker-x": ("maker", "maker-x"),
     })
     makers: dict[str, MakerPublicOut] = field(default_factory=_seed_makers)
+    offerings: dict[str, OfferingSpec] = field(default_factory=_seed_offerings)
+    portfolio_tags: dict[str, IndexedTag] = field(default_factory=dict)
     requests: dict[str, RequestOut] = field(default_factory=dict)
     enquiries: dict[str, tuple[EnquiryOut, str]] = field(default_factory=dict)
 

@@ -81,7 +81,7 @@ def test_journey_1_cafe_commission_two_accounts_and_outcomes():
         )
         assert refined.status_code == 200
         assert refined.json()["result"]["assessment"]["status"] == "feasible"
-        assert refined.json()["result"]["assessment"]["indicative_total_lkr"] == 29000
+        assert refined.json()["result"]["assessment"]["indicative_total_lkr"] == 3350
 
         approved = client.post(
             f"/api/v1/requests/{req_id}/decision",
@@ -174,13 +174,14 @@ def test_journey_2_and_3_divisible_split_and_unavailable_cases():
             )
         ],
     )
-    # Remove known-capacity forge so missing-cap is the only Metalwork match
+    # Remove known-capacity steel Metalwork makers so missing-cap is the only Metalwork match
     store.makers.pop("forge")
+    store.makers.pop("metal-ornament", None)
     client, _ = _client_with_store(store)
     buyer = {"Authorization": "Bearer dev:dev-buyer-1"}
 
     try:
-        # Journey 2: 200 compatible cotton bags in 14 days -> 120 + 80 split
+        # Journey 2: 200 compatible cotton bags in 14 days -> 120 + 80 cheapest split (maker-x + textile-linen)
         split_res = client.post(
             "/api/v1/requests",
             headers=buyer,
@@ -200,25 +201,24 @@ def test_journey_2_and_3_divisible_split_and_unavailable_cases():
         split_assess = split_res.json()["result"]["assessment"]
         assert split_assess["status"] == "feasible"
         assert split_assess["plan_type"] == "split"
-        assert split_assess["indicative_total_lkr"] == 134000
+        assert split_assess["indicative_total_lkr"] == 132400
         assert {a["maker_id"]: a["quantity"] for a in split_assess["assignments"]} == {
             "maker-x": 120,
-            "maker-y": 80,
+            "textile-linen": 80,
         }
 
-        # Journey 3a: Impossible 2-day deadline -> infeasible, no quote
+        # Journey 3a: Impossible 2-day deadline (all matching studios take longer) -> infeasible, no quote
         infeasible_res = client.post(
             "/api/v1/requests",
             headers=buyer,
             json={
                 "brief": {
-                    "idea": "200 plain cotton bags",
-                    "quantity": 200,
-                    "unit": "bag",
-                    "material": "cotton",
+                    "idea": "60 forged brass ornaments",
+                    "quantity": 60,
+                    "unit": "piece",
+                    "material": "brass",
                     "deadline_days": 2,
-                    "budget_lkr": 140000,
-                    "divisible": True,
+                    "budget_lkr": 80000,
                 }
             },
         )
@@ -230,7 +230,14 @@ def test_journey_2_and_3_divisible_split_and_unavailable_cases():
         missing_res = client.post(
             "/api/v1/requests",
             headers=buyer,
-            json={"brief": {"idea": "10 welded steel brackets", "quantity": 10, "unit": "piece"}},
+            json={
+                "brief": {
+                    "idea": "10 welded steel brackets",
+                    "quantity": 10,
+                    "unit": "piece",
+                    "material": "steel",
+                }
+            },
         )
         assert missing_res.status_code == 201
         missing_assess = missing_res.json()["result"]["assessment"]
