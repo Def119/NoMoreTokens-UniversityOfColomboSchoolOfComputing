@@ -422,11 +422,13 @@ def run_request_pipeline(
     brief: Brief,
     catalogue_public: list[MakerPublicOut],
     mode: str = "fixture",
+    exposure_counts: dict[str, int] | None = None,
 ) -> tuple[RequestRunResult, list[str]]:
     """Run Discovery -> Feasibility with at most one bounded revision retry."""
     trace: list[str] = []
     contract_catalogue = to_contract_catalogue(catalogue_public)
     indexed_tags = [tag for m in catalogue_public for tag in m.indexed_tags]
+    work_kinds = {w.id: w.kind for m in catalogue_public for w in m.works}
     discover_fn = _load_discover()
     assess_fn = _load_assess()
 
@@ -434,9 +436,14 @@ def run_request_pipeline(
         if discover_fn is None:
             return _fallback_discover(brief, catalogue_public, feedback_msg)
         params = inspect.signature(discover_fn).parameters
+        kwargs: dict = {}
         if "indexed_tags" in params and indexed_tags:
-            return discover_fn(brief, contract_catalogue, feedback_msg, indexed_tags=indexed_tags)  # type: ignore[call-arg]
-        return discover_fn(brief, contract_catalogue, feedback_msg)
+            kwargs["indexed_tags"] = indexed_tags
+        if "work_kinds" in params and work_kinds:
+            kwargs["work_kinds"] = work_kinds
+        if "exposure_counts" in params and exposure_counts is not None:
+            kwargs["exposure_counts"] = exposure_counts
+        return discover_fn(brief, contract_catalogue, feedback_msg, **kwargs)  # type: ignore[call-arg]
 
     discovery = _call_discover(None)
     if discover_fn is not None:
@@ -463,6 +470,10 @@ def run_request_pipeline(
                     candidates=[],
                     assessment=assessment,
                     mode=mode,
+                    pathways=discovery.pathways,
+                    decomposed_skills=discovery.decomposed_skills,
+                    uncovered_tasks=discovery.uncovered_tasks,
+                    exclusions=discovery.exclusions,
                 ),
                 trace,
             )
@@ -473,6 +484,10 @@ def run_request_pipeline(
                 candidates=[],
                 assessment=None,
                 mode=mode,
+                pathways=discovery.pathways,
+                decomposed_skills=discovery.decomposed_skills,
+                uncovered_tasks=discovery.uncovered_tasks,
+                exclusions=discovery.exclusions,
             ),
             trace,
         )
@@ -525,6 +540,10 @@ def run_request_pipeline(
             candidates=verified_candidates,
             assessment=assessment,
             mode=mode,
+            pathways=discovery.pathways,
+            decomposed_skills=discovery.decomposed_skills,
+            uncovered_tasks=discovery.uncovered_tasks,
+            exclusions=discovery.exclusions,
         ),
         trace,
     )

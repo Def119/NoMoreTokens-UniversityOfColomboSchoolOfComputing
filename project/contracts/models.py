@@ -94,6 +94,8 @@ class DiscoveryResult(BaseModel):
     candidates: list[Candidate]
     pathways: list[PathwaySpec] = Field(default_factory=list)
     decomposed_skills: list[str] = Field(default_factory=list)
+    uncovered_tasks: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
 
 
 class Assignment(BaseModel):

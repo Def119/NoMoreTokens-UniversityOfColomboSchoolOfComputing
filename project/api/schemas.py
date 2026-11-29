@@ -3,7 +3,7 @@ from datetime import datetime
 from typing import Literal
 from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
-from project.contracts.models import Assessment, Brief, Candidate, IndexedTag, OfferingSpec
+from project.contracts.models import Assessment, Brief, Candidate, IndexedTag, OfferingSpec, PathwaySpec
 
 
 Role = Literal["buyer", "maker"]
@@ -130,6 +130,10 @@ class RequestRunResult(BaseModel):
     candidates: list[Candidate] = Field(default_factory=list)
     assessment: Assessment | None = None
     mode: str = "fixture"
+    pathways: list[PathwaySpec] = Field(default_factory=list)
+    decomposed_skills: list[str] = Field(default_factory=list)
+    uncovered_tasks: list[str] = Field(default_factory=list)
+    exclusions: list[str] = Field(default_factory=list)
 
 
 class RequestOut(BaseModel):

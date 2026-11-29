@@ -159,7 +159,12 @@ def preview_plan(
 ) -> PlanPreviewOut:
     """Stateless Discovery + Feasibility evaluation available to any user."""
     makers = store.list_makers()
-    result, trace = run_request_pipeline(payload.brief, makers, mode=settings.model_provider)
+    result, trace = run_request_pipeline(
+        payload.brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+    )
     return PlanPreviewOut(brief=payload.brief, result=result, trace=trace)
 
 
@@ -171,7 +176,12 @@ def create_request(
     settings: Settings = Depends(get_settings),
 ) -> RequestOut:
     makers = store.list_makers()
-    result, trace = run_request_pipeline(payload.brief, makers, mode=settings.model_provider)
+    result, trace = run_request_pipeline(
+        payload.brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+    )
     return store.create_request(user.uid, payload.brief, result, trace)
 
 
@@ -224,7 +234,12 @@ def refine_request(
 
     updated_brief = Brief.model_validate(merged)
     makers = store.list_makers()
-    result, new_trace = run_request_pipeline(updated_brief, makers, mode=settings.model_provider)
+    result, new_trace = run_request_pipeline(
+        updated_brief,
+        makers,
+        mode=settings.model_provider,
+        exposure_counts=store.get_exposure_counts(),
+    )
     combined_trace = [*req.trace, "Buyer refined the brief.", *new_trace]
     return store.update_request_run(request_id, updated_brief, result, combined_trace)
 

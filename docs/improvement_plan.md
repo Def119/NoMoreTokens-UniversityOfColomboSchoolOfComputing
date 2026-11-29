@@ -136,11 +136,11 @@ $$\text{workmanship\_fit} = 0.35 \cdot \text{skill\_match} + 0.40 \cdot \text{do
   - [x] Backfill indexed tags during `migrate.py --seed`.
   - **Deliverable & Gate:** Unit tests prove editing a work invalidates old tags, new tags appear immediately in search, hallucinated quotes are rejected, and query-time discovery reads indexed tags rather than full raw portfolio text.
 
-- [ ] **Step 3 — Upgrade Agent 2: Multi-Pathway Decomposition & History Alignment (`project/discovery/`)**
-  - [ ] Upgrade brief decomposition to emit alternative **pathways** (`OR` material/process options like *Acrylic* vs. *Steel* vs. *Metal + Acrylic* for *"shiny custom award"*, plus partial 1-skill / 2-skill / full coverage groups) alongside `AND` multi-craft commissions.
-  - [ ] Replace raw catalogue stuffing with indexed tag lookup from `portfolio_skill_tags` + dynamic exposure counts from Neon `runs`.
-  - [ ] Implement the **Portfolio-History Alignment** scoring breakdown (`score_breakdown`) differentiating cloned-skill workers by historical `Project` domain alignment.
-  - [ ] Implement real `feedback`-reactive revision rules (`SHORTFALL`, `DEADLINE_EXCEEDED`, `OVER_BUDGET`).
+- [x] **Step 3 — Upgrade Agent 2: Multi-Pathway Decomposition & History Alignment (`project/discovery/`)**
+  - [x] Upgrade brief decomposition to emit alternative **pathways** (`OR` material/process options like *Acrylic* vs. *Steel* vs. *Metal + Acrylic* for *"shiny custom award"*, plus partial 1-skill / 2-skill / full coverage groups) alongside `AND` multi-craft commissions.
+  - [x] Replace raw catalogue stuffing with indexed tag lookup from `portfolio_skill_tags` + dynamic exposure counts from Neon `runs`.
+  - [x] Implement the **Portfolio-History Alignment** scoring breakdown (`score_breakdown`) differentiating cloned-skill workers by historical `Project` domain alignment.
+  - [x] Implement real `feedback`-reactive revision rules (`SHORTFALL`, `DEADLINE_EXCEEDED`, `OVER_BUDGET`).
   - **Deliverable & Gate:** Cloned-worker test passes (worker with aligned award history outranks generic metalworker); *"custom made shiny award"* returns selectable 1-, 2-, and 3-skill pathways; `"no resin"` exclusions hold.
 
 - [ ] **Step 4 — Upgrade Agent 3: Rate & `est` Capacity Solver (`project/feasibility/`)**

@@ -26,11 +26,11 @@ _STEP1_OPTIONAL_FIELDS = {
     "pathway_id": None,
     "pathways": [],
     "decomposed_skills": [],
+    "uncovered_tasks": [],
+    "exclusions": [],
     "is_estimated": False,
     "estimated_days_range": None,
     "selectable_options": [],
-    "uncovered_tasks": [],
-    "exclusions": [],
     "selected_pathway_id": None,
 }
 

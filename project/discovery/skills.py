@@ -58,6 +58,7 @@ RULES = [
     ("Metal fabrication", "Form and join the metal components", r"metal|steel|brass|iron|weld", r"metalwork|fabricat|weld|forg"),
     ("Woodworking", "Shape and fit the wooden components", r"wood|timber|oak|carv|shelv", r"woodwork|carv|joinery|shelv|timber displays|wooden rail"),
     ("Resin casting", "Cast or sculpt the epoxy details", r"epoxy|resin", r"resin cast|cast.{0,20}(resin|epoxy)|epoxy sculpt|resin sculpt"),
+    ("Acrylic fabrication", "Cut, engrave, and polish acrylic components", r"acrylic|perspex|plexi|laser[- ]?cut|engraved plaque", r"acrylic|perspex|plexi|laser[- ]?cut"),
     ("Painting", "Design and paint the surface", r"paint|mural|wall art", r"paint|mural|illustrat"),
     ("Sewing", "Cut and stitch the fabric", r"sew|cotton|fabric|apron|tote", r"sew|stitch|reinforced handles"),
 ]

@@ -65,6 +65,7 @@ class MarketplaceStore(Protocol):
     def get_enquiry(self, enquiry_id: str) -> tuple[EnquiryOut, str] | None: ...
     def reply_to_enquiry(self, enquiry_id: str, reply: EnquiryReplyCreate) -> EnquiryOut: ...
     def get_outcome_summary(self) -> OutcomeSummaryOut: ...
+    def get_exposure_counts(self) -> dict[str, int]: ...
 
 
 def _seed_makers() -> dict[str, MakerPublicOut]:
@@ -679,6 +680,14 @@ class MemoryStore:
         runs = [(r.result, r.decision) for r in self.requests.values()]
         enquiries = [(e.maker_id, e.status) for e, _ in self.enquiries.values()]
         return _compute_outcome_summary(list(self.makers.values()), runs, enquiries)
+
+    def get_exposure_counts(self) -> dict[str, int]:
+        counts = {mid: 0 for mid in self.makers}
+        for req in self.requests.values():
+            for cand in req.result.candidates:
+                if cand.maker_id in counts:
+                    counts[cand.maker_id] += 1
+        return counts
 
 
 def _compute_outcome_summary(
@@ -1383,6 +1392,32 @@ class PostgresStore:
             cur.execute("SELECT maker_id, status FROM enquiries")
             enquiries = [(row["maker_id"], row["status"]) for row in cur.fetchall()]
         return _compute_outcome_summary(makers, runs, enquiries)
+
+    def get_exposure_counts(self) -> dict[str, int]:
+        counts: dict[str, int] = {}
+        with self._connect() as conn, conn.cursor() as cur:
+            cur.execute("SELECT id FROM makers")
+            for row in cur.fetchall():
+                counts[row["id"]] = 0
+            cur.execute(
+                """
+                SELECT rn.result
+                FROM requests r
+                JOIN LATERAL (
+                    SELECT result
+                    FROM runs
+                    WHERE request_id = r.id
+                    ORDER BY created_at DESC
+                    LIMIT 1
+                ) rn ON true
+                """
+            )
+            for row in cur.fetchall():
+                res = RequestRunResult.model_validate(row["result"])
+                for cand in res.candidates:
+                    if cand.maker_id in counts:
+                        counts[cand.maker_id] += 1
+        return counts
 
 
 _memory_store = MemoryStore()
